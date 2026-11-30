@@ -3,16 +3,18 @@
    Dual-theme: dark (Meta-style deep gray) ↔ light (warm ivory)
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
 
 /* ─── DARK THEME (default) ──────────────────────────────────────────────────── */
 :root,
 [data-theme="dark"] {
   /* Surfaces — Celestial obsidian & midnight slate */
-  --surface-base:    #0c0e14;
-  --surface-raised:  #141722;
-  --surface-overlay: #1b1f2e;
-  --surface-input:   #171a27;
+  --surface-base:    #0B0D13;
+  --surface-raised:  #131722;
+  --surface-overlay: #191E2C;
+  --surface-input:   #161A26;
+  --topbar-bg:       rgba(19, 23, 34, 0.82);
+  --bottom-nav-bg:   rgba(19, 23, 34, 0.88);
 
   /* Brand — Radiant celestial gold */
   --brand-500:  #d4a017;
@@ -65,14 +67,17 @@
   --text-inverse:   #0c0e14;
 
   /* Borders */
-  --border-brand:  rgba(229, 178, 46, 0.45);
-  --border-subtle: rgba(229, 216, 184, 0.15);
-  --border-strong: rgba(229, 216, 184, 0.28);
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-subtle:   rgba(255, 255, 255, 0.12);
+  --border-strong:   rgba(229, 216, 184, 0.28);
+  --border-brand:    rgba(229, 178, 46, 0.45);
+  --border-card:     var(--border-hairline);
 
-  /* Shadows */
-  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 2px 6px -1px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover: 0 12px 32px -4px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(229, 178, 46, 0.18);
-  --shadow-elevated: 0 16px 40px -6px rgba(0, 0, 0, 0.75);
+  /* Diffuse Shadows */
+  --shadow-sm:         0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card:       0 4px 16px -2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-elevated:   0 16px 36px -6px rgba(0, 0, 0, 0.7);
 
   /* Background gradients */
   --bg-body-gradient:
@@ -84,6 +89,29 @@
   --scrollbar-track: #141722;
   --scrollbar-thumb: #2d3040;
 
+  /* Centralized Theme-Aware Planet Colors (WCAG AA >= 4.5:1 on #141722) */
+  --planet-sun:       #FB923C;
+  --planet-moon:      #60A5FA;
+  --planet-mars:      #F87171;
+  --planet-mercury:   #4ADE80;
+  --planet-jupiter:   #FBBF24;
+  --planet-venus:     #F472B6;
+  --planet-saturn:    #94A3B8;
+  --planet-rahu:      #A78BFA;
+  --planet-ketu:      #A8A29E;
+  --planet-ascendant: #F59E0B;
+
+  /* Theme-Aware Chart Frame & Lines (Dark Obsidian) */
+  --chart-frame-bg:    #141722;
+  --chart-frame-outer: #3D352E;
+  --chart-frame-inner: #9E7D53;
+  --chart-line:        #6E5537;
+  --chart-lagna-tint:  rgba(190, 150, 90, 0.12);
+  --chart-rashi-text:  #C4A67E;
+  --chart-pill-bg:     #232838;
+  --chart-pill-border: #3E465E;
+  --chart-pill-text:   #F1F5F9;
+
   /* Toggle track */
   --toggle-track: #262938;
 }
@@ -91,10 +119,12 @@
 /* ─── LIGHT THEME ──────────────────────────────────────────────────────────── */
 [data-theme="light"] {
   /* Surfaces — Warm ivory & pure white cards */
-  --surface-base:    #F6F2E9; /* Primary background */
+  --surface-base:    #F8F6F0; /* Primary canvas background */
   --surface-raised:  #FFFFFF; /* Primary surface/cards */
-  --surface-overlay: #FBF8F1; /* Secondary surface */
+  --surface-overlay: #F2EFE8; /* Secondary surface / wells */
   --surface-input:   #FFFFFF;
+  --topbar-bg:       rgba(248, 246, 240, 0.85);
+  --bottom-nav-bg:   rgba(255, 255, 255, 0.90);
 
   /* Brand — Accent gold */
   --brand-500:  #B5840F;
@@ -144,22 +174,48 @@
   --text-primary:   #24211D; /* Dark charcoal - primary headings, section headings, card titles */
   --text-secondary: #4A463F; /* Dark warm-grey - body text & explanations */
   --text-muted:     #6F6A62; /* Muted grey - metadata & helper text */
-  --text-inverse:   #F6F2E9;
+  --text-inverse:   #F8F6F0;
 
   /* Borders */
-  --border-brand:  #C99716;
-  --border-subtle: #E5D8B8; /* Borders */
-  --border-strong: #D6C8A5;
+  --border-hairline: rgba(44, 36, 30, 0.08);
+  --border-subtle:   rgba(44, 36, 30, 0.14);
+  --border-strong:   rgba(44, 36, 30, 0.22);
+  --border-brand:    #C99716;
+  --border-card:     var(--border-hairline);
 
   /* Clean subtle card shadows */
-  --shadow-card: 0 1px 3px rgba(36, 33, 29, 0.05), 0 3px 10px rgba(36, 33, 29, 0.03);
-  --shadow-card-hover: 0 4px 12px rgba(36, 33, 29, 0.08), 0 8px 24px rgba(201, 151, 22, 0.07);
-  --shadow-elevated: 0 10px 28px rgba(36, 33, 29, 0.10);
+  --shadow-sm:         0 1px 2px rgba(36, 33, 29, 0.04);
+  --shadow-card:       0 2px 8px -1px rgba(36, 33, 29, 0.05), 0 1px 3px rgba(36, 33, 29, 0.03);
+  --shadow-card-hover: 0 6px 16px -2px rgba(36, 33, 29, 0.08), 0 2px 6px rgba(201, 151, 22, 0.06);
+  --shadow-elevated:   0 12px 32px -4px rgba(36, 33, 29, 0.12);
 
   --bg-body-gradient: none;
 
   --scrollbar-track: #F6F2E9;
   --scrollbar-thumb: #D8CBB0;
+  /* Centralized Theme-Aware Planet Colors (WCAG AA >= 4.5:1 on #FFFDF9 / #FFFFFF) */
+  --planet-sun:       #C2410C;
+  --planet-moon:      #1D4ED8;
+  --planet-mars:      #B91C1C;
+  --planet-mercury:   #15803D;
+  --planet-jupiter:   #A16207;
+  --planet-venus:     #9D174D;
+  --planet-saturn:    #334155;
+  --planet-rahu:      #4338CA;
+  --planet-ketu:      #57534E;
+  --planet-ascendant: #78350F;
+
+  /* Theme-Aware Chart Frame & Lines (Warm Ivory & Bronze) */
+  --chart-frame-bg:    #FFFDF9;
+  --chart-frame-outer: #2C241E;
+  --chart-frame-inner: #B89B72;
+  --chart-line:        #8C6D46;
+  --chart-lagna-tint:  #F6EFE2;
+  --chart-rashi-text:  #8C6D46;
+  --chart-pill-bg:     #2C241E;
+  --chart-pill-border: #B89B72;
+  --chart-pill-text:   #FDFBF7;
+
   --toggle-track: #E2D7C1;
 }
 
@@ -170,10 +226,12 @@
   --font-devanagari: 'Noto Sans Devanagari', sans-serif;
   --font-mono:       'SF Mono', 'Fira Code', monospace;
 
-  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
   --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
 
   --gold-500:    var(--brand-500);
   --gold-400:    var(--brand-400);
@@ -630,7 +688,7 @@ p, li { color: var(--text-secondary); line-height: 1.65; }
   margin: 0 auto;
 }
 
-/* Mobile responsive drawer & bottom nav */
+/* ─── Sprint 2: Desktop Sidebar & Mobile Navigation ──────────────────────── */
 .drawer-backdrop {
   display: none;
 }
@@ -639,53 +697,224 @@ p, li { color: var(--text-secondary); line-height: 1.65; }
   display: none;
 }
 
+.mobile-profile-pill,
+.mobile-header-actions {
+  display: none;
+}
+
+.desktop-workspace-title,
+.desktop-header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.desktop-workspace-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.workspace-title-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.workspace-title-heading {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.workspace-title-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin: 0.1rem 0 0 0;
+}
+
+.desktop-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.active-profile-pill-desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--brand-glow);
+  border: 1px solid var(--border-brand);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: var(--font-body);
+}
+
+.active-profile-pill-desktop:hover {
+  background: var(--surface-overlay);
+  border-color: var(--brand-400);
+}
+
+.profile-pill-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-400);
+  color: #1a1200;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.profile-pill-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tablet & Mobile Breakpoints */
 @media (max-width: 1023px) {
-  #mobile-drawer-btn {
-    display: inline-flex !important;
-  }
   .app-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    transform: translateX(-100%);
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    width: 240px;
   }
-  .app-sidebar.open {
-    transform: translateX(0);
+}
+
+/* Mobile (< 768px): Hide Sidebar completely, Mount 52px Header + 62px Bottom Nav */
+@media (max-width: 767px) {
+  .app-sidebar,
+  .drawer-backdrop {
+    display: none !important;
   }
-  .drawer-backdrop.open {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(4px);
-    z-index: 115;
+
+  .desktop-workspace-title,
+  .desktop-header-actions {
+    display: none !important;
   }
+
+  .mobile-profile-pill,
+  .mobile-header-actions {
+    display: flex !important;
+  }
+
   .app-topbar {
-    padding: 0 1rem;
-    height: 58px;
+    height: 52px !important;
+    padding: 0 0.65rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.4rem !important;
   }
-  .app-main-canvas {
-    padding: 1.25rem 1rem 5.5rem;
-  }
-  .mobile-bottom-nav {
+
+  .topbar-left {
     display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .mobile-profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--surface-overlay);
+    border: 1px solid var(--border-brand);
+    border-radius: var(--radius-sm);
+    padding: 0.22rem 0.5rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    max-width: 130px;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 1;
+  }
+
+  .mobile-profile-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--brand-glow);
+    color: var(--brand-400);
+    display: grid;
+    place-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .mobile-profile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-profile-chevron {
+    font-size: 0.68rem;
+    color: var(--brand-400);
+    flex-shrink: 0;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-edit-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-overlay);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    font-size: 0.88rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  /* 84px bottom padding on app-main-canvas so content is never obscured */
+  .app-main-canvas {
+    padding: 1rem 0.65rem 84px !important;
+  }
+
+  /* 62px Sticky Bottom Navigation Bar */
+  .mobile-bottom-nav {
+    display: flex !important;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 60px;
+    height: 62px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--surface-raised);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1.5px solid var(--border-subtle);
     z-index: 110;
     justify-content: space-around;
     align-items: center;
-    padding: 0 0.5rem;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
   }
+
   .mobile-nav-btn {
     display: flex;
     flex-direction: column;
@@ -693,24 +922,31 @@ p, li { color: var(--text-secondary); line-height: 1.65; }
     justify-content: center;
     background: none;
     border: none;
-    padding: 0.25rem 0.5rem;
+    padding: 0.2rem 0.25rem;
     color: var(--text-muted);
     cursor: pointer;
-    font-size: 0.65rem;
+    font-size: 0.68rem;
+    font-weight: 500;
     font-family: var(--font-body);
-    gap: 0.15rem;
+    gap: 0.12rem;
     flex: 1;
     min-height: 48px;
     border-radius: var(--radius-sm);
     transition: all 0.15s ease;
   }
+
   .mobile-nav-btn.active {
     color: var(--brand-400);
-    font-weight: 600;
+    font-weight: 700;
   }
-  .mobile-nav-btn span:first-child {
-    font-size: 1.2rem;
+
+  .mobile-nav-icon {
+    font-size: 1.25rem;
     line-height: 1;
+  }
+
+  .mobile-nav-label {
+    line-height: 1.1;
   }
 }
 
@@ -770,7 +1006,7 @@ p, li { color: var(--text-secondary); line-height: 1.65; }
 /* ─── Cards & Surfaces ──────────────────────────────────────────────────────── */
 .card {
   background: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   padding: 1.35rem 1.45rem;
   box-shadow: var(--shadow-card);
@@ -1256,17 +1492,722 @@ select.form-control {
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ─── Devanagari (Marathi) Typography ───────────────────────────────────────── */
+html[lang="mr"],
 [lang="mr"] {
-  line-height: 1.52;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
 }
-[lang="mr"] .tab-btn {
-  font-family: var(--font-devanagari), var(--font-body);
-  font-size: 0.88rem;
-}
-[lang="mr"] .app-header h1,
-[lang="mr"] .card-title,
+
+html[lang="mr"] h1,
+html[lang="mr"] h2,
+html[lang="mr"] h3,
+html[lang="mr"] h4,
 [lang="mr"] h1,
 [lang="mr"] h2,
-[lang="mr"] h3 {
+[lang="mr"] h3,
+[lang="mr"] h4,
+[lang="mr"] .card-title,
+[lang="mr"] .app-header h1 {
+  font-family: var(--font-devanagari), var(--font-body);
+  line-height: 1.45;
+}
+
+[lang="mr"] .tab-btn,
+[lang="mr"] .workspace-subtab-btn,
+[lang="mr"] .sidebar-item {
   font-family: var(--font-devanagari), var(--font-body);
 }
+
+/* ─── Editorial Typography & Micro-Polish ─────────────────────────────────── */
+.editorial-text {
+  max-width: 100%;
+}
+
+@media (min-width: 1280px) {
+  .editorial-text {
+    max-width: 68ch;
+  }
+}
+
+@media (max-width: 639px) {
+  .card {
+    padding: 1rem 0.95rem !important;
+  }
+}
+
+/* CSS edge-fade masks for horizontal pill rails */
+.planet-pill-rail {
+  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+}
+
+/* ─── Sprint 2 Layout: Desktop Sidebar & Viewport ────────────────────────── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--surface-base);
+}
+
+.app-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: var(--surface-raised);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: hidden;
+  z-index: 100;
+}
+
+.sidebar-brand {
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-brand-icon {
+  font-size: 1.6rem;
+}
+
+.sidebar-brand-text h1 {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.sidebar-brand-text p {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 0.75rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  overflow-y: hidden;
+}
+
+.sidebar-nav-heading {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 0.2rem 0.5rem 0.4rem;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.sidebar-item:hover {
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+}
+
+.sidebar-item.active {
+  background: var(--brand-glow);
+  border-color: var(--border-brand);
+  color: var(--brand-400);
+}
+
+.sidebar-item-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.sidebar-footer {
+  padding: 0.65rem 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+}
+
+.app-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.app-topbar {
+  height: 58px;
+  background: var(--topbar-bg, var(--surface-raised));
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.desktop-workspace-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.workspace-title-icon {
+  font-size: 1.35rem;
+}
+
+.workspace-title-heading {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.workspace-title-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.desktop-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.active-profile-pill-desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.active-profile-pill-desktop:hover {
+  border-color: var(--border-brand);
+  background: var(--brand-glow);
+}
+
+.profile-pill-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-400);
+  color: #1a1200;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.profile-pill-name {
+  max-width: 130px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mobile-profile-pill {
+  display: none;
+}
+
+.mobile-header-actions {
+  display: none;
+}
+
+.mobile-bottom-nav {
+  display: none;
+  height: 62px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.app-main-canvas {
+  flex: 1;
+  padding: 1.5rem;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* ─── Sprint 2 Mobile Overrides (< 768px) ────────────────────────────────── */
+@media (max-width: 767px) {
+  .app-sidebar {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .desktop-workspace-title,
+  .desktop-header-actions {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-topbar {
+    height: 52px !important;
+    padding: 0 0.65rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-profile-pill {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 9999px;
+    background: var(--surface-overlay);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    cursor: pointer;
+    max-width: 140px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .mobile-profile-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--brand-400);
+    color: #1a1200;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .mobile-profile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.78rem;
+  }
+
+  .mobile-profile-chevron {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .mobile-header-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-edit-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-overlay);
+    display: grid;
+    place-items: center;
+    font-size: 0.88rem;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .mobile-bottom-nav {
+    display: flex !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62px;
+    background: var(--bottom-nav-bg, var(--surface-raised));
+    border-top: 1px solid var(--border-hairline);
+    z-index: 110;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 0.25rem env(safe-area-inset-bottom, 0px);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    flex: 1;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.25rem 0;
+    font-family: var(--font-body);
+    transition: all 0.15s ease;
+  }
+
+  .mobile-nav-btn.active {
+    color: var(--brand-400);
+    font-weight: 700;
+  }
+
+  .mobile-nav-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .mobile-nav-label {
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .mobile-nav-btn.active .mobile-nav-label {
+    font-weight: 700;
+    color: var(--brand-400);
+  }
+}
+
+@media (max-width: 767px) {
+  .app-main-canvas {
+    padding: 0.85rem 0.65rem 84px !important;
+  }
+}
+
+/* ─── Sprint 2 Core Workspace Sub-Tabs & Mobile Components ────────────────── */
+
+/* Workspace Sub-Tab Pill Bar */
+.workspace-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-subtab-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.workspace-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-overlay);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.workspace-subtab-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-brand);
+  background: var(--surface-raised);
+}
+
+.workspace-subtab-btn.active {
+  background: var(--brand-400);
+  color: #1a1200;
+  border-color: var(--brand-400);
+  font-weight: 700;
+  box-shadow: 0 2px 8px var(--brand-glow);
+}
+
+/* Slide-Up Bottom Sheet for Mobile Planet Inspector */
+.planet-bottom-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 599;
+  animation: fadeInSheet 0.2s ease;
+}
+
+.planet-bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 600;
+  background: var(--surface-raised);
+  border-top: 1.5px solid var(--border-brand);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+  animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+@keyframes slideUpSheet {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fadeInSheet {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sheet-drag-handle {
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  margin: 0 auto 0.85rem;
+  cursor: pointer;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.sheet-planet-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  border-width: 2px;
+  border-style: solid;
+  flex-shrink: 0;
+}
+
+.sheet-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.sheet-metric-card {
+  background: var(--surface-overlay);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.sheet-metric-card .metric-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sheet-metric-card .metric-val {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 0.15rem;
+}
+
+.sheet-explore-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .planet-bottom-sheet,
+  .planet-bottom-sheet-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .desktop-only-inspector {
+    display: none !important;
+  }
+  .planet-guide-inline-detail {
+    display: none !important;
+  }
+}
+
+/* 9-Planet Quick Guide Bar & Card-Hero Mobile Optimization */
+.planet-quick-guide-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+@media (max-width: 639px) {
+  .card-hero {
+    padding: 0.5rem 0.25rem !important;
+  }
+}
+
+/* Overview.tsx 2×2 Grid & Stacked Location Alert */
+.overview-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 639px) {
+  .overview-pillars-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+  .location-alert-box {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .location-alert-box button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+}
+
+/* Segmented Benefic vs Malefic Toggle (PlanetEffects & CurrentSky) */
+.mobile-segmented-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobile-segmented-toggle {
+    display: flex;
+    min-height: 44px;
+    background: var(--surface-overlay);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 4px;
+    margin-bottom: 0.85rem;
+  }
+  .segmented-toggle-btn {
+    flex: 1;
+    min-height: 38px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-xs);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+  }
+  .segmented-toggle-btn.active-supports {
+    background: var(--surface-raised);
+    color: #10b981;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  .segmented-toggle-btn.active-caution {
+    background: var(--surface-raised);
+    color: #ef4444;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  .planet-balance-columns.show-supports .balance-column--caution {
+    display: none !important;
+  }
+  .planet-balance-columns.show-caution .balance-column--supports {
+    display: none !important;
+  }
+}
+
+/* Speed Tier Labels and Sticky Column 1 in CurrentSky */
+.mobile-tier-label {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .desktop-tier-label {
+    display: none;
+  }
+  .mobile-tier-label {
+    display: inline;
+  }
+}
+
+.sticky-col-1 {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface-raised);
+  border-right: 1.5px solid var(--border-subtle);
+}
+
+tr:hover .sticky-col-1 {
+  background: var(--surface-overlay);
+}
+

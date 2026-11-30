@@ -1,6 +1,7 @@
 import React from 'react';
 import type { KundaliChart } from '../../core/models';
 import { PLANET_LABELS } from '../../core/constants';
+import { Flame, Calendar, Clock, Moon } from 'lucide-react';
 
 interface Props { chart: KundaliChart; }
 
@@ -12,7 +13,9 @@ export default function Panchang({ chart }: Props) {
     <div className="fade-in">
       <div className="card card-gold mb-4">
         <div className="section-header mb-3">
-          <div className="section-icon">🪔</div>
+          <div className="section-icon">
+            <Flame size={20} color="var(--brand-400)" />
+          </div>
           <div>
             <h2>Panchang</h2>
             <p className="text-xs text-secondary">Five-limbed almanac for {birthData.dob} · {birthData.tob} · {birthData.cityName}</p>
@@ -22,7 +25,10 @@ export default function Panchang({ chart }: Props) {
 
       <div className="grid-2">
         <div className="card">
-          <div className="card-title mb-3">📅 Five Limbs (Pañcāṅga)</div>
+          <div className="card-title mb-3" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <Calendar size={15} color="var(--brand-400)" />
+            <span>Five Limbs (Pañcāṅga)</span>
+          </div>
           <div className="info-row">
             <span className="label">1. Vaar (Day)</span>
             <span className="value">{p.vaar.name} <span className="text-xs text-secondary">(Lord: {PLANET_LABELS[p.vaar.lord].english})</span></span>
@@ -57,7 +63,10 @@ export default function Panchang({ chart }: Props) {
         </div>
 
         <div className="card">
-          <div className="card-title mb-3">⏰ Muhurtas & Timings</div>
+          <div className="card-title mb-3" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <Clock size={15} color="var(--brand-400)" />
+            <span>Muhurtas & Timings</span>
+          </div>
           <div className="info-row">
             <span className="label">Ayanamsha (Lahiri)</span>
             <span className="value">{p.ayanamsha.toFixed(6)}°</span>
@@ -72,7 +81,7 @@ export default function Panchang({ chart }: Props) {
           </div>
           <div className="info-row">
             <span className="label">Paksha</span>
-            <span className="value">{p.tithi.paksha === 'Shukla' ? '🌕 Shukla (Waxing Moon)' : '🌑 Krishna (Waning Moon)'}</span>
+            <span className="value">{p.tithi.paksha === 'Shukla' ? 'Shukla (Waxing Moon)' : 'Krishna (Waning Moon)'}</span>
           </div>
           <div className="info-row">
             <span className="label">Birth Place Coordinates</span>
@@ -87,7 +96,10 @@ export default function Panchang({ chart }: Props) {
 
       {/* Tithi details */}
       <div className="card mt-4">
-        <div className="card-title mb-3">🌙 Tithi & Paksha Significance</div>
+        <div className="card-title mb-3" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <Moon size={15} color="var(--brand-400)" />
+          <span>Tithi & Paksha Significance</span>
+        </div>
         <p className="text-sm" style={{ lineHeight: 1.7 }}>
           {p.tithi.paksha === 'Shukla'
             ? `The native was born in Shukla Paksha (waxing Moon). Shukla Paksha births are considered naturally auspicious — the lunar energy is building and is associated with growth, vitality, and an outward, social nature. ${p.tithi.name} Tithi governs specific qualities: auspicious for new beginnings and religious work.`

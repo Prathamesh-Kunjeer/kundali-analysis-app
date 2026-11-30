@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import type { BirthData } from '../core/models';
 import { CITIES } from '../data/cities';
 import { useLanguage } from '../context/LanguageContext';
+import { Sparkles, MapPin, AlertTriangle } from 'lucide-react';
 
 interface Props {
   onCalculate: (birth: BirthData) => void;
@@ -131,7 +132,7 @@ function extractCity(r: NominatimResult): string {
 // ─── Main component ──────────────────────────────────────────────────────────
 
 export default function BirthForm({ onCalculate, isLoading, initialData, submitLabel, hideTitle }: Props) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   // Personal fields
   const [name, setName]     = useState(initialData?.name ?? '');
   const [gender, setGender] = useState(initialData?.gender ?? 'male');
@@ -341,22 +342,157 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
     setSearchError('');
   };
 
-  const canSubmit = !!name && !!dob && !!tob && !!resolved && !resolving;
+  const canClickSubmit = !!name && !!dob && !!tob && !!citySearch.trim() && !isLoading && !resolving;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit || !resolved) return;
-    onCalculate({
-      id: initialData?.id ?? crypto.randomUUID(),
-      name, gender, dob, tob,
-      latitude: resolved.latitude,
-      longitude: resolved.longitude,
-      timezone: resolved.timezone,
-      tzName: resolved.tzName,
-      cityName: resolved.cityName,
-      state: resolved.state,
-      country: resolved.country,
-    });
+    if (!name || !dob || !tob) return;
+
+    // Case 1: Already resolved location
+    if (resolved) {
+      onCalculate({
+        id: initialData?.id ?? crypto.randomUUID(),
+        name, gender, dob, tob,
+        latitude: resolved.latitude,
+        longitude: resolved.longitude,
+        timezone: resolved.timezone,
+        tzName: resolved.tzName,
+        cityName: resolved.cityName,
+        state: resolved.state,
+        country: resolved.country,
+      });
+      return;
+    }
+
+    // Case 2: City entered but user didn't click dropdown item -> Auto-resolve or show clear inline message
+    const q = citySearch.trim().toLowerCase();
+    if (!q) {
+      setSearchError(language === 'mr' ? 'कृपया जन्म शहर प्रविष्ट करा.' : 'Please enter a birth city.');
+      return;
+    }
+
+    // Attempt to match with existing suggestions or local verified CITIES
+    let match: CitySuggestion | null = suggestions.find(s =>
+      s.cityName.toLowerCase() === q || s.label.toLowerCase().includes(q)
+    ) || suggestions[0] || null;
+
+    if (!match) {
+      const local = CITIES.find(c =>
+        c.name.toLowerCase() === q ||
+        c.name.toLowerCase().startsWith(q) ||
+        c.name.toLowerCase().includes(q)
+      );
+      if (local) {
+        match = {
+          id: `verified-${local.name}-${local.country}`,
+          source: 'verified' as const,
+          cityName: local.name,
+          state: local.state || '',
+          country: local.country,
+          label: [local.name, local.state, local.country].filter(Boolean).join(', '),
+          latitude: local.latitude,
+          longitude: local.longitude,
+          timezone: local.timezone,
+          tzName: local.timezone === 5.5 && local.country === 'India' ? 'Asia/Kolkata' : '',
+        };
+      }
+    }
+
+    if (match) {
+      if (match.source === 'verified' && match.timezone !== undefined) {
+        const resolvedData: ResolvedLocation = {
+          cityName: match.cityName,
+          state: match.state,
+          country: match.country,
+          latitude: match.latitude,
+          longitude: match.longitude,
+          timezone: match.timezone,
+          tzName: match.tzName ?? '',
+        };
+        setCitySearch(match.label);
+        setResolved(resolvedData);
+        setShowSuggestions(false);
+        setSearchError('');
+        onCalculate({
+          id: initialData?.id ?? crypto.randomUUID(),
+          name, gender, dob, tob,
+          latitude: resolvedData.latitude,
+          longitude: resolvedData.longitude,
+          timezone: resolvedData.timezone,
+          tzName: resolvedData.tzName,
+          cityName: resolvedData.cityName,
+          state: resolvedData.state,
+          country: resolvedData.country,
+        });
+        return;
+      } else {
+        // Asynchronous resolution via Open-Meteo
+        setResolving(true);
+        setSearchError('');
+        resolveTimezone(match.latitude, match.longitude).then(({ tzName, utcOffset }) => {
+          const resolvedData: ResolvedLocation = {
+            cityName: match!.cityName,
+            state: match!.state,
+            country: match!.country,
+            latitude: match!.latitude,
+            longitude: match!.longitude,
+            timezone: utcOffset,
+            tzName,
+          };
+          setCitySearch(match!.label);
+          setResolved(resolvedData);
+          setShowSuggestions(false);
+          setResolving(false);
+          onCalculate({
+            id: initialData?.id ?? crypto.randomUUID(),
+            name, gender, dob, tob,
+            latitude: resolvedData.latitude,
+            longitude: resolvedData.longitude,
+            timezone: resolvedData.timezone,
+            tzName: resolvedData.tzName,
+            cityName: resolvedData.cityName,
+            state: resolvedData.state,
+            country: resolvedData.country,
+          });
+        }).catch(() => {
+          const estimatedOffset = Math.round((match!.longitude / 15) * 2) / 2;
+          const resolvedData: ResolvedLocation = {
+            cityName: match!.cityName,
+            state: match!.state,
+            country: match!.country,
+            latitude: match!.latitude,
+            longitude: match!.longitude,
+            timezone: estimatedOffset,
+            tzName: '',
+          };
+          setCitySearch(match!.label);
+          setResolved(resolvedData);
+          setShowSuggestions(false);
+          setResolving(false);
+          onCalculate({
+            id: initialData?.id ?? crypto.randomUUID(),
+            name, gender, dob, tob,
+            latitude: resolvedData.latitude,
+            longitude: resolvedData.longitude,
+            timezone: resolvedData.timezone,
+            tzName: resolvedData.tzName,
+            cityName: resolvedData.cityName,
+            state: resolvedData.state,
+            country: resolvedData.country,
+          });
+        });
+        return;
+      }
+    }
+
+    // Unresolvable without dropdown selection: show clear required message
+    const errorMsg = language === 'mr'
+      ? 'अचूक अक्षांश-रेखांश निश्चित करण्यासाठी कृपया यादीतून शहराची निवड करा.'
+      : 'Please select a city from the dropdown list to confirm coordinates.';
+    setSearchError(errorMsg);
+    if (suggestions.length > 0) {
+      setShowSuggestions(true);
+    }
   };
 
   // Close suggestions on outside click
@@ -373,10 +509,10 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
           <div style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 54, height: 54, borderRadius: '50%', background: 'var(--brand-glow)',
-            border: '1.5px solid var(--border-gold)', fontSize: '1.6rem', marginBottom: '0.6rem',
+            border: '1.5px solid var(--border-gold)', marginBottom: '0.6rem',
             boxShadow: 'var(--shadow-glow-gold)'
           }}>
-            🔮
+            <Sparkles size={24} color="var(--brand-400)" />
           </div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 0.35rem' }}>
             {t('form.title')}
@@ -397,7 +533,7 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
         {[
           { num: '01', title: t('form.fullName'), done: !!name && !!dob && !!tob },
           { num: '02', title: t('form.birthPlace'), done: !!resolved },
-          { num: '03', title: t('form.submit'), done: canSubmit },
+          { num: '03', title: t('form.submit'), done: canClickSubmit },
         ].map(st => (
           <div
             key={st.num}
@@ -448,10 +584,11 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
         <span className="text-xs text-muted" style={{ fontWeight: 600 }}>{t('form.loadSample')}</span>
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
           {SAMPLES.map(s => (
-            <button key={s.label} className="btn btn-ghost" type="button"
+            <button key={s.label} className="btn btn-ghost inline-flex items-center gap-1.5" type="button"
               onClick={() => loadSample(s)}
               style={{ padding: '0.2rem 0.65rem', fontSize: '0.75rem', borderRadius: 'var(--radius-xs)', background: 'var(--surface-raised)' }}>
-              ✦ {s.label}
+              <Sparkles size={11} color="var(--brand-400)" />
+              <span>{s.label}</span>
             </button>
           ))}
         </div>
@@ -570,9 +707,25 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
 
             {/* Search error / hint */}
             {searchError && (
-              <p className="text-xs" style={{ marginTop: 6, color: 'var(--warn-fg)' }}>
-                ⚠ {searchError}
-              </p>
+              <div
+                role="alert"
+                style={{
+                  marginTop: 8,
+                  padding: '0.55rem 0.85rem',
+                  borderRadius: 'var(--radius-xs)',
+                  background: 'var(--danger-bg, rgba(168, 54, 38, 0.18))',
+                  border: '1px solid var(--danger-fg, #fc8181)',
+                  color: 'var(--danger-fg, #fc8181)',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
+                <AlertTriangle size={15} />
+                <span>{searchError}</span>
+              </div>
             )}
           </div>
 
@@ -586,7 +739,7 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
               marginTop: '0.85rem',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '1.1rem' }}>📍</span>
+                <MapPin size={16} color="var(--brand-400)" />
                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-400)' }}>
                   {t('form.locationResolved')}
                 </span>
@@ -642,20 +795,29 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
           <button
             className="btn btn-primary"
             type="submit"
-            disabled={isLoading || !canSubmit}
-            title={!resolved ? t('form.selectCityFirst') : ''}
+            disabled={!canClickSubmit}
+            title={!resolved ? (language === 'mr' ? 'अचूक अक्षांश-रेखांश निश्चित करण्यासाठी कृपया यादीतून शहराची निवड करा.' : 'Please select a city from the dropdown list to confirm coordinates.') : ''}
             style={{
               padding: '0.85rem 2.75rem',
               fontSize: '1rem',
               fontWeight: 700,
-              boxShadow: canSubmit ? 'var(--shadow-glow-gold)' : undefined,
+              boxShadow: (resolved || canClickSubmit) ? 'var(--shadow-glow-gold)' : undefined,
             }}
           >
-            {isLoading ? t('form.calculating') : (submitLabel ?? `🔮 ${t('form.submit')}`)}
+            {isLoading || resolving ? t('form.calculating') : (submitLabel ?? (
+              <span className="flex items-center justify-center gap-2">
+                <Sparkles size={16} />
+                <span>{t('form.submit')}</span>
+              </span>
+            ))}
           </button>
           {!resolved && !resolving && (
-            <p className="text-xs text-muted" style={{ marginTop: '0.6rem' }}>
-              {t('form.selectCityToEnable')}
+            <p className="text-xs" style={{ marginTop: '0.6rem', color: searchError ? 'var(--danger-fg, #fc8181)' : 'var(--text-muted)' }}>
+              {searchError ? (
+                <span className="flex items-center justify-center gap-1.5"><AlertTriangle size={13} /> {searchError}</span>
+              ) : (
+                t('form.selectCityToEnable')
+              )}
             </p>
           )}
         </div>

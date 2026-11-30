@@ -11,10 +11,38 @@ import {
   type Profile,
 } from './utils/profiles';
 import { auditAndRemediateProfile } from './utils/locationValidator';
+import {
+  Compass,
+  Orbit,
+  Globe,
+  Clock,
+  Award,
+  Grid,
+  Landmark,
+  Table,
+  Layers,
+  Activity,
+  Eye,
+  Flame,
+  AlertTriangle,
+  Leaf,
+  Sparkles,
+  User,
+  ChevronDown,
+  Edit3,
+  BarChart2,
+  Trash2,
+  X,
+  Check,
+  Calendar,
+  MapPin,
+  BookmarkCheck,
+} from 'lucide-react';
 
 // Tabs
 import Overview       from './components/dashboard/Overview';
 import PlanetEffects  from './components/dashboard/PlanetEffects';
+import type { PlanetName } from './core/planetDeepDive';
 import YogaList       from './components/dashboard/YogaList';
 import CurrentSky     from './components/dashboard/CurrentSky';
 import KundaliCharts  from './components/charts/KundaliCharts';
@@ -27,11 +55,13 @@ import PlanetTable    from './components/dashboard/PlanetTable';
 import DivisionalCharts from './components/charts/DivisionalCharts';
 import RemediesTab   from './components/dashboard/RemediesTab';
 
-// ─── Tab config ───────────────────────────────────────────────────────────────
+// ─── Workspace and Sub-tab config ─────────────────────────────────────────────
 
-type Tab =
-  | 'overview' | 'effects' | 'remedies' | 'yogas' | 'sky' | 'chart' | 'varga' | 'drishti'
-  | 'houses' | 'dasha' | 'doshas' | 'panchang' | 'planets' | 'profiles';
+export type Workspace = 'overview' | 'kundali' | 'planets' | 'timing' | 'yogas';
+export type KundaliSubTab = 'chart' | 'houses' | 'planets' | 'varga';
+export type PlanetsSubTab = 'effects' | 'drishti';
+export type TimingSubTab  = 'sky' | 'dasha' | 'panchang';
+export type YogasSubTab   = 'yogas' | 'doshas' | 'remedies';
 
 // ─── Profile Manager UI ───────────────────────────────────────────────────────
 
@@ -73,7 +103,9 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
         {/* Header */}
         <div style={{ padding:'1rem 1.25rem', borderBottom:'1px solid var(--border-subtle)', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
           <div style={{ fontWeight:700, fontSize:'1rem', color:'var(--text-primary)' }}>{t('profile.title')}</div>
-          <button className="btn btn-ghost" style={{ padding:'0.2rem 0.6rem' }} onClick={onClose}>✕</button>
+          <button className="btn btn-ghost" style={{ padding:'0.2rem 0.5rem', display:'inline-flex', alignItems:'center' }} onClick={onClose} aria-label="Close">
+            <X size={16} strokeWidth={2} />
+          </button>
         </div>
 
         <div style={{ padding:'1rem 1.25rem' }}>
@@ -89,23 +121,29 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
                 }}>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.5rem' }}>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontWeight:600, color: p.id === activeId ? 'var(--brand-400)' : 'var(--text-primary)', fontSize:'0.9rem' }}>
-                        {p.id === activeId && '✓ '}{p.name}
+                      <div style={{ fontWeight:600, color: p.id === activeId ? 'var(--brand-400)' : 'var(--text-primary)', fontSize:'0.9rem', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+                        {p.id === activeId && <Check size={14} strokeWidth={2.5} style={{ flexShrink:0 }} />}
+                        <span>{p.name}</span>
                       </div>
                       <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginTop:'0.15rem' }}>
                         {formatDate(p.birth.dob)} · {p.birth.tob} · {[p.birth.cityName, p.birth.state, p.birth.country].filter(Boolean).join(', ')}
                         {p.locationNeedsVerification && (
-                          <span className="badge badge-crimson" style={{ fontSize: '0.65rem', marginLeft: '0.4rem' }}>
-                            ⚠ Needs check
+                          <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.65rem', marginLeft: '0.4rem' }}>
+                            <AlertTriangle size={10} /> Needs check
                           </span>
                         )}
                       </div>
                     </div>
-                    <div style={{ display:'flex', gap:'0.35rem', flexShrink:0 }}>
+                    <div style={{ display:'flex', gap:'0.35rem', flexShrink:0, alignItems:'center' }}>
                       <button className="btn btn-secondary" style={{ fontSize:'0.75rem', padding:'0.25rem 0.7rem' }}
                         onClick={() => { onSelect(p); onClose(); }}>{t('profile.open')}</button>
-                      <button className="btn btn-ghost" style={{ fontSize:'0.75rem', padding:'0.25rem 0.6rem' }}
-                        onClick={() => { setEditing(p); setNewName(p.name); setShowForm(true); }}>✏</button>
+                      <button className="btn btn-ghost" style={{ fontSize:'0.75rem', padding:'0.3rem 0.5rem', display:'inline-flex', alignItems:'center' }}
+                        onClick={() => { setEditing(p); setNewName(p.name); setShowForm(true); }}
+                        aria-label="Edit profile"
+                        title={t('header.edit')}
+                      >
+                        <Edit3 size={13} strokeWidth={1.75} />
+                      </button>
                       {confirmId === p.id ? (
                         <>
                           <button className="btn" style={{ fontSize:'0.72rem', padding:'0.25rem 0.6rem', background:'var(--danger-fg)', color:'#fff', border:'none', borderRadius:'var(--radius-xs)', cursor:'pointer' }}
@@ -114,8 +152,12 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
                             onClick={() => setConfirmId(null)}>{t('profile.cancel')}</button>
                         </>
                       ) : (
-                        <button className="btn btn-ghost" style={{ fontSize:'0.75rem', padding:'0.25rem 0.6rem', color:'var(--danger-fg)' }}
-                          onClick={() => setConfirmId(p.id)}>🗑</button>
+                        <button className="btn btn-ghost" style={{ fontSize:'0.75rem', padding:'0.3rem 0.5rem', color:'var(--danger-fg)', display:'inline-flex', alignItems:'center' }}
+                          onClick={() => setConfirmId(p.id)}
+                          aria-label="Delete profile"
+                        >
+                          <Trash2 size={13} strokeWidth={1.75} />
+                        </button>
                       )}
                     </div>
                   </div>
@@ -212,7 +254,7 @@ function ProfilesWorkspace({
       <div className="card card-gold" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span style={{ fontSize: '1.4rem' }}>👤</span>
+            <User size={22} color="var(--brand-400)" />
             <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
               {t('header.profiles')} — Kundali Library
             </h2>
@@ -244,7 +286,9 @@ function ProfilesWorkspace({
                 {editing ? `${t('profile.edit')} — ${editing.name}` : t('profile.new')}
               </h3>
             </div>
-            <button className="btn btn-ghost" onClick={() => { setShowForm(false); setEditing(null); }}>✕ {t('profile.cancel')}</button>
+            <button className="btn btn-ghost inline-flex items-center gap-1.5" onClick={() => { setShowForm(false); setEditing(null); }}>
+              <X size={14} /> {t('profile.cancel')}
+            </button>
           </div>
 
           <div className="form-group" style={{ marginBottom: '1rem' }}>
@@ -321,13 +365,13 @@ function ProfilesWorkspace({
                     </div>
                     <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
                       {p.locationNeedsVerification && (
-                        <span className="badge badge-crimson" style={{ fontSize: '0.68rem' }}>
-                          ⚠ Needs check
+                        <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.68rem' }}>
+                          <AlertTriangle size={11} /> Needs check
                         </span>
                       )}
                       {isActive && (
-                        <span className="badge badge-gold" style={{ fontSize: '0.72rem' }}>
-                          ✓ Active
+                        <span className="badge badge-gold inline-flex items-center gap-1" style={{ fontSize: '0.72rem' }}>
+                          <Check size={11} /> Active
                         </span>
                       )}
                     </div>
@@ -336,21 +380,21 @@ function ProfilesWorkspace({
                   {/* Profile Details List */}
                   <div style={{ background: 'var(--surface-overlay)', padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                     <div className="info-row">
-                      <span className="label">📅 {t('form.dob')}</span>
+                      <span className="label flex items-center gap-1.5"><Calendar size={13} /> {t('form.dob')}</span>
                       <span className="value">{formatDate(p.birth.dob)}</span>
                     </div>
                     <div className="info-row">
-                      <span className="label">⏰ {t('form.tob')}</span>
+                      <span className="label flex items-center gap-1.5"><Clock size={13} /> {t('form.tob')}</span>
                       <span className="value">{p.birth.tob}</span>
                     </div>
                     <div className="info-row">
-                      <span className="label">📍 {t('form.birthPlace')}</span>
+                      <span className="label flex items-center gap-1.5"><MapPin size={13} /> {t('form.birthPlace')}</span>
                       <span className="value" style={{ maxWidth: 160, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                         {[p.birth.cityName, p.birth.state, p.birth.country].filter(Boolean).join(', ')}
                       </span>
                     </div>
                     <div className="info-row">
-                      <span className="label">🌐 Coordinates</span>
+                      <span className="label flex items-center gap-1.5"><Globe size={13} /> Coordinates</span>
                       <span className="value" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
                         {p.birth.latitude.toFixed(2)}°, {p.birth.longitude.toFixed(2)}°
                       </span>
@@ -365,20 +409,20 @@ function ProfilesWorkspace({
                   borderTop: '1px solid var(--border-subtle)',
                 }}>
                   <button
-                    className="btn btn-primary"
+                    className="btn btn-primary inline-flex items-center justify-center gap-1.5"
                     style={{ flex: 1, fontSize: '0.82rem', padding: '0.45rem 0.75rem' }}
                     onClick={() => onSelect(p)}
                   >
-                    🔮 {t('profile.open')}
+                    <Sparkles size={14} /> {t('profile.open')}
                   </button>
 
                   <button
-                    className="btn btn-secondary"
+                    className="btn btn-secondary inline-flex items-center justify-center"
                     style={{ fontSize: '0.82rem', padding: '0.45rem 0.65rem' }}
                     onClick={() => { setEditing(p); setNewName(p.name); setShowForm(true); }}
                     title={t('profile.edit')}
                   >
-                    ✏
+                    <Edit3 size={13} />
                   </button>
 
                   {confirmId === p.id ? (
@@ -390,18 +434,18 @@ function ProfilesWorkspace({
                       >
                         {t('profile.confirm')}
                       </button>
-                      <button className="btn btn-ghost" style={{ fontSize: '0.75rem', padding: '0.45rem 0.45rem' }} onClick={() => setConfirmId(null)}>
-                        ✕
+                      <button className="btn btn-ghost inline-flex items-center justify-center" style={{ fontSize: '0.75rem', padding: '0.45rem 0.45rem' }} onClick={() => setConfirmId(null)}>
+                        <X size={13} />
                       </button>
                     </div>
                   ) : (
                     <button
-                      className="btn btn-ghost"
+                      className="btn btn-ghost inline-flex items-center justify-center"
                       style={{ fontSize: '0.82rem', padding: '0.45rem 0.65rem', color: 'var(--danger-fg)' }}
                       onClick={() => setConfirmId(p.id)}
                       title="Delete profile"
                     >
-                      🗑
+                      <Trash2 size={13} />
                     </button>
                   )}
                 </div>
@@ -412,7 +456,9 @@ function ProfilesWorkspace({
       ) : (
         !showForm && (
           <div className="card" style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>👤</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <User size={40} color="var(--brand-400)" />
+            </div>
             <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 0.4rem' }}>
               {t('profile.empty')}
             </h3>
@@ -441,8 +487,9 @@ function SavePrompt({ birth, onSave, onDismiss }: { birth: BirthData; onSave: (n
       marginBottom:'1rem', display:'flex', gap:'0.75rem', alignItems:'center', flexWrap:'wrap',
     }}>
       <div style={{ flex:1, minWidth:180 }}>
-        <div style={{ fontWeight:600, fontSize:'0.88rem', color:'var(--brand-400)', marginBottom:'0.35rem' }}>
-          💾 {t('form.saveProfilePrompt')}
+        <div style={{ fontWeight:600, fontSize:'0.88rem', color:'var(--brand-400)', marginBottom:'0.35rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <BookmarkCheck size={16} />
+          <span>{t('form.saveProfilePrompt')}</span>
         </div>
         <input className="form-input" style={{ fontSize:'0.82rem', padding:'0.35rem 0.65rem' }}
           value={name} onChange={e => setName(e.target.value)} placeholder="Profile name…" />
@@ -459,7 +506,7 @@ function SavePrompt({ birth, onSave, onDismiss }: { birth: BirthData; onSave: (n
 // ─── AppContent ────────────────────────────────────────────────────────────────
 
 function AppContent() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Profile state
   const [profiles,   setProfiles]   = useState<Profile[]>(() => loadProfiles());
@@ -468,9 +515,14 @@ function AppContent() {
   const [showSave,   setShowSave]   = useState(false);
   const pendingBirth = useRef<BirthData | null>(null);
 
-  // Chart state
+  // Chart state & 5 Core Workspaces
   const [chart,     setChart]     = useState<KundaliChart | null>(null);
-  const [tab,       setTab]       = useState<Tab>('overview');
+  const [workspace, setWorkspace] = useState<Workspace>('overview');
+  const [kundaliTab, setKundaliTab] = useState<KundaliSubTab>('chart');
+  const [planetsTab, setPlanetsTab] = useState<PlanetsSubTab>('effects');
+  const [timingTab,  setTimingTab]  = useState<TimingSubTab>('sky');
+  const [yogasTab,   setYogasTab]   = useState<YogasSubTab>('yogas');
+  const [selectedPlanetForEffects, setSelectedPlanetForEffects] = useState<PlanetName>('Sun');
   const [isLoading, setIsLoading] = useState(false);
   const [error,     setError]     = useState<string | null>(null);
   const [showForm,  setShowForm]  = useState(true);
@@ -486,6 +538,12 @@ function AppContent() {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     localStorage.setItem('jv-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
 
   // Auto-load last profile on mount
   useEffect(() => {
@@ -590,45 +648,137 @@ function AppContent() {
 
   // ─── Dynamic localized tab definitions ──────────────────────────────────────
 
-  // ─── Dynamic localized tab definitions ──────────────────────────────────────
+  // ─── 5 Core Workspaces & Sub-Tab Configuration ───────────────────────────────
 
-  const primaryTabs = [
-    { id: 'overview' as Tab, label: t('nav.overview'), icon: '🌟' },
-    { id: 'chart'    as Tab, label: t('nav.birthChart'), icon: '🔷' },
-    { id: 'effects'  as Tab, label: t('nav.planetEffects'), icon: '🪐' },
-    { id: 'remedies' as Tab, label: t('nav.remedies'), icon: '🌿' },
-    { id: 'yogas'    as Tab, label: t('nav.rajYogas'), icon: '✨' },
-    { id: 'sky'      as Tab, label: t('nav.currentSky'), icon: '🌍' },
-    { id: 'varga'    as Tab, label: t('nav.varga'), icon: '🔢' },
-    { id: 'drishti'  as Tab, label: t('nav.drishti'), icon: '👁' },
-  ];
-
-  const secondaryTabs = [
-    { id: 'houses'   as Tab, label: t('nav.houses'), icon: '🏠' },
-    { id: 'dasha'    as Tab, label: t('nav.dasha'), icon: '🕐' },
-    { id: 'doshas'   as Tab, label: t('nav.doshas'), icon: '⚠️' },
-    { id: 'planets'  as Tab, label: t('nav.planets'), icon: '📊' },
-    { id: 'panchang' as Tab, label: t('nav.panchang'), icon: '🪔' },
-  ];
-
-  const allTabs = [...primaryTabs, ...secondaryTabs];
-  const activeTabMeta = allTabs.find(tItem => tItem.id === tab);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  function goTab(tItem: Tab) {
-    setTab(tItem);
+  const navigateTo = useCallback((target: string) => {
     setShowForm(false);
-    setSidebarOpen(false);
-  }
+    switch (target) {
+      case 'overview':
+        setWorkspace('overview');
+        break;
+      case 'chart':
+        setWorkspace('kundali');
+        setKundaliTab('chart');
+        break;
+      case 'houses':
+        setWorkspace('kundali');
+        setKundaliTab('houses');
+        break;
+      case 'planets':
+        setWorkspace('kundali');
+        setKundaliTab('planets');
+        break;
+      case 'varga':
+        setWorkspace('kundali');
+        setKundaliTab('varga');
+        break;
+      case 'effects':
+        setWorkspace('planets');
+        setPlanetsTab('effects');
+        break;
+      case 'drishti':
+        setWorkspace('planets');
+        setPlanetsTab('drishti');
+        break;
+      case 'sky':
+        setWorkspace('timing');
+        setTimingTab('sky');
+        break;
+      case 'dasha':
+        setWorkspace('timing');
+        setTimingTab('dasha');
+        break;
+      case 'panchang':
+        setWorkspace('timing');
+        setTimingTab('panchang');
+        break;
+      case 'yogas':
+        setWorkspace('yogas');
+        setYogasTab('yogas');
+        break;
+      case 'doshas':
+        setWorkspace('yogas');
+        setYogasTab('doshas');
+        break;
+      case 'remedies':
+        setWorkspace('yogas');
+        setYogasTab('remedies');
+        break;
+      case 'profiles':
+        setShowMgr(true);
+        break;
+      default:
+        setWorkspace('overview');
+    }
+  }, []);
+
+  const workspacesConfig: { id: Workspace; label: string; icon: React.ReactNode; desc: string }[] = [
+    {
+      id: 'overview',
+      label: t('nav.overview'),
+      icon: <Compass size={18} strokeWidth={1.75} />,
+      desc: language === 'mr' ? 'मुख्य जीवन विषय व आधारस्तंभ' : 'Life Themes & Celestial Pillars',
+    },
+    {
+      id: 'kundali',
+      label: language === 'mr' ? 'कुंडली' : 'Kundali',
+      icon: <Orbit size={18} strokeWidth={1.75} />,
+      desc: language === 'mr' ? 'जन्म तक्ता, १२ भाव व वर्ग' : 'Birth Chart, 12 Houses & Vargas',
+    },
+    {
+      id: 'planets',
+      label: language === 'mr' ? 'ग्रह' : 'Planets',
+      icon: <Globe size={18} strokeWidth={1.75} />,
+      desc: language === 'mr' ? 'ग्रह सूक्ष्म परीक्षण व दृष्टी' : 'Planet Deep Dive & Drishti Matrix',
+    },
+    {
+      id: 'timing',
+      label: language === 'mr' ? 'कालचक्र' : 'Timing',
+      icon: <Clock size={18} strokeWidth={1.75} />,
+      desc: language === 'mr' ? 'थेट गोचर, महादशा व पंचांग' : 'Live Sky, Dasha & Panchang',
+    },
+    {
+      id: 'yogas',
+      label: language === 'mr' ? 'योग व उपाय' : 'Yogas',
+      icon: <Award size={18} strokeWidth={1.75} />,
+      desc: language === 'mr' ? 'राजयोग, दोष व वैदिक उपाय' : 'Raj Yogas, Doshas & Remedies',
+    },
+  ];
+
+  const kundaliSubTabs: { id: KundaliSubTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'chart',   label: t('nav.birthChart'), icon: <Grid size={14} strokeWidth={1.75} /> },
+    { id: 'houses',  label: t('nav.houses'),     icon: <Landmark size={14} strokeWidth={1.75} /> },
+    { id: 'planets', label: t('nav.planets'),    icon: <Table size={14} strokeWidth={1.75} /> },
+    { id: 'varga',   label: t('nav.varga'),      icon: <Layers size={14} strokeWidth={1.75} /> },
+  ];
+
+  const planetsSubTabs: { id: PlanetsSubTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'effects', label: language === 'mr' ? 'ग्रह सूक्ष्म परीक्षण' : 'Planet Deep Dive', icon: <Activity size={14} strokeWidth={1.75} /> },
+    { id: 'drishti', label: t('nav.drishti'), icon: <Eye size={14} strokeWidth={1.75} /> },
+  ];
+
+  const timingSubTabs: { id: TimingSubTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'sky',      label: t('nav.currentSky'), icon: <Globe size={14} strokeWidth={1.75} /> },
+    { id: 'dasha',    label: t('nav.dasha'),      icon: <Clock size={14} strokeWidth={1.75} /> },
+    { id: 'panchang', label: t('nav.panchang'),   icon: <Flame size={14} strokeWidth={1.75} /> },
+  ];
+
+  const yogasSubTabs: { id: YogasSubTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'yogas',    label: t('nav.rajYogas'), icon: <Award size={14} strokeWidth={1.75} /> },
+    { id: 'doshas',   label: t('nav.doshas'),   icon: <AlertTriangle size={14} strokeWidth={1.75} /> },
+    { id: 'remedies', label: t('nav.remedies'), icon: <Leaf size={14} strokeWidth={1.75} /> },
+  ];
+
+  const activeWorkspaceMeta = workspacesConfig.find(w => w.id === workspace);
 
   return (
     <div className="app-shell">
-      {/* Profile manager overlay */}
+      {/* Profile manager overlay / sheet */}
       {showMgr && (
         <ProfileManager
           profiles={profiles}
           activeId={activeProf?.id ?? null}
-          onSelect={(p) => { openProfile(p); setSidebarOpen(false); }}
+          onSelect={(p) => { openProfile(p); }}
           onCreate={handleCreate}
           onEdit={handleEdit}
           onDelete={handleDelete}
@@ -636,99 +786,79 @@ function AppContent() {
         />
       )}
 
-      {/* Mobile drawer backdrop */}
-      <div
-        className={`drawer-backdrop ${sidebarOpen ? 'open' : ''}`}
-        onClick={() => setSidebarOpen(false)}
-        aria-hidden="true"
-      />
-
-      {/* ─── DESKTOP & MOBILE SIDEBAR ────────────────────────────────────── */}
-      <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`}>
+      {/* ─── DESKTOP SIDEBAR (Streamlined 5 Workspaces) ───────────────────── */}
+      <aside className="app-sidebar">
         {/* Brand */}
         <div className="sidebar-brand">
-          <div className="sidebar-brand-icon">🔮</div>
+          <div className="sidebar-brand-icon" style={{ display: 'grid', placeItems: 'center' }}>
+            <Sparkles size={20} strokeWidth={1.75} color="var(--brand-400)" />
+          </div>
           <div className="sidebar-brand-text">
             <h1>{t('header.title')}</h1>
             <p>{t('header.subtitle')}</p>
           </div>
         </div>
 
-        {/* Sidebar Nav Items */}
+        {/* 5 Workspaces Navigation */}
         <nav className="sidebar-nav" aria-label="Main Navigation">
-          <div className="sidebar-nav-heading">Celestial Intelligence</div>
-          {primaryTabs.map(tItem => {
-            const isActive = tab === tItem.id && !showForm;
+          <div className="sidebar-nav-heading">Workspaces</div>
+          {workspacesConfig.map(ws => {
+            const isActive = workspace === ws.id && !showForm;
             return (
               <button
-                key={tItem.id}
+                key={ws.id}
                 className={`sidebar-item ${isActive ? 'active' : ''}`}
-                onClick={() => goTab(tItem.id)}
+                onClick={() => {
+                  setWorkspace(ws.id);
+                  setShowForm(false);
+                }}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <span className="sidebar-item-icon" aria-hidden="true">{tItem.icon}</span>
-                <span>{tItem.label}</span>
+                <span className="sidebar-item-icon" aria-hidden="true">{ws.icon}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={{ fontWeight: isActive ? 700 : 600 }}>{ws.label}</span>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                    {ws.desc}
+                  </span>
+                </div>
               </button>
             );
           })}
-
-          <div className="sidebar-nav-heading" style={{ marginTop: '0.4rem' }}>Deep Explorations</div>
-          {secondaryTabs.map(tItem => {
-            const isActive = tab === tItem.id && !showForm;
-            return (
-              <button
-                key={tItem.id}
-                className={`sidebar-item ${isActive ? 'active' : ''}`}
-                onClick={() => goTab(tItem.id)}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span className="sidebar-item-icon" aria-hidden="true">{tItem.icon}</span>
-                <span>{tItem.label}</span>
-              </button>
-            );
-          })}
-
-          <div className="sidebar-nav-heading" style={{ marginTop: '0.4rem' }}>Library</div>
-          <button
-            className={`sidebar-item ${tab === 'profiles' && !showForm ? 'active' : ''}`}
-            onClick={() => goTab('profiles')}
-            aria-current={tab === 'profiles' && !showForm ? 'page' : undefined}
-          >
-            <span className="sidebar-item-icon" aria-hidden="true">👤</span>
-            <span>{t('header.profiles')} {profiles.length > 0 ? `(${profiles.length})` : ''}</span>
-          </button>
         </nav>
 
-        {/* Sidebar Active Profile Widget */}
+        {/* Active Profile Pill Widget */}
         <div style={{ padding: '0.75rem 0.9rem', borderTop: '1px solid var(--border-subtle)', background: 'var(--surface-raised)' }}>
           {activeProf ? (
-            <div style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              padding: '0.55rem 0.75rem', borderRadius: 'var(--radius-md)',
-              background: 'var(--brand-glow)', border: '1px solid var(--border-brand)',
-            }}>
+            <div
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '0.55rem 0.75rem', borderRadius: 'var(--radius-md)',
+                background: 'var(--brand-glow)', border: '1px solid var(--border-brand)',
+                cursor: 'pointer',
+              }}
+              onClick={() => setShowMgr(true)}
+              title={t('header.manageProfiles')}
+            >
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Active Kundali</div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Active Kundali
+                </div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-primary)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                   {activeProf.name}
                 </div>
               </div>
-              <button
-                className="btn btn-ghost"
-                style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem', flexShrink: 0 }}
-                onClick={() => setShowMgr(true)}
-                title={t('header.manageProfiles')}
-              >
-                Switch
-              </button>
+              <span style={{ fontSize: '0.75rem', color: 'var(--brand-400)', fontWeight: 600, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                Switch <ChevronDown size={12} strokeWidth={2} />
+              </span>
             </div>
           ) : (
             <button
               className="btn btn-secondary"
-              style={{ width: '100%', fontSize: '0.8rem', justifyContent: 'center' }}
+              style={{ width: '100%', fontSize: '0.8rem', justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.45rem' }}
               onClick={() => setShowMgr(true)}
             >
-              👤 {t('header.profiles')} ({profiles.length})
+              <User size={14} strokeWidth={1.75} />
+              <span>{t('header.profiles')} ({profiles.length})</span>
             </button>
           )}
         </div>
@@ -744,72 +874,100 @@ function AppContent() {
 
       {/* ─── MAIN VIEWPORT ──────────────────────────────────────────────── */}
       <div className="app-viewport">
-        {/* Top bar */}
+        {/* Top bar — 52px Compact Header on Mobile, Full Breadcrumb on Desktop */}
         <header className="app-topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            {/* Mobile Hamburger Toggle */}
-            <button
-              className="btn btn-ghost"
-              style={{ padding: '0.35rem 0.6rem', fontSize: '1.2rem', display: 'none' }}
-              id="mobile-drawer-btn"
-              onClick={() => setSidebarOpen(o => !o)}
-              aria-label="Toggle navigation menu"
-            >
-              ☰
-            </button>
-
-            {/* Current View Breadcrumb */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '1.2rem' }}>{showForm ? '📝' : activeTabMeta?.icon}</span>
-              <span style={{ fontWeight: 700, fontSize: '0.96rem', color: 'var(--text-primary)', letterSpacing: '0.02em' }}>
-                {showForm ? (activeProf ? `${t('header.edit')} — ${activeProf.name}` : t('profile.new')) : activeTabMeta?.label}
+          {/* Left: Active Profile Pill (Mobile) / Breadcrumb & Title (Desktop) */}
+          <div className="topbar-left">
+            {/* Desktop Workspace Title */}
+            <div className="desktop-workspace-title">
+              <span className="workspace-title-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                {showForm ? <Edit3 size={18} strokeWidth={1.75} /> : activeWorkspaceMeta?.icon}
               </span>
+              <div>
+                <h2 className="workspace-title-heading">
+                  {showForm ? (activeProf ? `${t('header.edit')} — ${activeProf.name}` : t('profile.new')) : activeWorkspaceMeta?.label}
+                </h2>
+                {!showForm && activeWorkspaceMeta?.desc && (
+                  <p className="workspace-title-desc">{activeWorkspaceMeta.desc}</p>
+                )}
+              </div>
             </div>
+
+            {/* Mobile Active Profile Dropdown Pill */}
+            <button
+              className="mobile-profile-pill"
+              onClick={() => setShowMgr(true)}
+              aria-label="Switch active profile"
+            >
+              <div className="mobile-profile-avatar" style={{ display: 'grid', placeItems: 'center' }}>
+                {activeProf ? activeProf.name.charAt(0).toUpperCase() : <User size={12} strokeWidth={2} />}
+              </div>
+              <span className="mobile-profile-name">
+                {activeProf ? activeProf.name : t('header.profiles')}
+              </span>
+              <ChevronDown size={11} strokeWidth={2} className="mobile-profile-chevron" />
+            </button>
           </div>
 
-          {/* Top Bar Right Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            {/* Profile Quick Pill */}
-            {activeProf && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          {/* Right: Actions */}
+          <div className="topbar-right">
+            {/* Desktop: Active Profile Pill + Edit Chart Button */}
+            <div className="desktop-header-actions">
+              <button
+                className="active-profile-pill-desktop"
+                onClick={() => setShowMgr(true)}
+                title={t('header.manageProfiles')}
+              >
+                <span className="profile-pill-avatar" style={{ display: 'grid', placeItems: 'center' }}>
+                  {activeProf ? activeProf.name.charAt(0).toUpperCase() : <User size={12} strokeWidth={2} />}
+                </span>
+                <span className="profile-pill-name">
+                  {activeProf ? activeProf.name : t('header.profiles')}
+                </span>
+                {activeProf?.locationNeedsVerification && (
+                  <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.65rem', padding: '0.1rem 0.35rem' }}>
+                    <AlertTriangle size={10} /> Check
+                  </span>
+                )}
+                <ChevronDown size={12} strokeWidth={2} style={{ opacity: 0.7 }} />
+              </button>
+
+              {chart && (
                 <button
-                  className="btn btn-ghost"
-                  style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                  className="btn btn-secondary"
+                  style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                   onClick={() => setShowForm(f => !f)}
+                >
+                  {showForm ? (
+                    <>
+                      <BarChart2 size={13} strokeWidth={1.75} />
+                      <span>{t('header.chart')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Edit3 size={13} strokeWidth={1.75} />
+                      <span>{t('header.edit')}</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {/* Mobile: LanguageToggle + ThemeToggle + Edit Icon Button (Zero wrapping at 360px) */}
+            <div className="mobile-header-actions">
+              <LanguageToggle compact />
+              <ThemeToggle isDark={isDark} onToggle={() => setIsDark(d => !d)} compact />
+              {chart && (
+                <button
+                  className="mobile-edit-btn"
+                  onClick={() => setShowForm(f => !f)}
+                  aria-label={showForm ? t('header.chart') : t('header.edit')}
                   title={showForm ? t('header.chart') : t('header.edit')}
                 >
-                  {showForm ? `📊 ${t('header.chart')}` : `✏ ${t('header.edit')}`}
+                  {showForm ? <BarChart2 size={15} strokeWidth={1.75} /> : <Edit3 size={15} strokeWidth={1.75} />}
                 </button>
-              </div>
-            )}
-
-            {!activeProf && chart && (
-              <button
-                className="btn btn-ghost"
-                style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
-                onClick={() => setShowForm(f => !f)}
-              >
-                {showForm ? `📊 ${t('header.chart')}` : `✏ ${t('header.edit')}`}
-              </button>
-            )}
-
-            {/* Profiles Manager Button */}
-            <button
-              className="btn btn-secondary"
-              style={{ position: 'relative', fontSize: '0.8rem', padding: '0.35rem 0.8rem' }}
-              onClick={() => goTab('profiles')}
-              title={t('header.manageProfiles')}
-            >
-              👤 {t('header.profiles')}
-              {profiles.length > 0 && (
-                <span style={{
-                  background: 'var(--brand-400)', color: '#000',
-                  borderRadius: '50%', width: 16, height: 16,
-                  fontSize: '0.6rem', fontWeight: 700, display: 'inline-grid', placeItems: 'center',
-                  marginLeft: '0.2rem',
-                }}>{profiles.length}</span>
               )}
-            </button>
+            </div>
           </div>
         </header>
 
@@ -824,18 +982,6 @@ function AppContent() {
             />
           )}
 
-          {/* Profiles Library Workspace */}
-          {tab === 'profiles' && !showForm && (
-            <ProfilesWorkspace
-              profiles={profiles}
-              activeId={activeProf?.id ?? null}
-              onSelect={(p) => { openProfile(p); goTab('overview'); }}
-              onCreate={handleCreate}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          )}
-
           {/* Birth Details Form Mode */}
           {showForm && (
             <div style={{ maxWidth: 840, margin: '0 auto' }}>
@@ -844,7 +990,11 @@ function AppContent() {
                   background: 'var(--danger-bg)', border: '1px solid var(--danger-fg)',
                   borderRadius: 'var(--radius-md)', padding: '0.65rem 1rem',
                   marginBottom: '1rem', color: 'var(--danger-fg)', fontSize: '0.82rem',
-                }}>⚠ {error}</div>
+                  display: 'flex', alignItems: 'center', gap: '0.4rem'
+                }}>
+                  <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+                  <span>{error}</span>
+                </div>
               )}
               {profiles.length === 0 && !showSave && (
                 <div style={{
@@ -872,8 +1022,8 @@ function AppContent() {
             </div>
           )}
 
-          {/* Chart Presentation Mode */}
-          {chart && !showForm && tab !== 'profiles' && (
+          {/* Active Chart Presentation Mode — 5 Core Workspaces */}
+          {chart && !showForm && (
             <>
               {isLoading ? (
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
@@ -881,35 +1031,162 @@ function AppContent() {
                 </div>
               ) : (
                 <div className="fade-in">
-                  {tab === 'overview'  && (
+                  {/* 1. OVERVIEW WORKSPACE */}
+                  {workspace === 'overview' && (
                     <Overview
                       chart={chart}
                       profile={activeProf}
-                      onNavigate={(tItem) => goTab(tItem as Tab)}
+                      onNavigate={navigateTo}
                       onEditProfile={() => setShowForm(true)}
                     />
                   )}
-                  {tab === 'chart'     && <KundaliCharts chart={chart} />}
-                  {tab === 'effects'   && <PlanetEffects chart={chart} />}
-                  {tab === 'remedies'  && <RemediesTab chart={chart} />}
-                  {tab === 'yogas'     && <YogaList chart={chart} />}
-                  {tab === 'sky'       && <CurrentSky chart={chart} />}
-                  {tab === 'varga'     && <DivisionalCharts chart={chart} />}
-                  {tab === 'drishti'   && <AspectMatrix chart={chart} />}
-                  {tab === 'houses'    && <HouseGrid chart={chart} />}
-                  {tab === 'dasha'     && <DashaTimeline chart={chart} />}
-                  {tab === 'doshas'    && <DoshaPanel chart={chart} />}
-                  {tab === 'planets'   && <PlanetTable chart={chart} onSelectPlanet={() => {}} />}
-                  {tab === 'panchang'  && <Panchang chart={chart} />}
+
+                  {/* 2. KUNDALI WORKSPACE */}
+                  {workspace === 'kundali' && (
+                    <div className="workspace-container">
+                      <div className="workspace-subtab-bar" role="tablist">
+                        {kundaliSubTabs.map((item) => {
+                          const isActive = kundaliTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
+                              onClick={() => setKundaliTab(item.id)}
+                            >
+                              <span aria-hidden="true">{item.icon}</span>
+                              <span>{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="workspace-content">
+                        {kundaliTab === 'chart' && (
+                          <KundaliCharts
+                            chart={chart}
+                            onNavigateToPlanet={(p) => {
+                              setSelectedPlanetForEffects(p as PlanetName);
+                              setWorkspace('planets');
+                              setPlanetsTab('effects');
+                            }}
+                          />
+                        )}
+                        {kundaliTab === 'houses' && <HouseGrid chart={chart} />}
+                        {kundaliTab === 'planets' && (
+                          <PlanetTable
+                            chart={chart}
+                            onSelectPlanet={(p) => {
+                              if (p !== 'Ascendant') {
+                                setSelectedPlanetForEffects(p as PlanetName);
+                                setWorkspace('planets');
+                                setPlanetsTab('effects');
+                              } else {
+                                setKundaliTab('chart');
+                              }
+                            }}
+                          />
+                        )}
+                        {kundaliTab === 'varga' && <DivisionalCharts chart={chart} />}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 3. PLANETS WORKSPACE */}
+                  {workspace === 'planets' && (
+                    <div className="workspace-container">
+                      <div className="workspace-subtab-bar" role="tablist">
+                        {planetsSubTabs.map((item) => {
+                          const isActive = planetsTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
+                              onClick={() => setPlanetsTab(item.id)}
+                            >
+                              <span aria-hidden="true">{item.icon}</span>
+                              <span>{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="workspace-content">
+                        {planetsTab === 'effects' && (
+                          <PlanetEffects chart={chart} initialPlanet={selectedPlanetForEffects} />
+                        )}
+                        {planetsTab === 'drishti' && <AspectMatrix chart={chart} />}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 4. TIMING WORKSPACE */}
+                  {workspace === 'timing' && (
+                    <div className="workspace-container">
+                      <div className="workspace-subtab-bar" role="tablist">
+                        {timingSubTabs.map((item) => {
+                          const isActive = timingTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
+                              onClick={() => setTimingTab(item.id)}
+                            >
+                              <span aria-hidden="true">{item.icon}</span>
+                              <span>{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="workspace-content">
+                        {timingTab === 'sky'      && <CurrentSky chart={chart} />}
+                        {timingTab === 'dasha'    && <DashaTimeline chart={chart} />}
+                        {timingTab === 'panchang' && <Panchang chart={chart} />}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 5. YOGAS WORKSPACE */}
+                  {workspace === 'yogas' && (
+                    <div className="workspace-container">
+                      <div className="workspace-subtab-bar" role="tablist">
+                        {yogasSubTabs.map((item) => {
+                          const isActive = yogasTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
+                              onClick={() => setYogasTab(item.id)}
+                            >
+                              <span aria-hidden="true">{item.icon}</span>
+                              <span>{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="workspace-content">
+                        {yogasTab === 'yogas'    && <YogaList chart={chart} />}
+                        {yogasTab === 'doshas'   && <DoshaPanel chart={chart} />}
+                        {yogasTab === 'remedies' && <RemediesTab chart={chart} />}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </>
           )}
 
-          {/* Empty state — no chart, no form, not on profiles */}
-          {!chart && !showForm && tab !== 'profiles' && (
+          {/* Empty state — no chart, no form */}
+          {!chart && !showForm && (
             <div className="empty-state">
-              <div className="empty-icon">🔮</div>
+              <div className="empty-icon" style={{ display: 'grid', placeItems: 'center' }}>
+                <Orbit size={48} strokeWidth={1.25} color="var(--brand-400)" />
+              </div>
               <h3>{t('common.emptyTitle')}</h3>
               <p>{t('common.emptyDesc')}</p>
               <button className="btn btn-primary mt-3" onClick={() => setShowForm(true)}>
@@ -920,44 +1197,25 @@ function AppContent() {
         </main>
       </div>
 
-      {/* ─── MOBILE BOTTOM NAV ────────────────────────────────────────────── */}
+      {/* ─── 62PX MOBILE STICKY BOTTOM NAV (5 Core Workspaces) ───────────── */}
       <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
-        <button
-          className={`mobile-nav-btn ${tab === 'overview' && !showForm ? 'active' : ''}`}
-          onClick={() => goTab('overview')}
-        >
-          <span>🌟</span>
-          <span>{t('nav.overview')}</span>
-        </button>
-        <button
-          className={`mobile-nav-btn ${tab === 'chart' && !showForm ? 'active' : ''}`}
-          onClick={() => goTab('chart')}
-        >
-          <span>🔷</span>
-          <span>{t('nav.birthChart')}</span>
-        </button>
-        <button
-          className={`mobile-nav-btn ${tab === 'effects' && !showForm ? 'active' : ''}`}
-          onClick={() => goTab('effects')}
-        >
-          <span>🪐</span>
-          <span>{t('nav.planetEffects')}</span>
-        </button>
-        <button
-          className={`mobile-nav-btn ${tab === 'yogas' && !showForm ? 'active' : ''}`}
-          onClick={() => goTab('yogas')}
-        >
-          <span>✨</span>
-          <span>{t('nav.rajYogas')}</span>
-        </button>
-        <button
-          className={`mobile-nav-btn ${sidebarOpen ? 'active' : ''}`}
-          onClick={() => setSidebarOpen(o => !o)}
-          aria-label="Open full menu"
-        >
-          <span>☰</span>
-          <span>{t('nav.more')}</span>
-        </button>
+        {workspacesConfig.map((ws) => {
+          const isActive = workspace === ws.id && !showForm;
+          return (
+            <button
+              key={ws.id}
+              className={`mobile-nav-btn ${isActive ? 'active' : ''}`}
+              onClick={() => {
+                setWorkspace(ws.id);
+                setShowForm(false);
+              }}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <span className="mobile-nav-icon">{ws.icon}</span>
+              <span className="mobile-nav-label">{ws.label}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

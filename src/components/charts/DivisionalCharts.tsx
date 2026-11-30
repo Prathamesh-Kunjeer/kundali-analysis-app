@@ -13,38 +13,26 @@ import {
 } from '../../core/vargaInterpretations';
 import { NorthIndianChart } from './KundaliCharts';
 import { useLanguage } from '../../context/LanguageContext';
+import { usePlanetColors } from '../../utils/planetColors';
+import { PlanetGlyph } from '../common/AstrologicalGlyphs';
+import {
+  Settings,
+  ChevronUp,
+  ChevronDown,
+  Sparkles,
+  Scale,
+  Zap,
+  BookOpen,
+  AlertTriangle,
+  Compass,
+  Orbit,
+  CheckCircle2,
+  Flame,
+} from 'lucide-react';
 
 interface Props {
   chart: KundaliChart;
 }
-
-/* Planet colours matching KundaliCharts */
-const PC: Record<string, string> = {
-  Sun: '#e07b39',
-  Moon: '#7b9fd4',
-  Mars: '#d94f4f',
-  Mercury: '#4aad78',
-  Jupiter: '#c9a227',
-  Venus: '#c060a0',
-  Saturn: '#5577b8',
-  Rahu: '#8f5baa',
-  Ketu: '#7d8a94',
-  Ascendant: '#c9a227',
-};
-
-/* Canonical glyphs */
-const GLYPHS: Record<string, string> = {
-  Sun: '☉',
-  Moon: '☽',
-  Mars: '♂',
-  Mercury: '☿',
-  Jupiter: '♃',
-  Venus: '♀',
-  Saturn: '♄',
-  Rahu: '☊',
-  Ketu: '☋',
-  Ascendant: '⬆',
-};
 
 const PLANET_ORDER: Planet[] = [
   'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu',
@@ -52,6 +40,7 @@ const PLANET_ORDER: Planet[] = [
 
 export default function DivisionalCharts({ chart }: Props) {
   const { language, t, formatPlanet, formatSign, formatDignity } = useLanguage();
+  const PC = usePlanetColors();
   const [selectedDivision, setSelectedDivision] = useState<VargaDivision>(1);
   const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null);
   const [showTechnical, setShowTechnical] = useState(false);
@@ -267,9 +256,7 @@ export default function DivisionalCharts({ chart }: Props) {
                       minWidth: 52,
                     }}
                   >
-                    <span style={{ fontSize: '1.2rem', lineHeight: 1, color: PC[p] }}>
-                      {GLYPHS[p]}
-                    </span>
+                    <PlanetGlyph planet={p as any} size={15} color={PC[p]} />
                     <span style={{ fontSize: '0.72rem', fontWeight: 600, color: isSelected ? PC[p] : 'var(--text-secondary)' }}>
                       {formatPlanet(p)}
                     </span>
@@ -303,8 +290,8 @@ export default function DivisionalCharts({ chart }: Props) {
                   }}
                 >
                   {/* Big glyph */}
-                  <div style={{ fontSize: '3rem', lineHeight: 1, color: PC[p], gridRow: '1/3' }}>
-                    {GLYPHS[p]}
+                  <div style={{ gridRow: '1/3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.25rem' }}>
+                    <PlanetGlyph planet={p as any} size={36} color={PC[p]} />
                   </div>
 
                   {/* Title + Sign & House comparison */}
@@ -320,7 +307,7 @@ export default function DivisionalCharts({ chart }: Props) {
                         <span className="badge badge-violet" style={{ fontSize: '0.68rem' }}>℞ {t('common.retrograde')}</span>
                       )}
                       {divP.isCombust && (
-                        <span className="badge badge-crimson" style={{ fontSize: '0.68rem' }}>☄ {t('common.combust')}</span>
+                        <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.68rem' }}><Flame size={10} /> {t('common.combust')}</span>
                       )}
                     </div>
 
@@ -372,8 +359,23 @@ export default function DivisionalCharts({ chart }: Props) {
                   padding: '0.4rem 0.5rem',
                 }}
               >
-                <span>⚙ {t('varga.techCalcRules')} ({currentInfo.code} — {currentInfo.name})</span>
-                <span>{showTechnical ? `▲ ${t('varga.hideRule')}` : `▼ ${t('varga.viewRule')}`}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <Settings size={13} />
+                  <span>{t('varga.techCalcRules')} ({currentInfo.code} — {currentInfo.name})</span>
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                  {showTechnical ? (
+                    <>
+                      <ChevronUp size={12} />
+                      <span>{t('varga.hideRule')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown size={12} />
+                      <span>{t('varga.viewRule')}</span>
+                    </>
+                  )}
+                </span>
               </button>
 
               {showTechnical && (
@@ -456,9 +458,24 @@ export default function DivisionalCharts({ chart }: Props) {
                     ? 'badge-challenging'
                     : 'badge-neutral'
                 }`}
-                style={{ fontSize: '0.78rem', padding: '0.25rem 0.65rem', fontWeight: 700 }}
+                style={{ fontSize: '0.78rem', padding: '0.25rem 0.65rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
               >
-                {interpretation.overallTone === 'Supportive' ? `✨ ${t('common.supportive')}` : interpretation.overallTone === 'Challenging' ? `⚖ ${t('common.challenging')}` : `⚡ ${t('common.mixed')}`}
+                {interpretation.overallTone === 'Supportive' ? (
+                  <>
+                    <Sparkles size={11} />
+                    <span>{t('common.supportive')}</span>
+                  </>
+                ) : interpretation.overallTone === 'Challenging' ? (
+                  <>
+                    <Scale size={11} />
+                    <span>{t('common.challenging')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap size={11} />
+                    <span>{t('common.mixed')}</span>
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -481,8 +498,9 @@ export default function DivisionalCharts({ chart }: Props) {
 
           {/* 1. What this chart is about */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.35rem' }}>
-              📖 {t('varga.whatThisChartIsAbout')}
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <BookOpen size={14} />
+              <span>{t('varga.whatThisChartIsAbout')}</span>
             </div>
             <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
               {interpretation.about}
@@ -491,12 +509,13 @@ export default function DivisionalCharts({ chart }: Props) {
 
           {/* 2. What stands out */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.5rem' }}>
-              🌟 {t('varga.whatStandsOut')}
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <Sparkles size={14} />
+              <span>{t('varga.whatStandsOut')}</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               {interpretation.standout.map((item, idx) => (
-                <ObservationCard key={idx} item={item} icon="🔹" />
+                <ObservationCard key={idx} item={item} icon={<Sparkles size={13} color="var(--brand-400)" />} />
               ))}
             </div>
           </div>
@@ -513,11 +532,12 @@ export default function DivisionalCharts({ chart }: Props) {
             {/* Positive influences */}
             <div>
               <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--semantic-supportive-fg)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <span>✨</span> {t('varga.positiveInfluences')}
+                <CheckCircle2 size={13} />
+                <span>{t('varga.positiveInfluences')}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {interpretation.positives.map((item, idx) => (
-                  <ObservationCard key={idx} item={item} icon="✦" />
+                  <ObservationCard key={idx} item={item} icon={<CheckCircle2 size={13} color="var(--semantic-supportive-fg)" />} />
                 ))}
               </div>
             </div>
@@ -525,11 +545,12 @@ export default function DivisionalCharts({ chart }: Props) {
             {/* Things to watch */}
             <div>
               <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--semantic-challenging-fg)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <span>💡</span> {t('varga.thingsToWatch')}
+                <AlertTriangle size={13} />
+                <span>{t('varga.thingsToWatch')}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {interpretation.watchOuts.map((item, idx) => (
-                  <ObservationCard key={idx} item={item} icon="⚡" />
+                  <ObservationCard key={idx} item={item} icon={<AlertTriangle size={13} color="var(--semantic-challenging-fg)" />} />
                 ))}
               </div>
             </div>
@@ -545,8 +566,9 @@ export default function DivisionalCharts({ chart }: Props) {
               border: '1px solid var(--border-subtle)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-              🧭 {t('varga.overallTakeaway')}
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <Compass size={14} />
+              <span>{t('varga.overallTakeaway')}</span>
             </div>
             <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               {interpretation.takeaway}
@@ -569,8 +591,23 @@ export default function DivisionalCharts({ chart }: Props) {
                 padding: '0.5rem 0.6rem',
               }}
             >
-              <span>🪐 {t('varga.planetInsights')} ({interpretation.planetInsights.length} {t('varga.keyPlacements')})</span>
-              <span>{showPlanetInsights ? `▲ ${t('varga.hideInsights')}` : `▼ ${t('varga.viewInsights')}`}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                <Orbit size={14} />
+                <span>{t('varga.planetInsights')} ({interpretation.planetInsights.length} {t('varga.keyPlacements')})</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                {showPlanetInsights ? (
+                  <>
+                    <ChevronUp size={12} />
+                    <span>{t('varga.hideInsights')}</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown size={12} />
+                    <span>{t('varga.viewInsights')}</span>
+                  </>
+                )}
+              </span>
             </button>
 
             {showPlanetInsights && (
@@ -587,9 +624,7 @@ export default function DivisionalCharts({ chart }: Props) {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.4rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                        <span style={{ fontSize: '1.25rem', color: PC[pi.planet] || 'var(--brand-400)', lineHeight: 1 }}>
-                          {GLYPHS[pi.planet] || '•'}
-                        </span>
+                        <PlanetGlyph planet={pi.planet as any} size={16} color={PC[pi.planet] || 'var(--brand-400)'} />
                         <span style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
                           {formatPlanet(pi.planet)}
                         </span>
@@ -604,11 +639,11 @@ export default function DivisionalCharts({ chart }: Props) {
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.5rem', fontSize: '0.8rem', marginTop: '0.4rem' }}>
                       <div style={{ background: 'var(--surface-overlay)', padding: '0.45rem 0.65rem', borderRadius: 'var(--radius-xs)' }}>
-                        <span style={{ color: 'var(--semantic-supportive-fg)', fontWeight: 600 }}>✦ {t('varga.positiveSide')} </span>
+                        <span className="inline-flex items-center gap-1" style={{ color: 'var(--semantic-supportive-fg)', fontWeight: 600 }}><CheckCircle2 size={12} /> {t('varga.positiveSide')} </span>
                         <span style={{ color: 'var(--text-secondary)' }}>{pi.positive}</span>
                       </div>
                       <div style={{ background: 'var(--surface-overlay)', padding: '0.45rem 0.65rem', borderRadius: 'var(--radius-xs)' }}>
-                        <span style={{ color: 'var(--semantic-challenging-fg)', fontWeight: 600 }}>✦ {t('varga.challengeToNavigate')} </span>
+                        <span className="inline-flex items-center gap-1" style={{ color: 'var(--semantic-challenging-fg)', fontWeight: 600 }}><AlertTriangle size={12} /> {t('varga.challengeToNavigate')} </span>
                         <span style={{ color: 'var(--text-secondary)' }}>{pi.challenge}</span>
                       </div>
                     </div>
@@ -633,7 +668,7 @@ export default function DivisionalCharts({ chart }: Props) {
 }
 
 /* ─── Sub-Component: Observation Card with "Why?" and Technical toggle ──────── */
-function ObservationCard({ item, icon }: { item: VargaObservation; icon: string }) {
+function ObservationCard({ item, icon }: { item: VargaObservation; icon: React.ReactNode }) {
   const { language, t } = useLanguage();
   const [showTech, setShowTech] = useState(false);
 
@@ -647,7 +682,7 @@ function ObservationCard({ item, icon }: { item: VargaObservation; icon: string 
       }}
     >
       <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-        <span style={{ color: 'var(--brand-400)' }}>{icon}</span>
+        <span style={{ color: 'var(--brand-400)', display: 'inline-flex', alignItems: 'center' }}>{icon}</span>
         <span style={{ color: 'var(--text-primary)' }}>{item.title}</span>
       </div>
 

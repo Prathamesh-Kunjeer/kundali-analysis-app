@@ -55,9 +55,11 @@ export function calculateLST(jd: number, longitude: number): number {
 export function calculateAscendant(
   jd: number, latitude: number, longitude: number, ayanamsha: number
 ): { tropical: number; sidereal: number } {
+  // Clamp latitude to [-66.0, 66.0] to prevent tan() singularity and polar NaN crashes
+  const safeLat = Math.max(-66.0, Math.min(66.0, latitude));
   const lst = calculateLST(jd, longitude);
   const eps = calculateObliquity(jd);
-  const lstRad = degToRad(lst), epsRad = degToRad(eps), latRad = degToRad(latitude);
+  const lstRad = degToRad(lst), epsRad = degToRad(eps), latRad = degToRad(safeLat);
   const y = Math.cos(lstRad);
   const x = -(Math.sin(lstRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad));
   const tropical = normalizeDegrees(radToDeg(Math.atan2(y, x)));

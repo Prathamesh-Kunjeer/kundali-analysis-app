@@ -3,15 +3,14 @@ import type { KundaliChart, Planet, AspectRelation } from '../../core/models';
 import { PLANET_LABELS } from '../../core/constants';
 import { aspectsGivenBy, aspectsReceivedBy } from '../../core/aspects';
 import { useLanguage } from '../../context/LanguageContext';
+import { getTranslation } from '../../translations';
+import { usePlanetColors } from '../../utils/planetColors';
+import { PlanetGlyph } from '../common/AstrologicalGlyphs';
+import { Search, Eye, Inbox, MapPin, Landmark, Flame } from 'lucide-react';
 
 interface Props { chart: KundaliChart }
 
 const PLANETS: Planet[] = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
-
-const PC: Record<string, string> = {
-  Sun:'#e07b39', Moon:'#7b9fd4', Mars:'#d94f4f', Mercury:'#4aad78',
-  Jupiter:'#c9a227', Venus:'#c060a0', Saturn:'#5577b8', Rahu:'#8f5baa', Ketu:'#7d8a94',
-};
 
 // Natural malefics / benefics for quick influence assessment
 const NATURAL_MALEFICS = new Set(['Saturn','Mars','Rahu','Ketu','Sun']);
@@ -32,7 +31,7 @@ function influenceOf(
 
   const isMr = lang === 'mr';
   const pName = isMr
-    ? (PLANET_LABELS[fromPlanet]?.english ? `${PLANET_LABELS[fromPlanet].english}` : fromPlanet)
+    ? (getTranslation('mr', `planet.${fromPlanet}`) || PLANET_LABELS[fromPlanet]?.sanskrit || fromPlanet)
     : PLANET_LABELS[fromPlanet].english;
 
   // Yogakaraka = highly supportive
@@ -133,6 +132,7 @@ function AspectCard({
   aspect, chart, direction,
 }: { aspect: AspectRelation; chart: KundaliChart; direction: 'cast' | 'received' }) {
   const { language, t, formatPlanet, formatSign } = useLanguage();
+  const PC = usePlanetColors();
   const [open, setOpen] = useState(false);
 
   const target = aspect.toHouse;
@@ -187,7 +187,8 @@ function AspectCard({
             background:'var(--surface-overlay)', border:'1px solid var(--border-subtle)',
             color:'var(--text-primary)', fontWeight:600, fontSize:'0.85rem',
           }}>
-            <span>📍 H{target}</span>
+            <MapPin size={12} color="var(--brand-400)" />
+            <span>H{target}</span>
             <span style={{ color:'var(--text-muted)' }}>({formatSign(targetSign)})</span>
           </div>
 
@@ -201,7 +202,7 @@ function AspectCard({
                 background:`${PC[targetPlanet]}18`, border:`1px solid ${PC[targetPlanet]}`,
                 color:PC[targetPlanet], fontWeight:700, fontSize:'0.85rem',
               }}>
-                <span>{PLANET_LABELS[targetPlanet]?.symbol}</span>
+                <PlanetGlyph planet={targetPlanet} size={13} color={PC[targetPlanet]} />
                 <span>{formatPlanet(targetPlanet)}</span>
               </div>
             </>
@@ -218,8 +219,9 @@ function AspectCard({
       </div>
 
       {/* House Theme */}
-      <div style={{ fontSize:'0.78rem', color:'var(--text-muted)', marginBottom:'0.45rem' }}>
-        🏛 <b>{language === 'mr' ? 'प्रभावित क्षेत्र: ' : 'Governs: '}</b>{houseTheme ?? `house ${target} themes`}
+      <div style={{ fontSize:'0.78rem', color:'var(--text-muted)', marginBottom:'0.45rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+        <Landmark size={12} />
+        <span><b>{language === 'mr' ? 'प्रभावित क्षेत्र: ' : 'Governs: '}</b>{houseTheme ?? `house ${target} themes`}</span>
       </div>
 
       {/* Why the influence is what it is */}
@@ -260,6 +262,7 @@ function AspectCard({
 
 export default function DrishtiExplorer({ chart }: Props) {
   const { language, formatPlanet, formatSign } = useLanguage();
+  const PC = usePlanetColors();
   const [selected, setSelected] = useState<Planet>('Sun');
   const [view, setView]         = useState<'cast'|'received'>('cast');
 
@@ -275,8 +278,9 @@ export default function DrishtiExplorer({ chart }: Props) {
     <div className="fade-in">
       {/* Page header */}
       <div className="card" style={{ marginBottom:'1rem' }}>
-        <div className="card-title mb-2">
-          🔍 {language === 'mr' ? 'ग्रह दृष्टी विश्लेषण (Drishti Explorer)' : 'Drishti Explorer'}
+        <div className="card-title mb-2" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <Search size={16} color="var(--brand-400)" />
+          <span>{language === 'mr' ? 'ग्रह दृष्टी विश्लेषण (Drishti Explorer)' : 'Drishti Explorer'}</span>
         </div>
         <p style={{ fontSize:'0.83rem', color:'var(--text-muted)', lineHeight:1.6, margin:0 }}>
           {language === 'mr'
@@ -292,17 +296,19 @@ export default function DrishtiExplorer({ chart }: Props) {
         </span>
         <button
           className={`btn ${view === 'cast' ? 'btn-secondary' : 'btn-ghost'}`}
-          style={{ fontSize:'0.82rem' }}
+          style={{ fontSize:'0.82rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           onClick={() => setView('cast')}
         >
-          👁 {language === 'mr' ? 'ग्रहाने दिलेली दृष्टी (CAST)' : 'Drishti CAST by a planet'}
+          <Eye size={13} />
+          <span>{language === 'mr' ? 'ग्रहाने दिलेली दृष्टी (CAST)' : 'Drishti CAST by a planet'}</span>
         </button>
         <button
           className={`btn ${view === 'received' ? 'btn-secondary' : 'btn-ghost'}`}
-          style={{ fontSize:'0.82rem' }}
+          style={{ fontSize:'0.82rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           onClick={() => setView('received')}
         >
-          📥 {language === 'mr' ? 'ग्रहावर पडलेली दृष्टी (RECEIVED)' : 'Drishti RECEIVED by a planet'}
+          <Inbox size={13} />
+          <span>{language === 'mr' ? 'ग्रहावर पडलेली दृष्टी (RECEIVED)' : 'Drishti RECEIVED by a planet'}</span>
         </button>
       </div>
 
@@ -324,7 +330,7 @@ export default function DrishtiExplorer({ chart }: Props) {
                 cursor:'pointer', transition:'all 0.15s', minWidth:72,
               }}
             >
-              <span style={{ fontSize:'1.3rem', lineHeight:1 }}>{meta.symbol}</span>
+              <PlanetGlyph planet={p} size={16} color={PC[p]} />
               <span style={{ fontSize:'0.75rem', fontWeight:600, color: isSelected ? PC[p] : 'var(--text-secondary)' }}>
                 {formatPlanet(p)}
               </span>
@@ -343,7 +349,7 @@ export default function DrishtiExplorer({ chart }: Props) {
         marginBottom:'1.1rem',
       }}>
         <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', flexWrap:'wrap' }}>
-          <span style={{ fontSize:'1.8rem' }}>{PLANET_LABELS[selected].symbol}</span>
+          <PlanetGlyph planet={selected} size={28} color={PC[selected]} />
           <div>
             <div style={{ fontWeight:700, fontSize:'1rem', color: PC[selected] }}>
               {formatPlanet(selected)} <span style={{ fontSize:'0.82rem', fontWeight:500, color:'var(--text-muted)' }}>({PLANET_LABELS[selected].english})</span>
@@ -353,7 +359,7 @@ export default function DrishtiExplorer({ chart }: Props) {
                 ? `भाव ${pos.house} (${formatSign(pos.sign)}) मध्ये स्थित · ${pos.nakshatra.name} चरण ${pos.nakshatraPosition.pada}`
                 : `Sitting in House ${pos.house} (${pos.sign}) · ${pos.nakshatra.name} Pada ${pos.nakshatraPosition.pada}`}
               {pos.isRetrograde && <span className="badge badge-violet" style={{ marginLeft:'0.5rem', fontSize:'0.7rem' }}>℞ {language === 'mr' ? 'वक्री' : 'Retro'}</span>}
-              {pos.isCombust    && <span className="badge badge-crimson" style={{ marginLeft:'0.4rem', fontSize:'0.7rem' }}>☄ {language === 'mr' ? 'अस्त' : 'Combust'}</span>}
+              {pos.isCombust    && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ marginLeft:'0.4rem', fontSize:'0.7rem' }}><Flame size={10} /> {language === 'mr' ? 'अस्त' : 'Combust'}</span>}
             </div>
           </div>
           <div style={{ marginLeft:'auto', display:'flex', gap:'0.5rem' }}>
@@ -381,11 +387,11 @@ export default function DrishtiExplorer({ chart }: Props) {
         }}>
           {view === 'cast'
             ? (language === 'mr'
-                ? <>👁 {formatPlanet(selected)} ची दृष्टी कुठे पडते? ({given.length} दृष्टी)</>
-                : <>👁 Where is {formatPlanet(selected)} looking? ({given.length} aspect{given.length !== 1 ? 's' : ''})</>)
+                ? <><Eye size={15} color="var(--brand-400)" /> <span>{formatPlanet(selected)} ची दृष्टी कुठे पडते? ({given.length} दृष्टी)</span></>
+                : <><Eye size={15} color="var(--brand-400)" /> <span>Where is {formatPlanet(selected)} looking? ({given.length} aspect{given.length !== 1 ? 's' : ''})</span></>)
             : (language === 'mr'
-                ? <>📥 {formatPlanet(selected)} वर कोणाची दृष्टी पडते? ({received.length} ग्रह)</>
-                : <>📥 Who aspects {formatPlanet(selected)}? ({received.length} planet{received.length !== 1 ? 's' : ''})</>)
+                ? <><Inbox size={15} color="var(--brand-400)" /> <span>{formatPlanet(selected)} वर कोणाची दृष्टी पडते? ({received.length} ग्रह)</span></>
+                : <><Inbox size={15} color="var(--brand-400)" /> <span>Who aspects {formatPlanet(selected)}? ({received.length} planet{received.length !== 1 ? 's' : ''})</span></>)
           }
         </div>
 
@@ -422,6 +428,7 @@ export default function DrishtiExplorer({ chart }: Props) {
 
 function MatrixView({ chart }: { chart: KundaliChart }) {
   const { language, formatPlanet } = useLanguage();
+  const PC = usePlanetColors();
   const { aspects, planets } = chart;
   const aspectMap: Record<string, Record<number, { strength: string; rule: string }>> = {};
   for (const a of aspects) {

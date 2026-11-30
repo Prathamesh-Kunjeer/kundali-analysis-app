@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  KUNDALI ANALYSIS STUDIO — CENTRALIZED DATA MODELS
 //  Layer 2: Astrological Rules (no UI imports allowed here)
 // ============================================================
@@ -147,6 +147,11 @@ export interface YogaResult {
   positiveEffects: string;
   cautionaryEffects: string;
   ruleReference: string;        // classical text / shastra reference
+  // Marathi Localized Fields
+  nameMr?: string;
+  descriptionMr?: string;
+  positiveEffectsMr?: string;
+  cautionaryEffectsMr?: string;
 }
 
 // YogaRule: the definition object, evaluate() produces result or null
@@ -172,6 +177,12 @@ export interface DoshaResult {
   isCancelled: boolean;
   effects: string;
   remedies: string[];
+  // Marathi Localized Fields
+  nameMr?: string;
+  descriptionMr?: string;
+  effectsMr?: string;
+  cancellationsMr?: string[];
+  remediesMr?: string[];
 }
 
 export interface DoshaRule {

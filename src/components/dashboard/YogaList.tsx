@@ -2,6 +2,14 @@ import React, { useState } from 'react';
 import type { KundaliChart, YogaResult } from '../../core/models';
 import { PLANET_LABELS } from '../../core/constants';
 import { useLanguage } from '../../context/LanguageContext';
+import {
+  Award,
+  Sparkles,
+  Scale,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+} from 'lucide-react';
 
 interface Props { chart: KundaliChart; }
 
@@ -78,7 +86,7 @@ export default function YogaList({ chart }: Props) {
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'1rem', marginBottom:'1.25rem' }}>
           <div>
             <h2 style={{ fontSize:'1.35rem', fontWeight:800, margin:0, color:'var(--text-primary)', display:'flex', alignItems:'center', gap:'0.5rem' }}>
-              <span>✨</span>
+              <Award size={22} color="var(--brand-400)" />
               <span>{language === 'mr' ? 'कुंडलीतील राजयोग व शुभ योग' : 'Raj Yogas in this Kundali'}</span>
             </h2>
             <p style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.25rem', marginBottom:0 }}>
@@ -104,8 +112,9 @@ export default function YogaList({ chart }: Props) {
           </div>
 
           <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--semantic-supportive-fg)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600 }}>
-              🌟 {language === 'mr' ? 'अतिउत्कृष्ट व बलवान' : 'Strong & Exceptional'}
+            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600, display:'flex', alignItems:'center', gap:'0.35rem' }}>
+              <Sparkles size={12} color="var(--semantic-supportive-fg)" />
+              <span>{language === 'mr' ? 'अतिउत्कृष्ट व बलवान' : 'Strong & Exceptional'}</span>
             </div>
             <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--semantic-supportive-fg)', marginTop:'0.15rem' }}>
               {strongYogas.length}
@@ -113,8 +122,9 @@ export default function YogaList({ chart }: Props) {
           </div>
 
           <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--semantic-neutral-fg)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600 }}>
-              ⚖ {language === 'mr' ? 'मध्यम प्रभाव' : 'Moderate Strength'}
+            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600, display:'flex', alignItems:'center', gap:'0.35rem' }}>
+              <Scale size={12} color="var(--semantic-neutral-fg)" />
+              <span>{language === 'mr' ? 'मध्यम प्रभाव' : 'Moderate Strength'}</span>
             </div>
             <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--semantic-neutral-fg)', marginTop:'0.15rem' }}>
               {moderateYogas.length}
@@ -122,8 +132,9 @@ export default function YogaList({ chart }: Props) {
           </div>
 
           <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--semantic-challenging-fg)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600 }}>
-              ⚠ {language === 'mr' ? 'आव्हानात्मक योग' : 'Challenging Yogas'}
+            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600, display:'flex', alignItems:'center', gap:'0.35rem' }}>
+              <AlertTriangle size={12} color="var(--semantic-challenging-fg)" />
+              <span>{language === 'mr' ? 'आव्हानात्मक योग' : 'Challenging Yogas'}</span>
             </div>
             <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--semantic-challenging-fg)', marginTop:'0.15rem' }}>
               {challenging.length}
@@ -155,8 +166,10 @@ export default function YogaList({ chart }: Props) {
 
       {/* ─── Yoga Cards Grid (Desktop 2-Column) ─────────────────────────── */}
       {filtered.length === 0 ? (
-        <div className="empty-state">
-          <div className="empty-icon">✨</div>
+        <div className="empty-state" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+          <div className="empty-icon" style={{ display: 'grid', placeItems: 'center', margin: '0 auto 0.75rem' }}>
+            <Award size={40} strokeWidth={1.25} color="var(--text-muted)" />
+          </div>
           <p>
             {language === 'mr'
               ? 'या वर्गामध्ये कोणताही योग आढळला नाही.'
@@ -203,14 +216,14 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
           <div style={{
             width:36, height:36, borderRadius:'50%',
             background: isChallenge ? 'rgba(229,62,62,0.15)' : 'var(--brand-glow)',
-            display:'grid', placeItems:'center', fontSize:'1.15rem', flexShrink:0,
+            display:'grid', placeItems:'center', flexShrink:0,
             color: isChallenge ? 'var(--danger-fg)' : 'var(--brand-400)',
           }}>
-            {isChallenge ? '⚠' : '✨'}
+            {isChallenge ? <AlertTriangle size={16} /> : <Sparkles size={16} />}
           </div>
           <div>
             <div style={{ fontWeight:700, fontSize:'1rem', color:'var(--text-primary)', lineHeight:1.3 }}>
-              {yoga.name}
+              {language === 'mr' ? (yoga.nameMr || yoga.sanskritName || yoga.name) : yoga.name}
             </div>
             <div style={{ display:'flex', gap:'0.4rem', marginTop:'0.35rem', flexWrap:'wrap' }}>
               <span className="badge" style={{ background: borderColor + '22', color: borderColor, border: `1px solid ${borderColor}66`, fontSize:'0.68rem' }}>
@@ -229,14 +242,16 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
           transition:'transform 0.2s ease',
           transform: isExpanded ? 'rotate(180deg)' : 'none',
           padding:'0.25rem',
+          display:'flex',
+          alignItems:'center',
         }}>
-          ▼
+          <ChevronDown size={14} />
         </span>
       </div>
 
       {/* Brief meaning */}
-      <p style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.75rem', marginBottom:0, lineHeight:1.6 }}>
-        {yoga.description}
+      <p className="editorial-text" style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.75rem', marginBottom:0, lineHeight:1.6 }}>
+        {language === 'mr' ? (yoga.descriptionMr || yoga.description) : yoga.description}
       </p>
 
       {/* Expanded Details */}
@@ -254,7 +269,7 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
             <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
               <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{language === 'mr' ? 'संबंधित भाव' : 'Houses Involved'}</div>
               <div style={{ fontWeight:600, fontSize:'0.8rem', color:'var(--text-primary)', marginTop:'0.15rem' }}>
-                {yoga.housesInvolved.map(h => `H${h}`).join(', ')}
+                {yoga.housesInvolved.map(h => (language === 'mr' ? `भाव ${h}` : `H${h}`)).join(', ')}
               </div>
             </div>
 
@@ -269,12 +284,12 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
           {/* Positive influence */}
           {yoga.positiveEffects && (
             <div style={{ marginBottom:'0.65rem' }}>
-              <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--semantic-supportive-fg)', marginBottom:'0.25rem', display:'flex', alignItems:'center', gap:'0.3rem' }}>
-                <span>✅</span>
+              <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--semantic-supportive-fg)', marginBottom:'0.25rem', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+                <CheckCircle2 size={13} />
                 <span>{language === 'mr' ? 'शुभ फळ व प्रभाव' : 'Positive Influence'}</span>
               </div>
-              <div style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.85rem', lineHeight:1.6 }}>
-                {yoga.positiveEffects}
+              <div className="editorial-text" style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.85rem', lineHeight:1.6 }}>
+                {language === 'mr' ? (yoga.positiveEffectsMr || yoga.positiveEffects) : yoga.positiveEffects}
               </div>
             </div>
           )}
@@ -282,12 +297,12 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
           {/* Cautionary Guidance */}
           {yoga.cautionaryEffects && (
             <div>
-              <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--semantic-neutral-fg)', marginBottom:'0.25rem', display:'flex', alignItems:'center', gap:'0.3rem' }}>
-                <span>⚡</span>
+              <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--semantic-neutral-fg)', marginBottom:'0.25rem', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+                <AlertTriangle size={13} />
                 <span>{language === 'mr' ? 'सजगता व मर्यादा' : 'Cautionary Guidance'}</span>
               </div>
-              <div style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.85rem', lineHeight:1.6 }}>
-                {yoga.cautionaryEffects}
+              <div className="editorial-text" style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.85rem', lineHeight:1.6 }}>
+                {language === 'mr' ? (yoga.cautionaryEffectsMr || yoga.cautionaryEffects) : yoga.cautionaryEffects}
               </div>
             </div>
           )}

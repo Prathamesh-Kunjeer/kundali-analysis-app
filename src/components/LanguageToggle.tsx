@@ -1,7 +1,11 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function LanguageToggle() {
+interface LanguageToggleProps {
+  compact?: boolean;
+}
+
+export default function LanguageToggle({ compact = false }: LanguageToggleProps) {
   const { language, setLanguage } = useLanguage();
 
   return (
@@ -30,7 +34,7 @@ export default function LanguageToggle() {
           color: language === 'en' ? '#000000' : 'var(--text-secondary)',
           fontWeight: language === 'en' ? 700 : 500,
           fontSize: '0.74rem',
-          padding: '0.24rem 0.5rem',
+          padding: compact ? '0.2rem 0.35rem' : '0.24rem 0.5rem',
           borderRadius: '4px',
           cursor: 'pointer',
           transition: 'all 0.15s ease',
@@ -40,7 +44,7 @@ export default function LanguageToggle() {
         aria-pressed={language === 'en'}
         title="Switch to English"
       >
-        English
+        {compact ? 'EN' : 'English'}
       </button>
 
       <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', userSelect: 'none' }}>|</span>

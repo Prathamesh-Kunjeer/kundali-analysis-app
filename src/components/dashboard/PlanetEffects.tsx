@@ -1,478 +1,632 @@
-import React, { useState } from 'react';
-import type { KundaliChart, Planet, PlanetAnalysis } from '../../core/models';
+import React, { useState, useEffect, useMemo } from 'react';
+import type { KundaliChart } from '../../core/models';
 import { PLANET_LABELS } from '../../core/constants';
 import { useLanguage } from '../../context/LanguageContext';
+import { usePlanetColors } from '../../utils/planetColors';
+import {
+  analyzePlanetBalance,
+  ALL_NINE_PLANETS,
+  type PlanetName,
+  type PlanetBalanceAnalysis
+} from '../../core/planetDeepDive';
+import { PlanetGlyph } from '../common/AstrologicalGlyphs';
+import {
+  Orbit,
+  Award,
+  Flame,
+  Sparkles,
+  AlertTriangle,
+  Eye,
+  Check,
+} from 'lucide-react';
 
-interface Props { chart: KundaliChart }
-
-const PC: Record<string, string> = {
-  Sun:'#e07b39', Moon:'#7b9fd4', Mars:'#d94f4f', Mercury:'#4aad78',
-  Jupiter:'#c9a227', Venus:'#c060a0', Saturn:'#5577b8', Rahu:'#8f5baa', Ketu:'#7d8a94',
-};
-
-// Plain English / Marathi for what each planet rules in life
-const PLANET_LIFE_AREAS: Record<string, string> = {
-  Sun:     'Confidence, identity, leadership, relationship with father, career recognition, and authority.',
-  Moon:    'Mind, emotions, memory, relationship with mother, comfort needs, and public reputation.',
-  Mars:    'Energy levels, courage, drive, siblings, property ownership, and ability to take action.',
-  Mercury: 'Intelligence, communication, business sense, learning, analytical skills, and relationships with friends.',
-  Jupiter: 'Wisdom, opportunities, luck, children, spirituality, teachers, and financial growth.',
-  Venus:   'Love life, relationships, beauty, creativity, material comforts, and artistic expression.',
-  Saturn:  'Discipline, hard work, karma, delays, longevity, service to others, and life lessons.',
-  Rahu:    'Worldly ambitions, obsessive desires, foreign connections, technology, and unconventional paths.',
-  Ketu:    'Spiritual detachment, past-life skills, intuition, liberation, and letting go of the material.',
-};
-
-const PLANET_LIFE_AREAS_MR: Record<string, string> = {
-  Sun:     'आत्मविश्वास, व्यक्तिमत्त्व, नेतृत्व, वडिलांशी नातेसंबंध, करिअरमधील सन्मान व अधिकार.',
-  Moon:    'मन, भावना, स्मरणशक्ती, आईशी नातेसंबंध, मानसिक सुख आणि जनमानसातील प्रतिष्ठा.',
-  Mars:    'ऊर्जा, धैर्य, महत्त्वाकांक्षा, भावंडं, जमीन-जुमला/मालमत्ता आणि निर्णयक्षमता.',
-  Mercury: 'बुद्धिमत्ता, संवाद कौशल्य, व्यापार, शिक्षण, तर्कशुद्ध विचार आणि मित्रमंडळी.',
-  Jupiter: 'ज्ञान, संधी, भाग्य, संतती, अध्यात्म, गुरू आणि आर्थिक प्रगती.',
-  Venus:   'प्रेम, नातेसंबंध, सौंदर्य, कला, भौतिक सुखसोयी आणि वैवाहिक सौख्य.',
-  Saturn:  'शिस्त, कठीण परिश्रम, कर्म, संयम, दीर्घायुष्य आणि जीवनातील महत्त्वाचे धडे.',
-  Rahu:    'जागतिक महत्त्वाकांक्षा, गूढ इच्छा, परदेश संबंध, तंत्रज्ञान आणि अनोखी वाट.',
-  Ketu:    'अध्यात्म, विरक्ती, पूर्वजन्मीचे संस्कार, अंतर्ज्ञान आणि मोक्ष मार्ग.',
-};
-
-// Plain effects per house
-function housePlainMeaning(house: number, lang: string = 'en'): string {
-  if (lang === 'mr') {
-    const m: Record<number, string> = {
-      1:'व्यक्तिमत्त्व व आरोग्य', 2:'कुटुंब, संपत्ती व वाणी',
-      3:'धैर्य, पराक्रम व भावंडं', 4:'घर, आई व मानसिक शांती',
-      5:'बुद्धिमत्ता, संतती व शिक्षण', 6:'आरोग्य, नोकरी व आव्हाने',
-      7:'भागीदारी, विवाह व वैवाहिक जीवन', 8:'परिवर्तन, गूढ ज्ञान व आयुष्य',
-      9:'भाग्य, उच्च शिक्षण व धर्म', 10:'करिअर, प्रतिष्ठा व कार्यक्षेत्र',
-      11:'उत्पन्न, लाभ व मित्रपरिवार', 12:'अध्यात्म, परदेश व विरक्ती',
-    };
-    return m[house] || `${house}वा भाव`;
-  }
-  const m: Record<number, string> = {
-    1:'identity and overall wellbeing', 2:'family, finances, and speech',
-    3:'courage, siblings, and short travel', 4:'home, mother, and inner peace',
-    5:'creativity, children, and intelligence', 6:'health, work environment, and overcoming obstacles',
-    7:'partnerships and marriage', 8:'transformation, hidden matters, and longevity',
-    9:'higher learning, luck, and father', 10:'career, reputation, and public life',
-    11:'income, social networks, and long-term gains', 12:'spiritual growth, foreign lands, and letting go',
-  };
-  return m[house] || `house ${house}`;
+interface Props {
+  chart: KundaliChart;
+  initialPlanet?: PlanetName;
 }
 
-function dignityPlainText(dignity: string, lang: string = 'en'): string {
-  if (lang === 'mr') {
-    const d: Record<string, string> = {
-      Exalted:'उच्च राशीत अत्यंत प्रभावी स्थितीत आहे',
-      Moolatrikona:'मूलत्रिकोण राशीत अतिशय बलवान स्थितीत आहे',
-      OwnSign:'स्वराशीत अत्यंत अनुकूल व सुरक्षित आहे',
-      GreatFriend:'अधिमित्र राशीत उत्तम सहकार्याने कार्य करतो',
-      Friend:'मित्र राशीत अनुकूल स्थितीत आहे',
-      Neutral:'सम राशीत मध्यम परिणाम देतो',
-      Enemy:'शत्रू राशीत काहीशा संघर्षाने कार्य करतो',
-      GreatEnemy:'अधिशत्रू राशीत प्रतिकूल स्थितीत आहे',
-      Debilitated:'नीच राशीत असल्याने अधिक प्रयत्नांची आवश्यकता आहे',
-    };
-    return d[dignity] || dignity;
-  }
-  const d: Record<string, string> = {
-    Exalted:'at peak power — expressing its best qualities',
-    Moolatrikona:'in a very comfortable, strong position',
-    OwnSign:'very comfortable — in its home territory',
-    GreatFriend:'in a highly friendly environment — working well',
-    Friend:'in a friendly sign — cooperating smoothly',
-    Neutral:'in a neutral sign — neither particularly strong nor weak',
-    Enemy:'in an unfriendly sign — some difficulty expressing naturally',
-    GreatEnemy:'in a very unfriendly sign — expressing with some struggle',
-    Debilitated:'in its weakest sign — facing challenges in expression',
-  };
-  return d[dignity] || dignity;
-}
-
-function overallVerdict(analysis: PlanetAnalysis, lang: string = 'en'): { label: string; color: string; bg: string; border: string; summary: string } {
-  const { strengthLevel, functionalNature, isAfflicted, isExalted, isDebilitated, isCombust } = analysis;
-
-  if ((isExalted || functionalNature === 'Yogakaraka') && strengthLevel === 'Strong') {
-    return {
-      label: lang === 'mr' ? 'अतिशय अनुकूल' : 'Highly Supportive',
-      color: 'var(--semantic-supportive-fg)',
-      bg: 'var(--semantic-supportive-bg)',
-      border: 'var(--semantic-supportive-border)',
-      summary: lang === 'mr'
-        ? 'हा ग्रह अतिशय उत्तम स्थितीत असून संबंधित जीवनक्षेत्रात शुभ फळ देण्याची मोठी शक्यता आहे.'
-        : 'This planet is in excellent condition and likely to bring positive results in its areas of life.'
-    };
-  }
-  if (isDebilitated || (isAfflicted && strengthLevel === 'Weak') || isCombust) {
-    return {
-      label: lang === 'mr' ? 'आव्हानात्मक' : 'Challenging',
-      color: 'var(--semantic-challenging-fg)',
-      bg: 'var(--semantic-challenging-bg)',
-      border: 'var(--semantic-challenging-border)',
-      summary: lang === 'mr'
-        ? 'हा ग्रह अडचणीत असून संबंधित विषयांमध्ये विशेष सावधगिरी व अतिरिक्त प्रयत्नांची गरज आहे.'
-        : 'This planet faces difficulties. Its themes may require extra effort or show up as areas of challenge.'
-    };
-  }
-  if (strengthLevel === 'Strong' && !isAfflicted) {
-    return {
-      label: lang === 'mr' ? 'अनुकूल' : 'Supportive',
-      color: 'var(--semantic-supportive-fg)',
-      bg: 'var(--semantic-supportive-bg)',
-      border: 'var(--semantic-supportive-border)',
-      summary: lang === 'mr'
-        ? 'हा ग्रह चांगल्या स्थितीत असून संबंधित जीवनक्षेत्रात चांगले सहकार्य देईल.'
-        : 'This planet is in good condition and generally supports its associated life areas.'
-    };
-  }
-  if (functionalNature === 'Malefic') {
-    return {
-      label: lang === 'mr' ? 'मिश्र — काळजीपूर्वक हाताळा' : 'Mixed — Watch Carefully',
-      color: 'var(--semantic-neutral-fg)',
-      bg: 'var(--semantic-neutral-bg)',
-      border: 'var(--semantic-neutral-border)',
-      summary: lang === 'mr'
-        ? 'हा ग्रह काही आव्हाने निर्माण करू शकतो, परंतु योग्य शिस्तीने चांगले फळ मिळू शकते.'
-        : 'This planet has a challenging functional role but may still produce results through discipline and effort.'
-    };
-  }
-  if (strengthLevel === 'Weak') {
-    return {
-      label: lang === 'mr' ? 'लक्ष देण्याची गरज' : 'Needs Attention',
-      color: 'var(--semantic-challenging-fg)',
-      bg: 'var(--semantic-challenging-bg)',
-      border: 'var(--semantic-challenging-border)',
-      summary: lang === 'mr'
-        ? 'हा ग्रह काहीसा कमजोर आहे. संबंधित क्षेत्रात सजग राहून प्रयत्न करावेत.'
-        : 'This planet is somewhat weakened. Conscious effort in its life areas may be needed.'
-    };
-  }
-  return {
-    label: lang === 'mr' ? 'मिश्र' : 'Mixed',
-    color: 'var(--semantic-neutral-fg)',
-    bg: 'var(--semantic-neutral-bg)',
-    border: 'var(--semantic-neutral-border)',
-    summary: lang === 'mr'
-      ? 'या ग्रहाचे अनुकूल व आव्हानात्मक दोन्ही पैलू दिसून येतात.'
-      : 'This planet shows both positive and challenging qualities — results depend on other chart factors.'
-  };
-}
-
-function strengthBar(score: number) {
-  const pct = Math.min(100, score);
-  const col = score >= 60 ? 'var(--semantic-supportive-fg)' : score >= 35 ? 'var(--semantic-neutral-fg)' : 'var(--semantic-challenging-fg)';
-  return (
-    <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
-      <div style={{ flex:1, height:6, borderRadius:3, background:'var(--surface-overlay)' }}>
-        <div style={{ width:`${pct}%`, height:'100%', borderRadius:3, background:col, transition:'width 0.4s' }} />
-      </div>
-      <span style={{ fontSize:'0.75rem', color:col, fontWeight:600, minWidth:28 }}>{score}/100</span>
-    </div>
-  );
-}
-
-function PlanetCard({ p, analysis, chart }: { p: Planet; analysis: PlanetAnalysis; chart: KundaliChart }) {
+export default function PlanetEffects({ chart, initialPlanet }: Props) {
   const { language, t, formatPlanet, formatSign } = useLanguage();
-  const [showTech, setShowTech] = useState(false);
-  const meta   = PLANET_LABELS[p];
-  const pos    = analysis.position;
-  const verdict= overallVerdict(analysis, language);
-  const interp = analysis.interpretation;
-  const lifeArea = language === 'mr' ? (PLANET_LIFE_AREAS_MR[p] ?? '') : (PLANET_LIFE_AREAS[p] ?? '');
-
-  // Build plain-English / Marathi situation summary
-  const situation = language === 'mr'
-    ? [
-        `${formatPlanet(p)} सध्या तुमच्या <b>${housePlainMeaning(pos.house, language)}</b> (भाव ${pos.house}) मध्ये,`,
-        `<b>${formatSign(pos.sign)}</b> राशीत,`,
-        `${dignityPlainText(pos.dignity, language)}.`,
-        analysis.strengthLevel === 'Strong' ? 'हा ग्रह तुमच्या कुंडलीत पूर्ण ताकदीने प्रभाव टाकत आहे.' :
-        analysis.strengthLevel === 'Weak'   ? 'या ग्रहाचा प्रभाव काहीसा संघर्षमय आहे.' :
-                                              'याचा प्रभाव संतुलित व मध्यम आहे.',
-        pos.isRetrograde ? 'हा ग्रह वक्री असून याचे परिणाम अधिक अंतर्मुख किंवा कर्माधारित असू शकतात.' : '',
-        pos.isCombust    ? 'हा ग्रह सूर्याजवळ असल्याने अस्त झाला आहे, त्यामुळे त्याचे स्वतंत्र बळ काहीसे कमी होते.' : '',
-      ].filter(Boolean).join(' ')
-    : [
-        `${meta.english} is currently in your <b>${housePlainMeaning(pos.house)}</b> area (House ${pos.house}),`,
-        `in the sign of <b>${pos.sign}</b>,`,
-        `${dignityPlainText(pos.dignity)}.`,
-        analysis.strengthLevel === 'Strong' ? 'It is expressing itself strongly in your chart.' :
-        analysis.strengthLevel === 'Weak'   ? 'It is expressing itself with some difficulty.' :
-                                              'It is expressing itself at a moderate level.',
-        pos.isRetrograde ? 'It is currently retrograde — this can internalize its energy, making it more introspective or karmic.' : '',
-        pos.isCombust    ? 'It is combust (very close to the Sun) — this can reduce its independent expression.' : '',
-      ].filter(Boolean).join(' ');
-
-  // Positive effects (plain language)
-  const positives: string[] = [];
-  const challenges: string[] = [];
-
-  if (language === 'mr') {
-    if (analysis.isExalted)            positives.push(`${formatPlanet(p)} उच्च राशीत असल्याने त्याचे शुभ परिणाम ठळकपणे दिसून येतील.`);
-    if (analysis.isInOwnSign)          positives.push(`स्वराशीत (${formatSign(pos.sign)}) असल्याने हा ग्रह सहजपणे अनुकूल फळ देतो.`);
-    if (analysis.isVargottama)         positives.push(`वर्गोत्तम (लग्न व नवांश दोन्हीत समान रास) — अतिरिक्त स्थैर्य व बळ.`);
-    if (analysis.functionalNature === 'Yogakaraka') positives.push('तुमच्या लग्नासाठी हा विशेष योगकारक ग्रह आहे — अत्यंत शुभदायी.');
-    if (analysis.functionalNature === 'Benefic')   positives.push(`${formatSign(chart.lagnaSign)} लग्नासाठी शुभकारक भूमिका.`);
-
-    if (analysis.isDebilitated)        challenges.push('नीच राशीत असल्याने पूर्ण फळ मिळण्यात अडचणी येऊ शकतात.');
-    if (analysis.isCombust)            challenges.push('सूर्याच्या प्रभावामुळे अस्त झाला आहे — जाणीवपूर्वक प्रयत्न आवश्यक.');
-    if (analysis.isAfflicted)          challenges.push('पाप ग्रहांची दृष्टी किंवा युती असल्याने काही तणाव जाणवू शकतो.');
-    if (analysis.functionalNature === 'Malefic') challenges.push(`${formatSign(chart.lagnaSign)} लग्नासाठी आव्हानात्मक भूमिका — काळजीपूर्वक निर्णय घ्या.`);
-    if (pos.isRetrograde)              challenges.push('वक्री स्थिती — अपेक्षित फळे उशिरा किंवा अप्रत्यक्ष मार्गाने मिळू शकतात.');
-  } else {
-    if (analysis.isExalted)            positives.push(`${meta.english} at peak strength — expect its themes to shine.`);
-    if (analysis.isInOwnSign)          positives.push(`Very comfortable in ${pos.sign} — expresses naturally.`);
-    if (analysis.isVargottama)         positives.push(`Vargottama (same sign in birth and divisional chart) — additional stability.`);
-    if (analysis.functionalNature === 'Yogakaraka') positives.push('Acts as a special activating planet (Yogakaraka) for your rising sign — particularly powerful.');
-    if (analysis.functionalNature === 'Benefic')   positives.push(`Functionally supportive role for your ${chart.lagnaSign} Lagna.`);
-
-    if (analysis.isDebilitated)        challenges.push(`In its weakest sign — may face difficulty expressing itself clearly.`);
-    if (analysis.isCombust)            challenges.push(`Combust by the Sun — somewhat overshadowed, needs conscious effort.`);
-    if (analysis.isAfflicted)          challenges.push(`Receiving difficult aspects without benefic relief — some tension in its life areas.`);
-    if (analysis.functionalNature === 'Malefic') challenges.push(`Has a challenging functional role for ${chart.lagnaSign} Lagna — exercise care with its themes.`);
-    if (pos.isRetrograde)              challenges.push(`Retrograde — energy turns inward; may manifest in indirect or unexpected ways.`);
-  }
-
-  // Career and wealth plain notes
-  const careerNote = interp.career.replace(/\. .+$/, '.'); // first sentence
-  const wealthNote = interp.wealth.replace(/\. .+$/, '.');
-  const relNote    = interp.relationships.replace(/\. .+$/, '.');
-  const healthNote = interp.health.replace(/\. .+$/, '.');
-
-  return (
-    <div className="card" style={{ marginBottom:'1.1rem' }}>
-      {/* Header */}
-      <div style={{ display:'flex', alignItems:'center', gap:'1rem', marginBottom:'1rem' }}>
-        <div style={{
-          width:52, height:52, borderRadius:'50%', flexShrink:0,
-          background:`${PC[p]}18`, border:`2.5px solid ${PC[p]}`,
-          display:'grid', placeItems:'center', fontSize:'1.5rem',
-        }}>
-          {meta.symbol}
-        </div>
-        <div style={{ flex:1 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', flexWrap:'wrap' }}>
-            <h3 style={{ margin:0, fontSize:'1.05rem' }}>{formatPlanet(p)}</h3>
-            <span style={{ fontSize:'0.78rem', color:'var(--text-muted)' }}>({meta.english} / {meta.sanskrit})</span>
-            <span className={`badge ${analysis.strengthLevel === 'Strong' ? 'badge-supportive' : analysis.strengthLevel === 'Weak' ? 'badge-challenging' : 'badge-neutral'}`}>
-              {analysis.strengthLevel === 'Strong' ? (language === 'mr' ? 'बलवान' : 'Strong') : analysis.strengthLevel === 'Weak' ? (language === 'mr' ? 'कमजोर' : 'Weak') : (language === 'mr' ? 'मध्यम' : 'Moderate')}
-            </span>
-            <span style={{ background: verdict.bg, color: verdict.color, border: `1px solid ${verdict.border}`, borderRadius: 'var(--radius-xs)', padding: '0.15rem 0.55rem', fontSize: '0.72rem', fontWeight: 600 }}>
-              {verdict.label}
-            </span>
-          </div>
-          <div style={{ fontSize:'0.8rem', color:'var(--text-secondary)', marginTop:'0.25rem' }}>
-            {language === 'mr' ? 'भाव' : 'House'} {pos.house} · {formatSign(pos.sign)} · {pos.dmsString} · {pos.nakshatra.name} {t('common.pada')} {pos.nakshatraPosition.pada}
-          </div>
-          {strengthBar(analysis.strengthScore)}
-        </div>
-      </div>
-
-      {/* What it governs */}
-      <div style={{ fontSize:'0.83rem', color:'var(--text-muted)', marginBottom:'0.75rem', fontStyle:'italic' }}>
-        {lifeArea}
-      </div>
-
-      {/* Situation paragraph */}
-      <div style={{ fontSize:'0.875rem', color:'var(--text-secondary)', lineHeight:1.7, marginBottom:'0.85rem' }}
-        dangerouslySetInnerHTML={{ __html: situation }} />
-
-      {/* What it means for key areas */}
-      <div className="grid-2" style={{ gap:'0.65rem', marginBottom:'0.85rem' }}>
-        {[
-          { icon:'💼', label: language === 'mr' ? 'करिअर व कार्यक्षेत्र' : 'Career & Work', text:careerNote },
-          { icon:'💰', label: language === 'mr' ? 'धनसंपत्ती व प्राप्ती' : 'Wealth & Resources', text:wealthNote },
-          { icon:'❤', label: language === 'mr' ? 'नातेसंबंध' : 'Relationships', text:relNote },
-          { icon:'🏥', label: language === 'mr' ? 'आरोग्य संकेत' : 'Health Signals', text:healthNote },
-        ].map(({ icon, label, text }) => (
-          <div key={label} style={{ padding:'0.65rem 0.85rem', background:'var(--surface-overlay)', border:'1px solid var(--border-subtle)', borderRadius:'var(--radius-sm)', fontSize:'0.8rem' }}>
-            <div style={{ fontWeight:700, color:'var(--text-primary)', marginBottom:'0.25rem' }}>{icon} {label}</div>
-            <div style={{ color:'var(--text-secondary)', lineHeight:1.6 }}>{text}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Positive effects */}
-      {positives.length > 0 && (
-        <div style={{ marginBottom:'0.65rem' }}>
-          <div style={{ fontSize:'0.82rem', fontWeight:700, color:'var(--semantic-supportive-fg)', marginBottom:'0.3rem', display:'flex', alignItems:'center', gap:'0.3rem' }}>
-            <span>✅</span>
-            <span>{language === 'mr' ? 'सकारात्मक पैलू' : 'Positive qualities'}</span>
-          </div>
-          {positives.map((pt, i) => (
-            <div key={i} style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.75rem', marginBottom:'0.2rem', lineHeight:1.55 }}>· {pt}</div>
-          ))}
-        </div>
-      )}
-
-      {/* Challenges */}
-      {challenges.length > 0 && (
-        <div style={{ marginBottom:'0.65rem' }}>
-          <div style={{ fontSize:'0.82rem', fontWeight:700, color:'var(--semantic-challenging-fg)', marginBottom:'0.3rem', display:'flex', alignItems:'center', gap:'0.3rem' }}>
-            <span>⚡</span>
-            <span>{language === 'mr' ? 'संभाव्य आव्हाने' : 'Potential challenges'}</span>
-          </div>
-          {challenges.map((ch, i) => (
-            <div key={i} style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.75rem', marginBottom:'0.2rem', lineHeight:1.55 }}>· {ch}</div>
-          ))}
-        </div>
-      )}
-
-      {/* Overall verdict */}
-      <div style={{
-        borderTop:'1px solid var(--border-subtle)', paddingTop:'0.65rem', marginTop:'0.5rem',
-        display:'flex', alignItems:'flex-start', gap:'0.6rem',
-      }}>
-        <div style={{ width:10, height:10, borderRadius:'50%', background:verdict.color, marginTop:5, flexShrink:0 }} />
-        <div style={{ fontSize:'0.84rem', color:'var(--text-secondary)', lineHeight:1.6 }}>
-          <b style={{ color:verdict.color }}>{verdict.label}:</b> {verdict.summary}
-        </div>
-      </div>
-
-      {/* Technical details (collapsed) */}
-      <button
-        className="btn btn-ghost" onClick={() => setShowTech(t => !t)}
-        style={{ marginTop:'0.65rem', fontSize:'0.75rem', padding:'0.25rem 0.6rem' }}
-      >
-        {showTech ? `▲ ${t('common.hideTechnical')}` : `▼ ${t('common.technicalDetails')}`}
-      </button>
-      {showTech && (
-        <div style={{ marginTop:'0.6rem', padding:'0.75rem', background:'var(--surface-overlay)', borderRadius:'var(--radius-sm)', fontSize:'0.78rem' }}>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'रेखांश (Longitude)' : 'Longitude'}</span><span className="value">{pos.longitude.toFixed(4)}°</span></div>
-          <div className="info-row"><span className="label">{t('common.dignity')}</span><span className="value">{pos.dignity}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'अवस्था (Avastha)' : 'Avastha'}</span><span className="value">{pos.avastha}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'कार्यात्मक स्वभाव' : 'Functional role'}</span><span className="value">{analysis.functionalNature}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'भावांचे अधिपत्य' : 'House ownership'}</span><span className="value">H{analysis.houseOwnership.join(', H') || '—'}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'वर्गोत्तम' : 'Vargottama'}</span><span className="value">{analysis.isVargottama ? (language === 'mr' ? 'होय' : 'Yes') : (language === 'mr' ? 'नाही' : 'No')}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'गती' : 'Speed'}</span><span className="value">{pos.speed.toFixed(4)}°/day {pos.isRetrograde ? '(℞)' : ''}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'दिलेली दृष्टी' : 'Aspects given to'}</span><span className="value">{analysis.aspectsGiven.map(a => `H${a.toHouse}`).join(', ') || 'none'}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'मिळालेली दृष्टी' : 'Aspects received from'}</span><span className="value">{analysis.aspectsReceived.map(a => formatPlanet(a.fromPlanet)).join(', ') || 'none'}</span></div>
-          <div style={{ marginTop:'0.5rem', fontStyle:'italic', color:'var(--text-muted)' }}>
-            {language === 'mr' ? 'अध्यात्मिक उपाय / मार्गदर्शन: ' : 'Spiritual practice: '}{interp.spirituality}
-          </div>
-        </div>
-      )}
-    </div>
+  const PC = usePlanetColors();
+  const [selectedPlanet, setSelectedPlanet] = useState<PlanetName>(
+    initialPlanet && ALL_NINE_PLANETS.includes(initialPlanet) ? initialPlanet : 'Sun'
   );
-}
+  const [mobileColumnTab, setMobileColumnTab] = useState<'supports' | 'caution'>('supports');
 
-const PLANETS_ORDER: Planet[] = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
+  useEffect(() => {
+    if (initialPlanet && ALL_NINE_PLANETS.includes(initialPlanet)) {
+      setSelectedPlanet(initialPlanet);
+    }
+  }, [initialPlanet]);
 
-export default function PlanetEffects({ chart }: Props) {
-  const { language, formatPlanet, formatSign } = useLanguage();
-  const [selected, setSelected] = useState<Planet>('Sun');
+  // Compute deep dive analysis for all 9 planets
+  const planetAnalyses = useMemo(() => {
+    const map: Partial<Record<PlanetName, PlanetBalanceAnalysis>> = {};
+    for (const p of ALL_NINE_PLANETS) {
+      map[p] = analyzePlanetBalance(p, chart, language === 'mr' ? 'mr' : 'en');
+    }
+    return map as Record<PlanetName, PlanetBalanceAnalysis>;
+  }, [chart, language]);
 
-  const strongPlanets = PLANETS_ORDER.filter(p => chart.planetAnalysis[p]?.strengthLevel === 'Strong');
-  const weakPlanets   = PLANETS_ORDER.filter(p => chart.planetAnalysis[p]?.strengthLevel === 'Weak');
-  const activeAnalysis = chart.planetAnalysis[selected];
+  const activeAnalysis = planetAnalyses[selectedPlanet];
+  const meta = PLANET_LABELS[selectedPlanet];
+  const col = PC[selectedPlanet];
+
+  // Helper for dot indicator color
+  const getDotColor = (balance: 'Benefic' | 'Mixed' | 'Challenged') => {
+    if (balance === 'Benefic') return '#10b981'; // Emerald
+    if (balance === 'Challenged') return '#ef4444'; // Crimson
+    return '#f59e0b'; // Amber
+  };
+
+  const getDotTitle = (balance: 'Benefic' | 'Mixed' | 'Challenged') => {
+    if (language === 'mr') {
+      if (balance === 'Benefic') return 'शुभ फलदायी';
+      if (balance === 'Challenged') return 'आव्हानात्मक';
+      return 'मिश्र';
+    }
+    if (balance === 'Benefic') return 'Supportive / Benefic';
+    if (balance === 'Challenged') return 'Challenged / Friction';
+    return 'Mixed Balance';
+  };
 
   return (
-    <div className="fade-in">
-      {/* Top Banner Summary */}
-      <div className="card card-hero" style={{ marginBottom:'1.5rem', padding:'1.4rem 1.6rem' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'1rem' }}>
+    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      {/* ─── Top Header Card ─────────────────────────────────────────────── */}
+      <div className="card card-hero" style={{ padding: '1.4rem 1.6rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h2 style={{ fontSize:'1.25rem', fontWeight:800, margin:0, color:'var(--text-primary)', display:'flex', alignItems:'center', gap:'0.5rem' }}>
-              <span>🪐</span>
-              <span>{language === 'mr' ? 'ग्रहांचे परिणाम व प्रभाव' : 'Planet Effects & Planetary Influences'}</span>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Orbit size={20} color="var(--brand-400)" />
+              <span>{language === 'mr' ? '९ ग्रह: शुभ विरुद्ध अशुभ सूक्ष्म परीक्षण' : '9 Grahas: Benefic vs. Malefic Deep Dive'}</span>
             </h2>
-            <p style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.25rem', marginBottom:0, lineHeight:1.5 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.3rem', marginBottom: 0, lineHeight: 1.5 }}>
               {language === 'mr'
-                ? 'तुमच्या जन्मकुंडलीत प्रत्येक ग्रह कशा प्रकारे कार्य करत आहे याचे सोप्या भाषेतील वैयक्तिक विश्लेषण.'
-                : 'Understand how each of the 9 Grahas expresses its unique energy across your life path.'}
+                ? 'प्रत्येक ग्रहाचे स्थान, अधिपत्य, मिळालेली दृष्टी आणि युती यांच्या आधारे तयार केलेले वैयक्तिक फलादेश.'
+                : 'Deterministic evaluation of functional roles, dignity, house lordship, incoming conjunctions, and Parashari Drishtis.'}
             </p>
           </div>
 
-          <div style={{ display:'flex', gap:'0.6rem', flexWrap:'wrap', alignItems:'center' }}>
-            {strongPlanets.length > 0 && (
-              <span className="badge badge-teal" style={{ padding:'0.3rem 0.75rem', fontSize:'0.75rem' }}>
-                💪 {language === 'mr' ? 'बलवान: ' : 'Strong: '} {strongPlanets.map(p => formatPlanet(p)).join(', ')}
-              </span>
-            )}
-            {weakPlanets.length > 0 && (
-              <span className="badge badge-crimson" style={{ padding:'0.3rem 0.75rem', fontSize:'0.75rem' }}>
-                ⚡ {language === 'mr' ? 'लक्ष द्या: ' : 'Focus: '} {weakPlanets.map(p => formatPlanet(p)).join(', ')}
-              </span>
-            )}
+          {/* Quick Balance Legend */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
+              {language === 'mr' ? 'शुभ' : 'Benefic'}
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
+              {language === 'mr' ? 'मिश्र' : 'Mixed'}
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
+              {language === 'mr' ? 'आव्हानात्मक' : 'Challenged'}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Responsive Master-Detail Split Workspace */}
-      <div className="grid-desktop-split">
-        {/* ─── LEFT COLUMN: Planet Selector List ──────────────────────────── */}
-        <div style={{ display:'flex', flexDirection:'column', gap:'0.55rem' }}>
-          <div style={{ fontSize:'0.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.07em', color:'var(--text-muted)', marginBottom:'0.2rem' }}>
-            {language === 'mr' ? 'ग्रह निवडा (९ ग्रह)' : 'Select Planet (9 Grahas)'}
+      {/* ─── Horizontal 9-Planet Selector Pill Bar ──────────────────────── */}
+      <div
+        className="planet-pill-rail"
+        style={{
+          display: 'flex',
+          gap: '0.55rem',
+          overflowX: 'auto',
+          paddingBottom: '0.4rem',
+          scrollbarWidth: 'thin',
+        }}
+        role="tablist"
+        aria-label="Planet Selector"
+      >
+        {ALL_NINE_PLANETS.map((p) => {
+          const itemAnalysis = planetAnalyses[p];
+          const isSelected = selectedPlanet === p;
+          const pCol = PC[p];
+          const dotCol = getDotColor(itemAnalysis.overallBalance);
+
+          return (
+            <button
+              key={p}
+              role="tab"
+              aria-selected={isSelected}
+              onClick={(e) => {
+                setSelectedPlanet(p);
+                (e.currentTarget as HTMLElement).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.55rem',
+                padding: '0.55rem 0.95rem',
+                borderRadius: '999px',
+                background: isSelected ? `${pCol}16` : 'var(--surface-raised)',
+                border: `1.5px solid ${isSelected ? pCol : 'var(--border-subtle)'}`,
+                boxShadow: isSelected ? `0 0 12px ${pCol}33` : 'none',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.18s ease',
+                flexShrink: 0,
+              }}
+            >
+              {/* Glyph */}
+              <PlanetGlyph planet={p} size={15} color={isSelected ? pCol : 'var(--text-muted)'} />
+
+              {/* Name */}
+              <span style={{ fontSize: '0.84rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? pCol : 'var(--text-primary)' }}>
+                {formatPlanet(p)}
+              </span>
+
+              {/* Balance Dot */}
+              <span
+                title={getDotTitle(itemAnalysis.overallBalance)}
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: dotCol,
+                  boxShadow: `0 0 6px ${dotCol}88`,
+                }}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ─── Active Planet Header Card ───────────────────────────────────── */}
+      {activeAnalysis && (
+        <div
+          className="card"
+          style={{
+            background: 'var(--surface-raised)',
+            border: `1.5px solid ${col}44`,
+            borderRadius: 'var(--radius-md)',
+            padding: '1.4rem',
+            boxShadow: 'var(--shadow-card)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.2rem' }}>
+            {/* Left: Avatar & Identity */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div
+                style={{
+                  width: 58,
+                  height: 58,
+                  borderRadius: '50%',
+                  background: `${col}1a`,
+                  border: `2px solid ${col}`,
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: '2rem',
+                  color: col,
+                  flexShrink: 0,
+                  boxShadow: `0 0 20px ${col}33`,
+                }}
+              >
+                <PlanetGlyph planet={selectedPlanet} size={32} color={col} />
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: col }}>
+                    {formatPlanet(selectedPlanet)}
+                  </h3>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                    ({meta.english} / {meta.sanskrit})
+                  </span>
+
+                  {/* Status Badges */}
+                  <span
+                    style={{
+                      background: activeAnalysis.overallBalance === 'Benefic' ? '#10b98122' : activeAnalysis.overallBalance === 'Challenged' ? '#ef444422' : '#f59e0b22',
+                      color: activeAnalysis.overallBalance === 'Benefic' ? '#10b981' : activeAnalysis.overallBalance === 'Challenged' ? '#ef4444' : '#f59e0b',
+                      border: `1px solid ${getDotColor(activeAnalysis.overallBalance)}55`,
+                      borderRadius: 'var(--radius-xs)',
+                      padding: '0.2rem 0.6rem',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {activeAnalysis.overallBalanceLabel}
+                  </span>
+
+                  {/* Functional Role Badge */}
+                  <span
+                    className={`badge ${
+                      activeAnalysis.functionalRole === 'Yogakaraka'
+                        ? 'badge-gold'
+                        : activeAnalysis.functionalRole === 'Benefic'
+                        ? 'badge-teal'
+                        : activeAnalysis.functionalRole === 'Malefic'
+                        ? 'badge-crimson'
+                        : 'badge-neutral'
+                    }`}
+                    style={{ fontSize: '0.74rem' }}
+                  >
+                    {activeAnalysis.functionalRoleDisplay}
+                  </span>
+
+                  {/* Condition Badges */}
+                  {activeAnalysis.hasNeechaBhanga && (
+                    <span className="badge badge-gold" style={{ fontSize: '0.74rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <Award size={12} /> {language === 'mr' ? 'नीचभंग राजयोग' : 'Neecha Bhanga'}
+                    </span>
+                  )}
+                  {activeAnalysis.isRetrograde && (
+                    <span className="badge badge-violet" style={{ fontSize: '0.74rem' }}>
+                      ℞ {language === 'mr' ? 'वक्री' : 'Retrograde'}
+                    </span>
+                  )}
+                  {activeAnalysis.isCombust && (
+                    <span className="badge badge-crimson" style={{ fontSize: '0.74rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <Flame size={12} /> {language === 'mr' ? 'अस्त' : 'Combust'}
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
+                  <b>{formatSign(activeAnalysis.sign)}</b> · {language === 'mr' ? 'भाव' : 'House'} {activeAnalysis.house} · {activeAnalysis.degreeStr}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Strength Score Bar */}
+            <div style={{ minWidth: 200, display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                <span>{language === 'mr' ? 'एकूण ग्रह बळ' : 'Composite Strength'}</span>
+                <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                  {activeAnalysis.strengthScore}/100 ({activeAnalysis.strengthLevel})
+                </span>
+              </div>
+              <div style={{ height: 7, borderRadius: 4, background: 'var(--surface-overlay)', overflow: 'hidden' }}>
+                <div
+                  style={{
+                    width: `${activeAnalysis.strengthScore}%`,
+                    height: '100%',
+                    borderRadius: 4,
+                    background: activeAnalysis.strengthScore >= 60 ? '#10b981' : activeAnalysis.strengthScore >= 35 ? '#f59e0b' : '#ef4444',
+                    transition: 'width 0.4s ease',
+                  }}
+                />
+              </div>
+            </div>
           </div>
 
-          <div style={{
-            display:'flex',
-            flexDirection:'column',
-            gap:'0.45rem',
-          }}>
-            {PLANETS_ORDER.map(p => {
-              const analysis = chart.planetAnalysis[p];
-              const pos = chart.planets[p];
-              const isSel = selected === p;
-              const meta = PLANET_LABELS[p];
-              const col = PC[p];
+          {/* Quick Metrics Bar */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: '0.75rem',
+              background: 'var(--surface-overlay)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '0.85rem 1rem',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {language === 'mr' ? 'रास व भाव' : 'Zodiac & House'}
+              </div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+                {formatSign(activeAnalysis.sign)} · {language === 'mr' ? `${activeAnalysis.house} वा भाव` : `House ${activeAnalysis.house}`}
+              </div>
+            </div>
 
-              return (
-                <button
-                  key={p}
-                  className="card-interactive"
-                  onClick={() => setSelected(p)}
+            <div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {language === 'mr' ? 'अवस्था / प्रतिष्ठा' : 'Dignity'}
+              </div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+                {activeAnalysis.dignityDisplay}
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {language === 'mr' ? 'भावांचे अधिपत्य' : 'Houses Ruled'}
+              </div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+                {activeAnalysis.housesOwned.length > 0
+                  ? activeAnalysis.housesOwned.map((h) => (language === 'mr' ? `भाव ${h}` : `H${h}`)).join(', ')
+                  : (language === 'mr' ? 'कोणतेही नाही' : 'None (Shadow Node)')}
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {language === 'mr' ? 'पडणारी दृष्टी' : 'Outgoing Drishti'}
+              </div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+                {activeAnalysis.outgoingAspects.length > 0
+                  ? activeAnalysis.outgoingAspects.map((a) => `H${a.house}`).join(', ')
+                  : (language === 'mr' ? 'दृष्टी नाही' : 'No aspects cast')}
+              </div>
+            </div>
+          </div>
+
+          {/* Narrative Summary */}
+          <p style={{ margin: '0.85rem 0 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+            {activeAnalysis.summary}
+          </p>
+        </div>
+      )}
+
+      {/* ─── Mobile Segmented Toggle (< 768px) ───────────────────────────── */}
+      {activeAnalysis && (
+        <div className="mobile-segmented-toggle" role="tablist" aria-label="Benefic vs Malefic Toggle">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileColumnTab === 'supports'}
+            onClick={() => setMobileColumnTab('supports')}
+            className={`segmented-toggle-btn ${mobileColumnTab === 'supports' ? 'active-supports' : ''}`}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
+          >
+            <Sparkles size={14} color="#10b981" />
+            <span>{language === 'mr' ? `अनुकूल प्रभाव (${activeAnalysis.beneficEffects.length})` : `Where It Supports (${activeAnalysis.beneficEffects.length})`}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileColumnTab === 'caution'}
+            onClick={() => setMobileColumnTab('caution')}
+            className={`segmented-toggle-btn ${mobileColumnTab === 'caution' ? 'active-caution' : ''}`}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
+          >
+            <AlertTriangle size={14} color="#ef4444" />
+            <span>{language === 'mr' ? `सावधगिरी क्षेत्रे (${activeAnalysis.maleficEffects.length})` : `Caution Areas (${activeAnalysis.maleficEffects.length})`}</span>
+          </button>
+        </div>
+      )}
+
+      {/* ─── Two-Column Benefic vs. Malefic Breakdown ─────────────────────── */}
+      {activeAnalysis && (
+        <div
+          className={`planet-balance-columns show-${mobileColumnTab}`}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '1.25rem',
+            alignItems: 'start',
+          }}
+        >
+          {/* ─── LEFT COLUMN: Where Planet Helps You (Benefic Effects) ──── */}
+          <div
+            className="card balance-column balance-column--supports"
+            style={{
+              padding: '1.25rem',
+              borderRadius: 'var(--radius-md)',
+              borderTop: '3.5px solid #10b981',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Sparkles size={18} color="#10b981" />
+                <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#10b981' }}>
+                  {language === 'mr'
+                    ? `${formatPlanet(selectedPlanet)} चे शुभ व अनुकूल प्रभाव`
+                    : `Where ${formatPlanet(selectedPlanet)} Helps You (Benefic Effects)`}
+                </h4>
+              </div>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.25rem 0 0 0' }}>
+                {language === 'mr'
+                  ? 'या ग्रहामुळे तुमच्या जीवनात वाढ, यश व संरक्षण मिळणारी क्षेत्रे'
+                  : 'Specific life sectors where this Graha brings growth, resilience, and opportunities'}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {activeAnalysis.beneficEffects.map((item, idx) => (
+                <div
+                  key={idx}
                   style={{
-                    display:'flex',
-                    alignItems:'center',
-                    justifyContent:'space-between',
-                    padding:'0.65rem 0.9rem',
-                    borderRadius:'var(--radius-md)',
-                    background: isSel ? `${col}18` : 'var(--surface-raised)',
-                    border: `1.5px solid ${isSel ? col : 'var(--border-subtle)'}`,
-                    boxShadow: isSel ? `0 0 16px ${col}33` : 'var(--shadow-card)',
-                    textAlign:'left',
-                    cursor:'pointer',
-                    transition:'all 0.18s ease',
+                    background: 'var(--surface-overlay)',
+                    border: '1px solid var(--border-subtle)',
+                    borderLeft: '3.5px solid #10b981',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '0.85rem 1rem',
                   }}
                 >
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.7rem' }}>
-                    <div style={{
-                      width:34, height:34, borderRadius:'50%',
-                      background:`${col}22`, border:`1.5px solid ${col}`,
-                      display:'grid', placeItems:'center',
-                      fontSize:'1.1rem', color:col, flexShrink:0,
-                    }}>
-                      {meta.symbol}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight:700, fontSize:'0.88rem', color: isSel ? col : 'var(--text-primary)' }}>
-                        {formatPlanet(p)}
-                      </div>
-                      <div style={{ fontSize:'0.72rem', color:'var(--text-muted)' }}>
-                        {pos ? `${formatSign(pos.sign)} · H${pos.house}` : '—'}
-                      </div>
-                    </div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '0.3rem' }}>
+                    {item.area}
                   </div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    {item.effect}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: '0.55rem',
+                      fontSize: '0.73rem',
+                      color: '#6B5335',
+                      background: 'rgba(184, 155, 114, 0.12)',
+                      padding: '0.25rem 0.55rem',
+                      borderRadius: 'var(--radius-xs)',
+                      display: 'inline-block',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {language === 'mr' ? 'कुंडलीतील कारण: ' : 'Chart Reason: '}
+                    {item.astrologicalReason}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
-                  <div style={{ textAlign:'right' }}>
-                    <span className={`badge ${analysis?.strengthLevel === 'Strong' ? 'badge-teal' : analysis?.strengthLevel === 'Weak' ? 'badge-crimson' : 'badge-gold'}`} style={{ fontSize:'0.65rem' }}>
-                      {analysis?.strengthLevel || '—'}
-                    </span>
+          {/* ─── RIGHT COLUMN: Where Planet Challenges You (Malefic Effects) ── */}
+          <div
+            className="card balance-column balance-column--caution"
+            style={{
+              padding: '1.25rem',
+              borderRadius: 'var(--radius-md)',
+              borderTop: '3.5px solid #ef4444',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <AlertTriangle size={18} color="#ef4444" />
+                <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#ef4444' }}>
+                  {language === 'mr'
+                    ? `${formatPlanet(selectedPlanet)} चे आव्हानात्मक पैलू`
+                    : `Where ${formatPlanet(selectedPlanet)} Challenges You (Friction Areas)`}
+                </h4>
+              </div>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.25rem 0 0 0' }}>
+                {language === 'mr'
+                  ? 'या ग्रहाच्या प्रभावामुळे संयम, शिस्त व सावधगिरी बाळगण्याची क्षेत्रे'
+                  : 'Specific life sectors requiring patience, discipline, and conscious management'}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {activeAnalysis.maleficEffects.map((item, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background: 'var(--surface-overlay)',
+                    border: '1px solid var(--border-subtle)',
+                    borderLeft: '3.5px solid #ef4444',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '0.85rem 1rem',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '0.3rem' }}>
+                    {item.area}
                   </div>
-                </button>
-              );
-            })}
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    {item.effect}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: '0.55rem',
+                      fontSize: '0.73rem',
+                      color: '#6B5335',
+                      background: 'rgba(184, 155, 114, 0.12)',
+                      padding: '0.25rem 0.55rem',
+                      borderRadius: 'var(--radius-xs)',
+                      display: 'inline-block',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {language === 'mr' ? 'कुंडलीतील कारण: ' : 'Chart Reason: '}
+                    {item.astrologicalReason}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+      )}
 
-        {/* ─── RIGHT COLUMN: Selected Planet Details Stage ────────────────── */}
-        <div>
-          {activeAnalysis ? (
-            <PlanetCard key={selected} p={selected} analysis={activeAnalysis} chart={chart} />
-          ) : null}
+      {/* ─── Incoming Drishti & Conjunctions Panel ───────────────────────── */}
+      {activeAnalysis && (
+        <div
+          className="card"
+          style={{
+            padding: '1.3rem',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--surface-raised)',
+            border: '1px solid var(--border-subtle)',
+          }}
+        >
+          <div style={{ marginBottom: '1rem' }}>
+            <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Eye size={18} color="var(--brand-400)" />
+              <span>
+                {language === 'mr'
+                  ? `${formatPlanet(selectedPlanet)} वर पडणारा बाह्य प्रभाव (युती व दृष्टी)`
+                  : `Incoming Influences & Planetary Drishti on ${formatPlanet(selectedPlanet)}`}
+              </span>
+            </h4>
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.25rem 0 0 0' }}>
+              {language === 'mr'
+                ? `भाव ${activeAnalysis.house} मध्ये उपस्थित असलेले किंवा या भावावर शास्त्रीय पराशरी दृष्टी टाकणारे ग्रह`
+                : `Planets conjoined in House ${activeAnalysis.house} or casting classical Parashari aspects onto ${formatPlanet(selectedPlanet)}`}
+            </p>
+          </div>
+
+          {activeAnalysis.incomingInfluences.length === 0 ? (
+            <div
+              style={{
+                padding: '1rem',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--surface-overlay)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '0.84rem',
+                color: 'var(--text-muted)',
+                lineHeight: 1.5,
+              }}
+            >
+              {language === 'mr'
+                ? `कोणताही बाह्य अडथळा किंवा दृष्टी नाही — ${formatPlanet(selectedPlanet)} ग्रह ${activeAnalysis.house} व्या भावात स्वतंत्रपणे कार्य करत असून इतर ग्रहांचा थेट प्रभाव नाही.`
+                : `No direct conjunctions or aspecting Grahas — ${formatPlanet(selectedPlanet)} operates with independent autonomy in House ${activeAnalysis.house}, free from direct cross-planetary interference.`}
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gap: '0.85rem',
+              }}
+            >
+              {activeAnalysis.incomingInfluences.map((inf, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '0.85rem 1rem',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--surface-overlay)',
+                    border: `1px solid ${inf.isSupportive ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)'}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.4rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem' }}>
+                    <span style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-primary)' }}>
+                      {inf.effectTitle}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        padding: '0.15rem 0.5rem',
+                        borderRadius: 'var(--radius-xs)',
+                        background: inf.isSupportive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                        color: inf.isSupportive ? '#10b981' : '#ef4444',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                      }}
+                    >
+                      {inf.isSupportive ? (
+                        <>
+                          <Check size={11} />
+                          <span>{language === 'mr' ? 'शुभ प्रभाव' : 'Supportive'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle size={11} />
+                          <span>{language === 'mr' ? 'दबाव / आव्हान' : 'Restrictive / Pressure'}</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    {inf.description}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

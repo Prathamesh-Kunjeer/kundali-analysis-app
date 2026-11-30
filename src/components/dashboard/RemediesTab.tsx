@@ -9,37 +9,30 @@ import {
   type RemedyItem,
   type ClassicalPlanet,
 } from '../../core/planetRemedies';
+import { usePlanetColors } from '../../utils/planetColors';
+import { PlanetGlyph } from '../common/AstrologicalGlyphs';
+import {
+  Leaf,
+  AlertTriangle,
+  Zap,
+  Sparkles,
+  HelpCircle,
+  ChevronUp,
+  ChevronDown,
+  Clock,
+  Flame,
+  HeartHandshake,
+  Gift,
+  ShieldCheck,
+} from 'lucide-react';
 
 interface Props {
   chart: KundaliChart;
 }
 
-const PC: Record<string, string> = {
-  Sun: '#e07b39',
-  Moon: '#7b9fd4',
-  Mars: '#d94f4f',
-  Mercury: '#4aad78',
-  Jupiter: '#c9a227',
-  Venus: '#c060a0',
-  Saturn: '#5577b8',
-  Rahu: '#8f5baa',
-  Ketu: '#7d8a94',
-};
-
-const GLYPHS: Record<string, string> = {
-  Sun: '☉',
-  Moon: '☽',
-  Mars: '♂',
-  Mercury: '☿',
-  Jupiter: '♃',
-  Venus: '♀',
-  Saturn: '♄',
-  Rahu: '☊',
-  Ketu: '☋',
-};
-
 export default function RemediesTab({ chart }: Props) {
   const { language, t, formatPlanet } = useLanguage();
+  const PC = usePlanetColors();
 
   // Categorize planets based on existing planetAnalysis without recalculating
   const { attentionPlanets, supportPlanets, topPriorityPlanet } = useMemo(() => {
@@ -91,7 +84,7 @@ export default function RemediesTab({ chart }: Props) {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
-              <span style={{ fontSize: '1.4rem' }}>🌿</span>
+              <Leaf size={22} color="var(--brand-400)" />
               <h2 style={{ fontSize: '1.35rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
                 {t('remedies.title')}
               </h2>
@@ -105,15 +98,17 @@ export default function RemediesTab({ chart }: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
             <span
               className="badge badge-challenging"
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', fontWeight: 700 }}
+              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
             >
-              ⚠ {attentionPlanets.length} {t('remedies.planetsNeedAttention')}
+              <AlertTriangle size={12} />
+              <span>{attentionPlanets.length} {t('remedies.planetsNeedAttention')}</span>
             </span>
             <span
               className="badge badge-neutral"
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', fontWeight: 700 }}
+              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
             >
-              ⚡ {supportPlanets.length} {t('remedies.planetsNeedSupport')}
+              <Zap size={12} />
+              <span>{supportPlanets.length} {t('remedies.planetsNeedSupport')}</span>
             </span>
           </div>
         </div>
@@ -140,8 +135,9 @@ export default function RemediesTab({ chart }: Props) {
                 {formatPlanet(topPriorityPlanet)} ({PLANET_LABELS[topPriorityPlanet]?.english})
               </span>
             </div>
-            <span className="badge badge-gold" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
-              ★ {t('remedies.highPriority')}
+            <span className="badge badge-gold" style={{ fontSize: '0.72rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+              <Sparkles size={11} />
+              <span>{t('remedies.highPriority')}</span>
             </span>
           </div>
         )}
@@ -150,7 +146,9 @@ export default function RemediesTab({ chart }: Props) {
       {/* ─── All Balanced Edge-Case State ───────────────────────────────────── */}
       {totalFlagged === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem', marginBottom: '1.5rem' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>✨</div>
+          <div style={{ display: 'grid', placeItems: 'center', margin: '0 auto 0.75rem' }}>
+            <Sparkles size={36} color="var(--brand-400)" />
+          </div>
           <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
             {t('remedies.allWell')}
           </h3>
@@ -228,8 +226,9 @@ export default function RemediesTab({ chart }: Props) {
           textAlign: 'center',
         }}
       >
-        <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-          🛡 <b>{language === 'mr' ? 'सूचना: ' : 'Disclaimer: '}</b>{t('remedies.disclaimer')}
+        <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.55, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+          <ShieldCheck size={14} color="var(--text-muted)" />
+          <span><b>{language === 'mr' ? 'सूचना: ' : 'Disclaimer: '}</b>{t('remedies.disclaimer')}</span>
         </p>
       </div>
     </div>
@@ -247,6 +246,7 @@ interface RemedyCardProps {
 
 function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardProps) {
   const { language, t, formatPlanet, formatSign, formatDignity } = useLanguage();
+  const PC = usePlanetColors();
   const [showTech, setShowTech] = useState(false);
 
   const guide = PLANET_REMEDIES[planet];
@@ -299,12 +299,11 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
               border: `1.5px solid ${planetColor}`,
               display: 'grid',
               placeItems: 'center',
-              fontSize: '1.35rem',
               color: planetColor,
               flexShrink: 0,
             }}
           >
-            {GLYPHS[planet] || meta?.symbol || '•'}
+            <PlanetGlyph planet={planet} size={22} color={planetColor} />
           </div>
 
           <div>
@@ -316,8 +315,9 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
                 ({meta?.english} / {meta?.sanskrit})
               </span>
               {isTopPriority && (
-                <span className="badge badge-gold" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                  ★ {t('remedies.highPriority')}
+                <span className="badge badge-gold" style={{ fontSize: '0.68rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <Sparkles size={11} />
+                  <span>{t('remedies.highPriority')}</span>
                 </span>
               )}
             </div>
@@ -330,8 +330,9 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
         </div>
 
         {/* Status Badge */}
-        <span className={`badge ${statusBadgeClass}`} style={{ fontSize: '0.76rem', fontWeight: 700, padding: '0.25rem 0.65rem' }}>
-          {statusType === 'attention' ? '⚠ ' : '⚡ '} {statusLabel}
+        <span className={`badge ${statusBadgeClass}`} style={{ fontSize: '0.76rem', fontWeight: 700, padding: '0.25rem 0.65rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+          {statusType === 'attention' ? <AlertTriangle size={12} /> : <Zap size={12} />}
+          <span>{statusLabel}</span>
         </span>
       </div>
 
@@ -345,8 +346,9 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
           marginBottom: '1rem',
         }}
       >
-        <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--brand-400)', marginBottom: '0.25rem' }}>
-          ❓ {t('remedies.whyTitle')}
+        <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--brand-400)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <HelpCircle size={13} />
+          <span>{t('remedies.whyTitle')}</span>
         </div>
         <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
           {whyText}
@@ -357,9 +359,19 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
           <button
             onClick={() => setShowTech(s => !s)}
             className="btn btn-ghost"
-            style={{ fontSize: '0.72rem', padding: '0.15rem 0.45rem', color: 'var(--text-muted)' }}
+            style={{ fontSize: '0.72rem', padding: '0.15rem 0.45rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
           >
-            {showTech ? `▲ ${t('common.hideTechnical')}` : `▼ ${t('remedies.technicalFactors')}`}
+            {showTech ? (
+              <>
+                <ChevronUp size={12} />
+                <span>{t('common.hideTechnical')}</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown size={12} />
+                <span>{t('remedies.technicalFactors')}</span>
+              </>
+            )}
           </button>
 
           {showTech && (
@@ -400,7 +412,10 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
               {pos.isCombust && (
                 <div className="info-row">
                   <span className="label">{isMr ? 'अस्त स्थिती' : 'Combustion'}</span>
-                  <span className="value" style={{ color: 'var(--semantic-challenging-fg)' }}>☄ {isMr ? 'अस्त (सूर्याजवळ)' : 'Combust'}</span>
+                  <span className="value" style={{ color: 'var(--semantic-challenging-fg)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Flame size={11} />
+                    <span>{isMr ? 'अस्त (सूर्याजवळ)' : 'Combust'}</span>
+                  </span>
                 </div>
               )}
               {analysis.isAfflicted && (
@@ -417,7 +432,7 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
       {/* 3. Exactly 3 Traditional Remedies */}
       <div>
         <div style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-primary)', marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <span>🕊</span>
+          <Sparkles size={14} color="var(--brand-400)" />
           <span>{t('remedies.threeRemediesTitle')}</span>
         </div>
 
@@ -442,11 +457,14 @@ function RemedyItemBox({ remedy, index }: { remedy: RemedyItem; index: number })
   const timing = isMr ? remedy.timing.mr : remedy.timing.en;
   const rationale = isMr ? remedy.rationale.mr : remedy.rationale.en;
 
-  const categoryIcons: Record<string, string> = {
-    devotion: '🪔',
-    service: '🤝',
-    lifestyle: '🌱',
-    charity: '🌾',
+  const renderCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'devotion': return <Flame size={12} color="var(--brand-400)" />;
+      case 'service': return <HeartHandshake size={12} color="var(--brand-400)" />;
+      case 'lifestyle': return <Leaf size={12} color="var(--brand-400)" />;
+      case 'charity': return <Gift size={12} color="var(--brand-400)" />;
+      default: return <Sparkles size={12} color="var(--brand-400)" />;
+    }
   };
 
   return (
@@ -498,11 +516,13 @@ function RemedyItemBox({ remedy, index }: { remedy: RemedyItem; index: number })
 
       {/* Timing & Traditional Purpose */}
       <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.45rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-          ⏱ <b>{t('remedies.timing')}:</b> {timing}
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <Clock size={11} />
+          <span><b>{t('remedies.timing')}:</b> {timing}</span>
         </div>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-          {categoryIcons[remedy.category] || '✦'} <b>{t('remedies.rationale')}:</b> {rationale}
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          {renderCategoryIcon(remedy.category)}
+          <span><b>{t('remedies.rationale')}:</b> {rationale}</span>
         </div>
       </div>
     </div>
