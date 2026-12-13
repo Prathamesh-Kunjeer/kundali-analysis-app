@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { KundaliChart, DoshaResult } from '../../core/models';
 import { useLanguage } from '../../context/LanguageContext';
-import { CheckCircle2, Sparkles, AlertTriangle, ChevronDown, Check, Leaf } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, AlertTriangle, ChevronDown, Check, Leaf } from 'lucide-react';
 
 interface Props { chart: KundaliChart; }
 
@@ -23,9 +23,10 @@ export default function DoshaPanel({ chart }: Props) {
 
   return (
     <div className="fade-in">
-      <div className="grid-3" style={{ marginBottom: '1.25rem' }}>
+      <div className="kpi-strip kpi-strip--3" style={{ marginBottom: '1.25rem' }}>
         {doshas.map(d => {
           const name = isMr ? (d.nameMr || d.name) : d.name;
+          const isActive = d.isPresent && !d.isCancelled;
           const statusText = !d.isPresent
             ? (isMr ? 'दोष नाही' : 'Not Present')
             : d.isCancelled
@@ -33,9 +34,15 @@ export default function DoshaPanel({ chart }: Props) {
             : (isMr ? `दोष उपस्थित — ${getSeverityLabel(d.severity)}` : `Present — ${d.severity}`);
 
           return (
-            <div key={d.id} className="stat-card" style={{ borderLeft: `3px solid ${d.isPresent && !d.isCancelled ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)'}` }}>
-              <div className="stat-label">{name}</div>
-              <div className="stat-value" style={{ fontSize: '0.95rem', color: d.isPresent && !d.isCancelled ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)' }}>
+            <div key={d.id} className="kpi-cell">
+              <div className="kpi-label">{name}</div>
+              <div
+                className="kpi-value"
+                style={{
+                  fontSize: '0.96rem',
+                  color: isActive ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)',
+                }}
+              >
                 {statusText}
               </div>
             </div>
@@ -43,16 +50,18 @@ export default function DoshaPanel({ chart }: Props) {
         })}
       </div>
 
-      {doshas.map(d => (
-        <DoshaCard
-          key={d.id}
-          dosha={d}
-          isExpanded={expanded === d.id}
-          onToggle={() => setExpanded(expanded === d.id ? null : d.id)}
-          isMr={isMr}
-          getSeverityLabel={getSeverityLabel}
-        />
-      ))}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        {doshas.map(d => (
+          <DoshaCard
+            key={d.id}
+            dosha={d}
+            isExpanded={expanded === d.id}
+            onToggle={() => setExpanded(expanded === d.id ? null : d.id)}
+            isMr={isMr}
+            getSeverityLabel={getSeverityLabel}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -71,13 +80,13 @@ function DoshaCard({
   getSeverityLabel: (s: string) => string;
 }) {
   const isActive = dosha.isPresent && !dosha.isCancelled;
-  const borderColor = !dosha.isPresent
-    ? 'var(--semantic-supportive-fg)'
+  const badgeClass = !dosha.isPresent
+    ? 'badge-supportive'
     : dosha.isCancelled
-    ? 'var(--semantic-supportive-fg)'
+    ? 'badge-supportive'
     : dosha.severity === 'High'
-    ? 'var(--semantic-challenging-fg)'
-    : 'var(--brand-400)';
+    ? 'badge-challenging'
+    : 'badge-gold';
 
   const name = isMr ? (dosha.nameMr || dosha.name) : dosha.name;
 
@@ -93,7 +102,7 @@ function DoshaCard({
     if (dosha.isCancelled) {
       return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-          <Sparkles size={11} />
+          <ShieldCheck size={11} />
           <span>{isMr ? 'दोषभंग' : 'Cancelled'}</span>
         </span>
       );
@@ -112,87 +121,114 @@ function DoshaCard({
   const remedies = isMr ? (dosha.remediesMr || dosha.remedies) : dosha.remedies;
 
   return (
-    <div
-      className="yoga-card"
-      style={{ borderLeft: `3.5px solid ${borderColor}`, cursor: 'pointer', marginBottom: '0.75rem' }}
-      onClick={onToggle}
-    >
-      <div className="flex justify-between items-center">
-        <div>
-          <div className="yoga-title" style={{ fontWeight: 700 }}>{name}</div>
-          <div className="flex gap-2 mt-1">
-            <span className="badge" style={{ background: borderColor + '22', color: borderColor, border: `1px solid ${borderColor}66`, fontSize: '0.68rem' }}>
-              {renderBadgeContent()}
-            </span>
-          </div>
+    <div className="accordion-card">
+      <button
+        type="button"
+        className="accordion-trigger"
+        aria-expanded={isExpanded}
+        onClick={onToggle}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', minWidth: 0 }}>
+          <span style={{ fontWeight: 700, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
+            {name}
+          </span>
+          <span className={`badge ${badgeClass}`} style={{ fontSize: '0.7rem' }}>
+            {renderBadgeContent()}
+          </span>
         </div>
-        <span style={{ color: 'var(--text-muted)', transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'none', padding: '0.25rem', display: 'flex', alignItems: 'center' }}>
-          <ChevronDown size={14} />
+        <span style={{
+          color: 'var(--text-muted)',
+          transition: 'transform 0.2s',
+          transform: isExpanded ? 'rotate(180deg)' : 'none',
+          padding: '0.2rem',
+          display: 'flex',
+          alignItems: 'center',
+          flexShrink: 0,
+        }}>
+          <ChevronDown size={15} />
         </span>
-      </div>
+      </button>
 
       {isExpanded && (
-        <div className="fade-in" style={{ marginTop: '1rem' }}>
+        <div className="accordion-body fade-in">
           {/* Description */}
-          <div style={{ background: 'var(--surface-overlay)', padding: '0.75rem 0.9rem', borderRadius: 'var(--radius-sm)', marginBottom: '0.75rem' }}>
-            <div className="text-xs text-muted mb-1" style={{ fontWeight: 700, letterSpacing: '0.04em' }}>
-              {isMr ? 'सखोल विश्लेषण' : 'ANALYSIS'}
+          <div style={{ background: 'var(--surface-overlay)', border: '1px solid var(--border-subtle)', padding: '0.8rem 0.95rem', borderRadius: 'var(--radius-sm)', marginBottom: '0.75rem' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
+              {isMr ? 'सखोल विश्लेषण' : 'Analysis'}
             </div>
-            <p className="text-sm editorial-text" style={{ margin: 0, lineHeight: 1.6 }}>{description}</p>
+            <p className="editorial-text" style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              {description}
+            </p>
           </div>
 
           {/* Effects */}
           <div style={{
-            background: isActive ? 'rgba(198,40,40,0.06)' : 'rgba(38,166,154,0.06)',
-            border: `1px solid ${isActive ? 'rgba(198,40,40,0.25)' : 'rgba(38,166,154,0.25)'}`,
+            background: isActive ? 'var(--semantic-challenging-bg)' : 'var(--semantic-supportive-bg)',
+            border: `1px solid ${isActive ? 'var(--semantic-challenging-border)' : 'var(--semantic-supportive-border)'}`,
             borderRadius: 'var(--radius-sm)',
-            padding: '0.75rem 0.9rem',
-            marginBottom: '0.75rem',
+            padding: '0.8rem 0.95rem',
+            marginBottom: (cancellations.length > 0 || remedies.length > 0) ? '0.75rem' : 0,
           }}>
-            <div className="text-xs mb-1" style={{ color: isActive ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)', fontWeight: 700, letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <div style={{
+              fontSize: '0.7rem',
+              color: isActive ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)',
+              fontWeight: 700,
+              letterSpacing: '0.05em',
+              textTransform: 'uppercase',
+              marginBottom: '0.3rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+            }}>
               {isActive ? (
                 <>
                   <AlertTriangle size={12} />
-                  <span>{isMr ? 'संभाव्य प्रभाव व फळ' : 'EFFECTS'}</span>
+                  <span>{isMr ? 'संभाव्य प्रभाव व फळ' : 'Effects'}</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 size={12} />
-                  <span>{isMr ? 'सद्यस्थिती' : 'STATUS'}</span>
+                  <span>{isMr ? 'सद्यस्थिती' : 'Status'}</span>
                 </>
               )}
             </div>
-            <p className="text-sm editorial-text" style={{ margin: 0, lineHeight: 1.6 }}>{effects}</p>
+            <p className="editorial-text" style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+              {effects}
+            </p>
           </div>
 
           {/* Cancellations */}
           {cancellations.length > 0 && (
-            <div style={{ marginBottom: '0.75rem' }}>
-              <div className="text-xs text-muted mb-2" style={{ fontWeight: 700, letterSpacing: '0.04em' }}>
-                {isMr ? 'लागू झालेले दोषभंग व परिहार नियम' : 'CANCELLATION RULES APPLIED'}
+            <div style={{ marginBottom: remedies.length > 0 ? '0.75rem' : 0, padding: '0.25rem 0.1rem' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.45rem' }}>
+                {isMr ? 'लागू झालेले दोषभंग व परिहार नियम' : 'Cancellation Rules Applied'}
               </div>
-              {cancellations.map((c, i) => (
-                <div key={i} className="flex items-center gap-2 mb-1">
-                  <Check size={13} style={{ color: 'var(--semantic-supportive-fg)', flexShrink: 0 }} />
-                  <span className="text-sm">{c}</span>
-                </div>
-              ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                {cancellations.map((c, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                    <Check size={14} style={{ color: 'var(--semantic-supportive-fg)', flexShrink: 0, marginTop: '0.18rem' }} />
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{c}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {/* Remedies */}
           {remedies.length > 0 && (
-            <div style={{ background: 'var(--brand-glow)', border: '1px solid var(--border-brand)', borderRadius: 'var(--radius-sm)', padding: '0.75rem 0.9rem' }}>
-              <div className="text-xs text-gold mb-2" style={{ fontWeight: 700, letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <div style={{ background: 'var(--surface-overlay)', border: '1px solid var(--border-brand)', borderRadius: 'var(--radius-sm)', padding: '0.8rem 0.95rem' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--brand-400)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <Leaf size={12} />
-                <span>{isMr ? 'पारंपरिक वैदिक उपाय' : 'REMEDIES'}</span>
+                <span>{isMr ? 'पारंपरिक वैदिक उपाय' : 'Remedies'}</span>
               </div>
-              {remedies.map((r, i) => (
-                <div key={i} className="flex items-start gap-2 mb-1">
-                  <span style={{ color: 'var(--brand-400)', fontSize: '0.8rem', flexShrink: 0, marginTop: 2 }}>•</span>
-                  <span className="text-sm">{r}</span>
-                </div>
-              ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                {remedies.map((r, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                    <span style={{ color: 'var(--brand-400)', fontSize: '0.8rem', flexShrink: 0, marginTop: '0.1rem' }}>•</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{r}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

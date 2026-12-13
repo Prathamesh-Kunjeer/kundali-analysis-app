@@ -19,7 +19,6 @@ import {
   Settings,
   ChevronUp,
   ChevronDown,
-  Sparkles,
   Scale,
   Zap,
   BookOpen,
@@ -62,51 +61,30 @@ export default function DivisionalCharts({ chart }: Props) {
     setSelectedPlanet(p === selectedPlanet ? null : p || null);
   }
 
-  // Row 1: D1 - D6 | Row 2: D7 - D12
-  const row1 = VARGA_ORDER.slice(0, 6);
-  const row2 = VARGA_ORDER.slice(6, 12);
-
   return (
     <div className="fade-in" style={{ width: '100%', paddingBottom: '2.5rem' }}>
       {/* ─── Top Quick Comparison / Summary Card ─────────────────────────── */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '1rem',
-          background: 'var(--surface-raised)',
-          border: '1px solid var(--border-subtle)',
-          borderTop: '3.5px solid var(--brand-400)',
-          padding: '1rem 1.25rem',
-        }}
-      >
+      <div className="card" style={{ marginBottom: '1rem', padding: '1rem 1.25rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
           <div>
-            <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--brand-400)', fontWeight: 700 }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--brand-400)', fontWeight: 600 }}>
               {t('varga.vargaChart')}
             </div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
               <span>{currentInfo.code} — {currentInfo.name}</span>
-              <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.84rem', fontWeight: 500, color: 'var(--text-muted)' }}>
                 ({currentInfo.sanskritName})
               </span>
             </div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
               <b>{language === 'mr' ? 'प्रमुख क्षेत्र:' : 'Main Area:'}</b> {currentInfo.area}
             </div>
           </div>
 
-          {/* Quick Lagna badge */}
-          <div
-            style={{
-              padding: '0.45rem 0.8rem',
-              borderRadius: 'var(--radius-sm)',
-              background: 'var(--surface-raised)',
-              border: '1px solid var(--border-subtle)',
-              textAlign: 'right',
-            }}
-          >
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{t('varga.vargaLagna')}</div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--brand-400)' }}>
+          {/* Quick Lagna indicator */}
+          <div style={{ padding: '0.45rem 0.85rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-overlay)', border: '1px solid var(--border-hairline)', textAlign: 'right' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('varga.vargaLagna')}</div>
+            <div className="font-mono" style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--brand-400)' }}>
               {formatSign(divChart.lagnaSign)} {divChart.lagnaDegreeFormatted}
             </div>
           </div>
@@ -114,85 +92,56 @@ export default function DivisionalCharts({ chart }: Props) {
       </div>
 
       {/* ─── D1–D12 Selector ─────────────────────────────────────────────── */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '1.25rem',
-          padding: '0.85rem',
-          background: 'var(--surface-raised)',
-        }}
-      >
-        <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.6rem', display: 'flex', justifyContent: 'space-between' }}>
+      <div className="card" style={{ marginBottom: '1.25rem', padding: '0.9rem' }}>
+        <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.6rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
           <span>{t('varga.selectVarga')}</span>
           <span>{t('varga.defaultSelection')}</span>
         </div>
 
-        {/* 2-Row selector: D1-D6 / D7-D12 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          {[row1, row2].map((row, rowIdx) => (
-            <div
-              key={rowIdx}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(6, 1fr)',
-                gap: '0.4rem',
-              }}
-            >
-              {row.map(d => {
-                const info = VARGA_INFO[d];
-                const isSel = selectedDivision === d;
-                return (
-                  <button
-                    key={d}
-                    onClick={() => {
-                      setSelectedDivision(d);
-                      setSelectedPlanet(null);
-                    }}
-                    className={`btn ${isSel ? 'btn-secondary' : 'btn-ghost'}`}
-                    style={{
-                      padding: '0.55rem 0.25rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: isSel ? '1.5px solid var(--brand-400)' : '1px solid var(--border-subtle)',
-                      background: isSel ? 'var(--brand-glow)' : 'var(--surface-overlay)',
-                      borderRadius: 'var(--radius-sm)',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      minWidth: 0,
-                    }}
-                    title={`${info.code} — ${info.name}: ${info.area}`}
-                  >
-                    <span
-                      style={{
-                        fontWeight: 800,
-                        fontSize: '0.92rem',
-                        lineHeight: 1.1,
-                        color: isSel ? 'var(--brand-400)' : 'var(--text-primary)',
-                      }}
-                    >
-                      {info.code}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '0.66rem',
-                        lineHeight: 1.1,
-                        color: isSel ? 'var(--text-primary)' : 'var(--text-muted)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '100%',
-                        marginTop: '0.15rem',
-                      }}
-                    >
-                      {info.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        <div className="varga-selector-grid">
+          {VARGA_ORDER.map(d => {
+            const info = VARGA_INFO[d];
+            const isSel = selectedDivision === d;
+            return (
+              <button
+                type="button"
+                key={d}
+                aria-pressed={isSel}
+                onClick={() => {
+                  setSelectedDivision(d);
+                  setSelectedPlanet(null);
+                }}
+                className={`varga-chip ${isSel ? 'active' : ''}`}
+                title={`${info.code} — ${info.name}: ${info.area}`}
+              >
+                <span
+                  className="font-mono"
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    lineHeight: 1.15,
+                    color: isSel ? 'var(--brand-400)' : 'var(--text-primary)',
+                  }}
+                >
+                  {info.code}
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    lineHeight: 1.15,
+                    color: isSel ? 'var(--text-primary)' : 'var(--text-muted)',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                    marginTop: '2px',
+                  }}
+                >
+                  {info.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -347,6 +296,8 @@ export default function DivisionalCharts({ chart }: Props) {
             {/* Collapsible Technical Calculation Rules */}
             <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.75rem' }}>
               <button
+                type="button"
+                aria-expanded={showTechnical}
                 className="btn btn-ghost"
                 onClick={() => setShowTechnical(t => !t)}
                 style={{
@@ -354,6 +305,10 @@ export default function DivisionalCharts({ chart }: Props) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.4rem',
+                  whiteSpace: 'normal',
+                  textAlign: 'left',
                   fontSize: '0.82rem',
                   color: 'var(--text-secondary)',
                   padding: '0.4rem 0.5rem',
@@ -416,15 +371,7 @@ export default function DivisionalCharts({ chart }: Props) {
         </div>
 
         {/* Right Column: "What does this chart say about my life?" Interpretation Section */}
-        <div
-          className="card"
-          style={{
-            border: '1px solid var(--border-subtle)',
-            borderTop: '3.5px solid var(--brand-400)',
-            background: 'var(--surface-raised)',
-            padding: '1.25rem 1.35rem',
-          }}
-        >
+        <div className="card" style={{ padding: '1.25rem 1.35rem' }}>
           {/* Section Header + Overall Strength Badge */}
           <div
             style={{
@@ -434,15 +381,15 @@ export default function DivisionalCharts({ chart }: Props) {
               justifyContent: 'space-between',
               gap: '0.75rem',
               marginBottom: '1rem',
-              borderBottom: '1px solid var(--border-subtle)',
+              borderBottom: '1px solid var(--border-hairline)',
               paddingBottom: '0.85rem',
             }}
           >
             <div>
-              <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--brand-400)', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--brand-400)', fontWeight: 600 }}>
                 {t('varga.personalizedInterpretation')} · {interpretation.code} ({interpretation.name})
               </div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0.15rem 0 0', color: 'var(--text-primary)' }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0.15rem 0 0', color: 'var(--text-primary)' }}>
                 {t('varga.interpretationHeading')}
               </h3>
             </div>
@@ -458,11 +405,10 @@ export default function DivisionalCharts({ chart }: Props) {
                     ? 'badge-challenging'
                     : 'badge-neutral'
                 }`}
-                style={{ fontSize: '0.78rem', padding: '0.25rem 0.65rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
               >
                 {interpretation.overallTone === 'Supportive' ? (
                   <>
-                    <Sparkles size={11} />
+                    <CheckCircle2 size={11} />
                     <span>{t('common.supportive')}</span>
                   </>
                 ) : interpretation.overallTone === 'Challenging' ? (
@@ -487,35 +433,35 @@ export default function DivisionalCharts({ chart }: Props) {
               color: 'var(--text-secondary)',
               marginBottom: '1.25rem',
               background: 'var(--surface-overlay)',
-              padding: '0.65rem 0.9rem',
+              padding: '0.7rem 0.9rem',
               borderRadius: 'var(--radius-sm)',
-              borderLeft: '3px solid var(--brand-400)',
-              lineHeight: 1.5,
+              border: '1px solid var(--border-hairline)',
+              lineHeight: 1.55,
             }}
           >
-            <b>{t('varga.toneSummary')}</b> {interpretation.toneExplanation}
+            <b style={{ color: 'var(--text-primary)' }}>{t('varga.toneSummary')}</b> {interpretation.toneExplanation}
           </div>
 
           {/* 1. What this chart is about */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <BookOpen size={14} />
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <BookOpen size={14} color="var(--brand-400)" />
               <span>{t('varga.whatThisChartIsAbout')}</span>
             </div>
-            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               {interpretation.about}
             </p>
           </div>
 
           {/* 2. What stands out */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Sparkles size={14} />
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Compass size={14} color="var(--brand-400)" />
               <span>{t('varga.whatStandsOut')}</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               {interpretation.standout.map((item, idx) => (
-                <ObservationCard key={idx} item={item} icon={<Sparkles size={13} color="var(--brand-400)" />} />
+                <ObservationCard key={idx} item={item} icon={<Compass size={13} color="var(--brand-400)" />} />
               ))}
             </div>
           </div>
@@ -578,6 +524,8 @@ export default function DivisionalCharts({ chart }: Props) {
           {/* 6. Collapsible Planet Insights */}
           <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.9rem' }}>
             <button
+              type="button"
+              aria-expanded={showPlanetInsights}
               className="btn btn-ghost"
               onClick={() => setShowPlanetInsights(v => !v)}
               style={{
@@ -585,6 +533,10 @@ export default function DivisionalCharts({ chart }: Props) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '0.45rem',
+                whiteSpace: 'normal',
+                textAlign: 'left',
                 fontSize: '0.86rem',
                 fontWeight: 600,
                 color: 'var(--text-primary)',
@@ -691,50 +643,44 @@ function ObservationCard({ item, icon }: { item: VargaObservation; icon: React.R
       </p>
 
       {/* "Why?" explanation */}
-      <div
-        style={{
-          background: 'var(--surface-raised)',
-          borderRadius: 'var(--radius-xs)',
-          padding: '0.4rem 0.65rem',
-          fontSize: '0.78rem',
-          color: 'var(--text-muted)',
-          borderLeft: '2.5px solid var(--brand-400)',
-          lineHeight: 1.4,
-        }}
-      >
-        <b style={{ color: 'var(--text-secondary)' }}>{language === 'mr' ? 'का? ' : 'Why? '}</b>
+      <div className="reason-tag">
+        <strong>{language === 'mr' ? 'का? ' : 'Why? '}</strong>
         {item.why}
       </div>
 
       {/* Optional Technical Details disclosure */}
       {item.technicalDetail && (
-        <div style={{ marginTop: '0.35rem', textAlign: 'right' }}>
+        <div style={{ marginTop: '0.4rem', textAlign: 'right' }}>
           <button
+            type="button"
             onClick={() => setShowTech(t => !t)}
             style={{
               background: 'none',
               border: 'none',
               color: 'var(--text-muted)',
-              fontSize: '0.7rem',
+              fontSize: '0.74rem',
               cursor: 'pointer',
-              textDecoration: 'underline',
-              padding: '0.1rem 0.3rem',
+              padding: '2px 4px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
             }}
           >
-            {showTech ? `▲ ${t('common.hideTechnical')}` : `▼ ${t('common.showTechnical')}`}
+            {showTech ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            <span>{showTech ? t('common.hideTechnical') : t('common.showTechnical')}</span>
           </button>
           {showTech && (
             <div
+              className="font-mono"
               style={{
                 textAlign: 'left',
-                marginTop: '0.25rem',
-                fontSize: '0.72rem',
+                marginTop: '0.3rem',
+                fontSize: '0.74rem',
                 color: 'var(--text-secondary)',
                 background: 'var(--surface-raised)',
-                border: '1px solid var(--border-subtle)',
-                padding: '0.35rem 0.6rem',
+                border: '1px solid var(--border-hairline)',
+                padding: '0.45rem 0.65rem',
                 borderRadius: 'var(--radius-xs)',
-                fontFamily: 'monospace',
               }}
             >
               {item.technicalDetail}

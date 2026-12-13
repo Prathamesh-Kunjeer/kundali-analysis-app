@@ -8,7 +8,6 @@ import {
   Compass,
   Moon,
   Sun,
-  Sparkles,
   Zap,
   AlertTriangle,
   Award,
@@ -1021,10 +1020,10 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
         <div style={{ display:'flex', flexDirection:'column', gap:'1.25rem' }}>
           {/* Controls Bar */}
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'0.75rem' }}>
-            <div style={{ display:'flex', gap:'0.5rem' }}>
+            <div className="segmented-control" role="group" aria-label={language === 'mr' ? 'कुंडली शैली' : 'Chart style'}>
               <button
-                className={`btn ${style === 'north' ? 'btn-secondary' : 'btn-ghost'} inline-flex items-center gap-1.5`}
-                style={{ fontSize:'0.82rem', padding:'0.35rem 0.85rem' }}
+                type="button"
+                className={`segmented-btn ${style === 'north' ? 'active' : ''}`}
                 aria-pressed={style === 'north'}
                 onClick={() => setStyle('north')}
               >
@@ -1032,8 +1031,8 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 <span>{t('common.northIndian')}</span>
               </button>
               <button
-                className={`btn ${style === 'south' ? 'btn-secondary' : 'btn-ghost'} inline-flex items-center gap-1.5`}
-                style={{ fontSize:'0.82rem', padding:'0.35rem 0.85rem' }}
+                type="button"
+                className={`segmented-btn ${style === 'south' ? 'active' : ''}`}
                 aria-pressed={style === 'south'}
                 onClick={() => setStyle('south')}
               >
@@ -1041,7 +1040,7 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 <span>{t('common.southIndian')}</span>
               </button>
             </div>
-            <span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>
+            <span style={{ fontSize:'0.76rem', color:'var(--text-muted)' }}>
               {language === 'mr' ? 'ग्रह पाहण्यासाठी त्यावर क्लिक करा' : 'Click any planet to inspect'}
             </span>
           </div>
@@ -1065,11 +1064,11 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
           {/* Chart Snapshot Card */}
           <div className="card">
             <div className="card-header">
-              <span className="card-title flex items-center gap-2">
-                <Sparkles size={16} color="var(--brand-400)" />
+              <span className="card-title">
+                <Compass size={16} color="var(--brand-400)" />
                 <span>{language === 'mr' ? 'कुंडली सारांश' : 'Chart Snapshot'}</span>
               </span>
-              <span className="badge badge-gold">{formatSign(chart.lagnaSign)} Lagna</span>
+              <span className="text-xs text-gold font-bold">{formatSign(chart.lagnaSign)} Lagna</span>
             </div>
 
             <div style={{ display:'flex', flexDirection:'column', gap:'0.75rem', fontSize:'0.84rem' }}>
@@ -1109,7 +1108,7 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
               {/* Birth Nakshatra */}
               <div className="info-row">
                 <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Sparkles size={13} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
+                  <Orbit size={13} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
                   <span>{t('overview.nakshatraPada')}</span>
                 </span>
                 <span className="value">
@@ -1166,19 +1165,17 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
 
           {/* Real-time Planet Inspector Card (desktop only; mobile uses slide-up bottom sheet) */}
           <div className="card desktop-only-inspector" style={{
-            background: selectedPlanet ? `${PC[selectedPlanet]}0d` : 'var(--surface-raised)',
-            borderColor: selectedPlanet ? `${PC[selectedPlanet]}55` : 'var(--border-subtle)',
-            transition: 'all 0.2s ease',
+            borderColor: selectedPlanet ? 'var(--border-brand)' : 'var(--border-hairline)',
           }}>
             <div className="card-header">
-              <span className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+              <span className="card-title">
                 <Search size={15} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
                 <span>{language === 'mr' ? 'ग्रह सूक्ष्म परीक्षण' : 'Planet Inspector'}</span>
               </span>
               {selectedPlanet && (
                 <button
                   className="btn btn-ghost"
-                  style={{ fontSize:'0.7rem', padding:'0.15rem 0.45rem', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                  style={{ fontSize:'0.72rem', minHeight: 28, padding:'2px 8px' }}
                   onClick={() => setSelectedPlanet(null)}
                 >
                   <X size={12} strokeWidth={2} />
@@ -1198,19 +1195,18 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 <div>
                   <div style={{ display:'flex', alignItems:'center', gap:'0.85rem', marginBottom:'1rem' }}>
                     <div style={{
-                      width:52, height:52, borderRadius:'50%',
-                      background:`${PC[p]}20`, border:`2px solid ${PC[p]}`,
-                      display:'grid', placeItems:'center', color:PC[p],
-                      boxShadow:`0 0 16px ${PC[p]}33`,
+                      width:44, height:44, borderRadius:'var(--radius-sm)',
+                      background:'var(--surface-overlay)', border:'1px solid var(--border-subtle)',
+                      display:'grid', placeItems:'center', color:PC[p], flexShrink: 0,
                     }}>
-                      <PlanetGlyph planet={p} size={28} color={PC[p]} />
+                      <PlanetGlyph planet={p} size={24} color={PC[p]} />
                     </div>
                     <div>
-                      <div style={{ fontSize:'1.15rem', fontWeight:800, color:PC[p] }}>
+                      <div style={{ fontSize:'1.05rem', fontWeight:700, color:PC[p] }}>
                         {formatPlanet(p)} <span style={{ fontSize:'0.78rem', color:'var(--text-muted)', fontWeight:500 }}>({meta.english} / {meta.sanskrit})</span>
                       </div>
                       <div style={{ fontSize:'0.8rem', color:'var(--text-secondary)', marginTop:'0.15rem' }}>
-                        <b>{formatSign(pos.sign)}</b> · {t('common.house')} {pos.house} · {pos.dmsString}
+                        <b>{formatSign(pos.sign)}</b> · {t('common.house')} {pos.house} · <span className="font-mono">{pos.dmsString}</span>
                       </div>
                     </div>
                   </div>
@@ -1244,11 +1240,11 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 </div>
               );
             })() : (
-              <div style={{ textAlign:'center', padding:'1.5rem 1rem', color:'var(--text-muted)', fontSize:'0.83rem' }}>
-                <div style={{ display: 'grid', placeItems: 'center', marginBottom: '0.5rem' }}>
-                  <Orbit size={32} strokeWidth={1.5} style={{ color: 'var(--brand-400)' }} />
+              <div className="empty-state" style={{ padding: '1.5rem 0.75rem' }}>
+                <div className="empty-icon-tile empty-icon-tile--accent">
+                  <Orbit size={22} strokeWidth={1.5} />
                 </div>
-                <p style={{ margin:0, lineHeight:1.5 }}>
+                <p>
                   {language === 'mr'
                     ? 'कुंडलीतील कोणत्याही ग्रहावर किंवा खालील चिन्हांवर क्लिक करून त्याचे सविस्तर विश्लेषण पहा.'
                     : 'Click any planet in the Kundali chart or guide below to inspect its detailed metrics.'}

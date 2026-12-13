@@ -11,16 +11,14 @@ export default function Panchang({ chart }: Props) {
 
   return (
     <div className="fade-in">
-      <div className="card card-gold mb-4">
-        <div className="section-header mb-3">
-          <div className="section-icon">
-            <Flame size={20} color="var(--brand-400)" />
-          </div>
-          <div>
-            <h2>Panchang</h2>
-            <p className="text-xs text-secondary">Five-limbed almanac for {birthData.dob} · {birthData.tob} · {birthData.cityName}</p>
-          </div>
+      <div className="card mb-4" style={{ padding: '1.15rem 1.35rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+          <Flame size={18} color="var(--brand-400)" />
+          <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>Panchang</h2>
         </div>
+        <p className="text-xs text-secondary tabular-nums" style={{ margin: '0.3rem 0 0' }}>
+          Five-limbed almanac for <span className="font-mono">{birthData.dob} · {birthData.tob}</span> · {birthData.cityName}
+        </p>
       </div>
 
       <div className="grid-2">
@@ -69,15 +67,15 @@ export default function Panchang({ chart }: Props) {
           </div>
           <div className="info-row">
             <span className="label">Ayanamsha (Lahiri)</span>
-            <span className="value">{p.ayanamsha.toFixed(6)}°</span>
+            <span className="value font-mono">{p.ayanamsha.toFixed(6)}°</span>
           </div>
           <div className="info-row">
             <span className="label">Rahu Kaal (approx)</span>
-            <span className="value" style={{ color: 'var(--crimson-300)' }}>{p.rahuKaal}</span>
+            <span className="value font-mono" style={{ color: 'var(--semantic-challenging-fg)' }}>{p.rahuKaal}</span>
           </div>
           <div className="info-row">
             <span className="label">Abhijit Muhurat</span>
-            <span className="value" style={{ color: 'var(--teal-300)' }}>{p.abhijitMuhurat}</span>
+            <span className="value font-mono" style={{ color: 'var(--semantic-supportive-fg)' }}>{p.abhijitMuhurat}</span>
           </div>
           <div className="info-row">
             <span className="label">Paksha</span>
@@ -85,11 +83,11 @@ export default function Panchang({ chart }: Props) {
           </div>
           <div className="info-row">
             <span className="label">Birth Place Coordinates</span>
-            <span className="value">{birthData.latitude.toFixed(4)}°N, {birthData.longitude.toFixed(4)}°E</span>
+            <span className="value font-mono">{birthData.latitude.toFixed(4)}°N, {birthData.longitude.toFixed(4)}°E</span>
           </div>
           <div className="info-row">
             <span className="label">UTC Offset</span>
-            <span className="value">UTC{birthData.timezone >= 0 ? '+' : ''}{birthData.timezone}</span>
+            <span className="value font-mono">UTC{birthData.timezone >= 0 ? '+' : ''}{birthData.timezone}</span>
           </div>
         </div>
       </div>

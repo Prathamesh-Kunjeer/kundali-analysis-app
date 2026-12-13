@@ -22,15 +22,34 @@ const KEY_LAST_ID    = 'jv_last_profile';
 function now() { return new Date().toISOString(); }
 function uid() { return Math.random().toString(36).slice(2, 10); }
 
+function isValidStoredProfile(entry: unknown): entry is Profile {
+  if (!entry || typeof entry !== 'object') return false;
+  const p = entry as Record<string, unknown>;
+  if (typeof p.id !== 'string' || !p.id.trim()) return false;
+  if (typeof p.name !== 'string') return false;
+  if (!p.birth || typeof p.birth !== 'object') return false;
+  const b = p.birth as Record<string, unknown>;
+  return (
+    typeof b.dob === 'string' &&
+    typeof b.tob === 'string' &&
+    typeof b.latitude === 'number' && Number.isFinite(b.latitude) &&
+    typeof b.longitude === 'number' && Number.isFinite(b.longitude) &&
+    typeof b.timezone === 'number' && Number.isFinite(b.timezone)
+  );
+}
+
 export function loadProfiles(): Profile[] {
   try {
     const raw = localStorage.getItem(KEY_PROFILES);
     if (!raw) return [];
-    const profs = JSON.parse(raw) as Profile[];
-    let changed = false;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    const validProfiles = parsed.filter(isValidStoredProfile);
+    let changed = validProfiles.length !== parsed.length;
 
     // Audit and remediate any stored location mismatches from older app sessions
-    const audited = profs.map(p => {
+    const audited = validProfiles.map(p => {
       const res = auditAndRemediateProfile(p);
       if (res.wasRemediated) changed = true;
       return res.profile;
@@ -44,7 +63,11 @@ export function loadProfiles(): Profile[] {
 }
 
 export function saveProfiles(profiles: Profile[]): void {
-  localStorage.setItem(KEY_PROFILES, JSON.stringify(profiles));
+  try {
+    localStorage.setItem(KEY_PROFILES, JSON.stringify(profiles));
+  } catch {
+    // Ignore storage quota or restricted-context errors
+  }
 }
 
 export function createProfile(name: string, birth: BirthData): Profile {
@@ -74,13 +97,25 @@ export function deleteProfile(id: string): void {
 }
 
 export function getLastProfileId(): string | null {
-  return localStorage.getItem(KEY_LAST_ID);
+  try {
+    return localStorage.getItem(KEY_LAST_ID);
+  } catch {
+    return null;
+  }
 }
 
 export function setLastProfileId(id: string): void {
-  localStorage.setItem(KEY_LAST_ID, id);
+  try {
+    localStorage.setItem(KEY_LAST_ID, id);
+  } catch {
+    // Ignore storage quota or restricted-context errors
+  }
 }
 
 export function clearLastProfileId(): void {
-  localStorage.removeItem(KEY_LAST_ID);
+  try {
+    localStorage.removeItem(KEY_LAST_ID);
+  } catch {
+    // Ignore restricted-context errors
+  }
 }

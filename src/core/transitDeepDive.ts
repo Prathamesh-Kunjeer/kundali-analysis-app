@@ -166,14 +166,18 @@ const PARASHARI_ASPECT_OFFSETS: Record<PlanetName, number[]> = {
 
 // ─── Helper: Generate Real-Time Transit Chart from Natal Coordinates ───────────
 export function getLiveTransitChart(natalChart: KundaliChart, date: Date = new Date()): KundaliChart {
+  const tz = natalChart.birthData.timezone;
+  // Convert the exact UTC instant into the target timezone's wall-clock components
+  // using UTC getters so results are 100% invariant to the viewer's browser timezone.
+  const shifted = new Date(date.getTime() + tz * 3600 * 1000);
   const transitBirthData: BirthData = {
     name: 'Current Transit Sky',
     gender: natalChart.birthData.gender,
-    dob: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
-    tob: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
+    dob: `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`,
+    tob: `${String(shifted.getUTCHours()).padStart(2, '0')}:${String(shifted.getUTCMinutes()).padStart(2, '0')}`,
     latitude: natalChart.birthData.latitude,
     longitude: natalChart.birthData.longitude,
-    timezone: natalChart.birthData.timezone,
+    timezone: tz,
     cityName: natalChart.birthData.cityName,
     country: natalChart.birthData.country,
   };

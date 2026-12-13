@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import type { KundaliChart, YogaResult } from '../../core/models';
-import { PLANET_LABELS } from '../../core/constants';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   Award,
-  Sparkles,
   Scale,
   AlertTriangle,
   CheckCircle2,
@@ -13,13 +11,13 @@ import {
 
 interface Props { chart: KundaliChart; }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  Mahapurusha: 'var(--brand-400)',
-  RajaYoga: 'var(--brand-400)',
-  DhanaYoga: 'var(--semantic-supportive-fg)',
-  AuspiciousYoga: 'var(--semantic-supportive-fg)',
-  InauspiciousYoga: 'var(--semantic-challenging-fg)',
-  VipareetsRajaYoga: 'var(--semantic-neutral-fg)',
+const CATEGORY_BADGE_CLASS: Record<string, string> = {
+  Mahapurusha: 'badge-gold',
+  RajaYoga: 'badge-gold',
+  DhanaYoga: 'badge-supportive',
+  AuspiciousYoga: 'badge-supportive',
+  InauspiciousYoga: 'badge-challenging',
+  VipareetsRajaYoga: 'badge-neutral',
 };
 
 const STRENGTH_COLORS: Record<string, string> = {
@@ -66,7 +64,7 @@ function getStrengthLabel(str: string, lang: string = 'en'): string {
 }
 
 export default function YogaList({ chart }: Props) {
-  const { language, formatPlanet, formatSign } = useLanguage();
+  const { language } = useLanguage();
   const [filter, setFilter] = useState<string>('All');
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -74,7 +72,6 @@ export default function YogaList({ chart }: Props) {
   const categories = ['All', ...Array.from(new Set(yogas.map(y => y.category)))];
 
   const filtered = filter === 'All' ? yogas : yogas.filter(y => y.category === filter);
-  const auspicious  = yogas.filter(y => !['InauspiciousYoga'].includes(y.category));
   const challenging = yogas.filter(y => y.category === 'InauspiciousYoga');
   const strongYogas = yogas.filter(y => ['Exceptional', 'Strong'].includes(y.strength));
   const moderateYogas = yogas.filter(y => y.strength === 'Moderate');
@@ -82,94 +79,98 @@ export default function YogaList({ chart }: Props) {
   return (
     <div className="fade-in">
       {/* ─── Hero Summary Header ───────────────────────────────────────── */}
-      <div className="card card-hero" style={{ marginBottom:'1.5rem', padding:'1.5rem 1.75rem' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'1rem', marginBottom:'1.25rem' }}>
+      <div className="card" style={{ marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
           <div>
-            <h2 style={{ fontSize:'1.35rem', fontWeight:800, margin:0, color:'var(--text-primary)', display:'flex', alignItems:'center', gap:'0.5rem' }}>
-              <Award size={22} color="var(--brand-400)" />
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <Award size={19} color="var(--brand-400)" />
               <span>{language === 'mr' ? 'कुंडलीतील राजयोग व शुभ योग' : 'Raj Yogas in this Kundali'}</span>
             </h2>
-            <p style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.25rem', marginBottom:0 }}>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.25rem', marginBottom: 0 }}>
               {language === 'mr'
                 ? 'शुभ ग्रह स्थाने व परस्पर संबंधातून निर्माण झालेले विशेष प्रभाव आणि संधी.'
                 : 'Special planetary alliances indicating personal potentials, career heights, and supportive karmic combinations.'}
             </p>
           </div>
-          <span className="badge badge-gold" style={{ fontSize:'0.8rem', padding:'0.35rem 0.85rem' }}>
+          <span className="badge badge-gold font-mono" style={{ fontSize: '0.76rem' }}>
             {yogas.length} {language === 'mr' ? 'योग उपस्थित' : 'Total Detected'}
           </span>
         </div>
 
-        {/* Metric Cards Grid */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:'0.85rem' }}>
-          <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--brand-400)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600 }}>
+        {/* Metric Strip */}
+        <div className="kpi-strip">
+          <div className="kpi-cell">
+            <div className="kpi-label">
               {language === 'mr' ? 'एकूण उपस्थित योग' : 'Detected Yogas'}
             </div>
-            <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--brand-400)', marginTop:'0.15rem' }}>
+            <div className="kpi-value font-mono" style={{ color: 'var(--brand-400)' }}>
               {yogas.length}
             </div>
           </div>
 
-          <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--semantic-supportive-fg)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600, display:'flex', alignItems:'center', gap:'0.35rem' }}>
-              <Sparkles size={12} color="var(--semantic-supportive-fg)" />
+          <div className="kpi-cell">
+            <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <CheckCircle2 size={12} color="var(--semantic-supportive-fg)" />
               <span>{language === 'mr' ? 'अतिउत्कृष्ट व बलवान' : 'Strong & Exceptional'}</span>
             </div>
-            <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--semantic-supportive-fg)', marginTop:'0.15rem' }}>
+            <div className="kpi-value font-mono" style={{ color: 'var(--semantic-supportive-fg)' }}>
               {strongYogas.length}
             </div>
           </div>
 
-          <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--semantic-neutral-fg)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600, display:'flex', alignItems:'center', gap:'0.35rem' }}>
+          <div className="kpi-cell">
+            <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <Scale size={12} color="var(--semantic-neutral-fg)" />
               <span>{language === 'mr' ? 'मध्यम प्रभाव' : 'Moderate Strength'}</span>
             </div>
-            <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--semantic-neutral-fg)', marginTop:'0.15rem' }}>
+            <div className="kpi-value font-mono" style={{ color: 'var(--semantic-neutral-fg)' }}>
               {moderateYogas.length}
             </div>
           </div>
 
-          <div style={{ background:'var(--surface-overlay)', padding:'0.85rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid var(--border-subtle)', borderLeft:'3.5px solid var(--semantic-challenging-fg)' }}>
-            <div style={{ fontSize:'0.7rem', textTransform:'uppercase', color:'var(--text-muted)', letterSpacing:'0.06em', fontWeight:600, display:'flex', alignItems:'center', gap:'0.35rem' }}>
+          <div className="kpi-cell">
+            <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <AlertTriangle size={12} color="var(--semantic-challenging-fg)" />
               <span>{language === 'mr' ? 'आव्हानात्मक योग' : 'Challenging Yogas'}</span>
             </div>
-            <div style={{ fontSize:'1.35rem', fontWeight:800, color:'var(--semantic-challenging-fg)', marginTop:'0.15rem' }}>
+            <div className="kpi-value font-mono" style={{ color: 'var(--semantic-challenging-fg)' }}>
               {challenging.length}
             </div>
           </div>
         </div>
       </div>
 
-      {/* ─── Category Filter Chips ─────────────────────────────────────── */}
-      <div style={{ display:'flex', gap:'0.45rem', marginBottom:'1.25rem', flexWrap:'wrap' }}>
-        {categories.map(cat => {
-          const count = cat === 'All' ? yogas.length : yogas.filter(y => y.category === cat).length;
-          const isAct = filter === cat;
-          return (
-            <button
-              key={cat}
-              className={`btn ${isAct ? 'btn-secondary' : 'btn-ghost'}`}
-              style={{ padding:'0.35rem 0.85rem', fontSize:'0.78rem' }}
-              onClick={() => setFilter(cat)}
-            >
-              {cat === 'All' ? (language === 'mr' ? 'सर्व योग' : 'All Yogas') : getCategoryLabel(cat, language)}
-              <span className="badge badge-subtle" style={{ marginLeft: 4, fontSize:'0.65rem' }}>
-                {count}
-              </span>
-            </button>
-          );
-        })}
+      {/* ─── Category Filter Bar ─────────────────────────────────────── */}
+      <div style={{ marginBottom: '1.25rem' }}>
+        <div className="segmented-control" style={{ flexWrap: 'wrap' }} role="group" aria-label={language === 'mr' ? 'योग प्रकार गाळणी' : 'Filter yogas by category'}>
+          {categories.map(cat => {
+            const count = cat === 'All' ? yogas.length : yogas.filter(y => y.category === cat).length;
+            const isAct = filter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={isAct}
+                className={`segmented-btn ${isAct ? 'active' : ''}`}
+                onClick={() => setFilter(cat)}
+              >
+                <span>{cat === 'All' ? (language === 'mr' ? 'सर्व योग' : 'All Yogas') : getCategoryLabel(cat, language)}</span>
+                <span className="font-mono" style={{ fontSize: '0.7rem', opacity: 0.75 }}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ─── Yoga Cards Grid (Desktop 2-Column) ─────────────────────────── */}
       {filtered.length === 0 ? (
-        <div className="empty-state" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
-          <div className="empty-icon" style={{ display: 'grid', placeItems: 'center', margin: '0 auto 0.75rem' }}>
-            <Award size={40} strokeWidth={1.25} color="var(--text-muted)" />
+        <div className="empty-state-card fade-in">
+          <div className="empty-icon-tile">
+            <Award size={22} strokeWidth={1.5} />
           </div>
+          <h3>{language === 'mr' ? 'योग आढळले नाहीत' : 'No Matching Yogas'}</h3>
           <p>
             {language === 'mr'
               ? 'या वर्गामध्ये कोणताही योग आढळला नाही.'
@@ -177,7 +178,7 @@ export default function YogaList({ chart }: Props) {
           </p>
         </div>
       ) : (
-        <div className="grid-desktop-2">
+        <div className="grid-desktop-2" style={{ alignItems: 'start' }}>
           {filtered.map(yoga => (
             <YogaCard
               key={yoga.id}
@@ -199,83 +200,92 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
 }) {
   const { language, formatPlanet, formatSign } = useLanguage();
   const isChallenge = yoga.category === 'InauspiciousYoga';
-  const borderColor = CATEGORY_COLORS[yoga.category] || 'var(--border-subtle)';
+  const badgeClass = CATEGORY_BADGE_CLASS[yoga.category] || 'badge-subtle';
 
   return (
-    <div
-      className="card card-interactive"
-      style={{
-        borderLeft: `4px solid ${borderColor}`,
-        cursor: 'pointer',
-        padding: '1.25rem 1.35rem',
-      }}
-      onClick={onToggle}
-    >
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'0.75rem' }}>
-        <div style={{ display:'flex', alignItems:'flex-start', gap:'0.75rem' }}>
+    <div className="accordion-card">
+      <button
+        type="button"
+        className="accordion-trigger"
+        aria-expanded={isExpanded}
+        onClick={onToggle}
+        style={{ alignItems: 'flex-start' }}
+      >
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', flex: 1, minWidth: 0 }}>
           <div style={{
-            width:36, height:36, borderRadius:'50%',
-            background: isChallenge ? 'rgba(229,62,62,0.15)' : 'var(--brand-glow)',
-            display:'grid', placeItems:'center', flexShrink:0,
-            color: isChallenge ? 'var(--danger-fg)' : 'var(--brand-400)',
+            width: 34,
+            height: 34,
+            borderRadius: 'var(--radius-sm)',
+            background: isChallenge ? 'var(--semantic-challenging-bg)' : 'var(--surface-overlay)',
+            border: `1px solid ${isChallenge ? 'var(--semantic-challenging-border)' : 'var(--border-subtle)'}`,
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+            color: isChallenge ? 'var(--semantic-challenging-fg)' : 'var(--brand-400)',
+            marginTop: '0.1rem',
           }}>
-            {isChallenge ? <AlertTriangle size={16} /> : <Sparkles size={16} />}
+            {isChallenge ? <AlertTriangle size={15} /> : <Award size={15} />}
           </div>
-          <div>
-            <div style={{ fontWeight:700, fontSize:'1rem', color:'var(--text-primary)', lineHeight:1.3 }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontWeight: 700, fontSize: '0.96rem', color: 'var(--text-primary)', lineHeight: 1.35 }}>
               {language === 'mr' ? (yoga.nameMr || yoga.sanskritName || yoga.name) : yoga.name}
             </div>
-            <div style={{ display:'flex', gap:'0.4rem', marginTop:'0.35rem', flexWrap:'wrap' }}>
-              <span className="badge" style={{ background: borderColor + '22', color: borderColor, border: `1px solid ${borderColor}66`, fontSize:'0.68rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
+              <span className={`badge ${badgeClass}`} style={{ fontSize: '0.68rem' }}>
                 {getCategoryLabel(yoga.category, language)}
               </span>
-              <span className="badge badge-subtle" style={{ fontSize:'0.68rem', color: STRENGTH_COLORS[yoga.strength] }}>
-                {getStrengthLabel(yoga.strength, language)}
+              <span style={{ fontSize: '0.74rem', fontWeight: 600, color: STRENGTH_COLORS[yoga.strength] || 'var(--text-muted)' }}>
+                · {getStrengthLabel(yoga.strength, language)}
               </span>
             </div>
+            <p className="editorial-text" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.6rem', marginBottom: 0, lineHeight: 1.6 }}>
+              {language === 'mr' ? (yoga.descriptionMr || yoga.description) : yoga.description}
+            </p>
           </div>
         </div>
 
         <span style={{
-          color:'var(--text-muted)',
-          fontSize:'0.85rem',
-          transition:'transform 0.2s ease',
+          color: 'var(--text-muted)',
+          transition: 'transform 0.2s ease',
           transform: isExpanded ? 'rotate(180deg)' : 'none',
-          padding:'0.25rem',
-          display:'flex',
-          alignItems:'center',
+          padding: '0.2rem',
+          display: 'flex',
+          alignItems: 'center',
+          flexShrink: 0,
+          marginTop: '0.15rem',
         }}>
-          <ChevronDown size={14} />
+          <ChevronDown size={15} />
         </span>
-      </div>
-
-      {/* Brief meaning */}
-      <p className="editorial-text" style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.75rem', marginBottom:0, lineHeight:1.6 }}>
-        {language === 'mr' ? (yoga.descriptionMr || yoga.description) : yoga.description}
-      </p>
+      </button>
 
       {/* Expanded Details */}
       {isExpanded && (
-        <div className="fade-in" style={{ marginTop:'1rem', paddingTop:'0.85rem', borderTop:'1px solid var(--border-subtle)' }}>
+        <div className="accordion-body fade-in">
           {/* Planets, Houses, Signs */}
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(130px, 1fr))', gap:'0.5rem', marginBottom:'0.85rem' }}>
-            <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-              <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{language === 'mr' ? 'संबंधित ग्रह' : 'Planets Involved'}</div>
-              <div style={{ fontWeight:600, fontSize:'0.8rem', color:'var(--text-primary)', marginTop:'0.15rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.5rem', marginBottom: '0.85rem' }}>
+            <div style={{ background: 'var(--surface-overlay)', padding: '0.55rem 0.7rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {language === 'mr' ? 'संबंधित ग्रह' : 'Planets Involved'}
+              </div>
+              <div style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)', marginTop: '0.2rem' }}>
                 {yoga.planetsInvolved.map(p => formatPlanet(p)).join(', ')}
               </div>
             </div>
 
-            <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-              <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{language === 'mr' ? 'संबंधित भाव' : 'Houses Involved'}</div>
-              <div style={{ fontWeight:600, fontSize:'0.8rem', color:'var(--text-primary)', marginTop:'0.15rem' }}>
+            <div style={{ background: 'var(--surface-overlay)', padding: '0.55rem 0.7rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {language === 'mr' ? 'संबंधित भाव' : 'Houses Involved'}
+              </div>
+              <div className="font-mono" style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)', marginTop: '0.2rem' }}>
                 {yoga.housesInvolved.map(h => (language === 'mr' ? `भाव ${h}` : `H${h}`)).join(', ')}
               </div>
             </div>
 
-            <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-              <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{language === 'mr' ? 'संबंधित राशी' : 'Signs Involved'}</div>
-              <div style={{ fontWeight:600, fontSize:'0.8rem', color:'var(--text-primary)', marginTop:'0.15rem' }}>
+            <div style={{ background: 'var(--surface-overlay)', padding: '0.55rem 0.7rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {language === 'mr' ? 'संबंधित राशी' : 'Signs Involved'}
+              </div>
+              <div style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)', marginTop: '0.2rem' }}>
                 {yoga.signsInvolved.map(s => formatSign(s)).join(', ')}
               </div>
             </div>
@@ -283,12 +293,12 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
 
           {/* Positive influence */}
           {yoga.positiveEffects && (
-            <div style={{ marginBottom:'0.65rem' }}>
-              <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--semantic-supportive-fg)', marginBottom:'0.25rem', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+            <div style={{ marginBottom: yoga.cautionaryEffects ? '0.75rem' : 0 }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--semantic-supportive-fg)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <CheckCircle2 size={13} />
                 <span>{language === 'mr' ? 'शुभ फळ व प्रभाव' : 'Positive Influence'}</span>
               </div>
-              <div className="editorial-text" style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.85rem', lineHeight:1.6 }}>
+              <div className="editorial-text" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 {language === 'mr' ? (yoga.positiveEffectsMr || yoga.positiveEffects) : yoga.positiveEffects}
               </div>
             </div>
@@ -297,11 +307,11 @@ function YogaCard({ yoga, isExpanded, onToggle }: {
           {/* Cautionary Guidance */}
           {yoga.cautionaryEffects && (
             <div>
-              <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--semantic-neutral-fg)', marginBottom:'0.25rem', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--semantic-neutral-fg)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <AlertTriangle size={13} />
                 <span>{language === 'mr' ? 'सजगता व मर्यादा' : 'Cautionary Guidance'}</span>
               </div>
-              <div className="editorial-text" style={{ fontSize:'0.84rem', color:'var(--text-secondary)', marginLeft:'0.85rem', lineHeight:1.6 }}>
+              <div className="editorial-text" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 {language === 'mr' ? (yoga.cautionaryEffectsMr || yoga.cautionaryEffects) : yoga.cautionaryEffects}
               </div>
             </div>

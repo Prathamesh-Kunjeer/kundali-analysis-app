@@ -14,10 +14,10 @@ import {
   Orbit,
   Award,
   Flame,
-  Sparkles,
   AlertTriangle,
   Eye,
   Check,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface Props {
@@ -54,9 +54,9 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
 
   // Helper for dot indicator color
   const getDotColor = (balance: 'Benefic' | 'Mixed' | 'Challenged') => {
-    if (balance === 'Benefic') return '#10b981'; // Emerald
-    if (balance === 'Challenged') return '#ef4444'; // Crimson
-    return '#f59e0b'; // Amber
+    if (balance === 'Benefic') return 'var(--semantic-supportive-fg)';
+    if (balance === 'Challenged') return 'var(--semantic-challenging-fg)';
+    return 'var(--semantic-neutral-fg)';
   };
 
   const getDotTitle = (balance: 'Benefic' | 'Mixed' | 'Challenged') => {
@@ -90,31 +90,24 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
           {/* Quick Balance Legend */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--semantic-supportive-fg)', display: 'inline-block' }} />
               {language === 'mr' ? 'शुभ' : 'Benefic'}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--semantic-neutral-fg)', display: 'inline-block' }} />
               {language === 'mr' ? 'मिश्र' : 'Mixed'}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--semantic-challenging-fg)', display: 'inline-block' }} />
               {language === 'mr' ? 'आव्हानात्मक' : 'Challenged'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ─── Horizontal 9-Planet Selector Pill Bar ──────────────────────── */}
+      {/* ─── Horizontal 9-Planet Selector Bar ──────────────────────────── */}
       <div
-        className="planet-pill-rail"
-        style={{
-          display: 'flex',
-          gap: '0.55rem',
-          overflowX: 'auto',
-          paddingBottom: '0.4rem',
-          scrollbarWidth: 'thin',
-        }}
+        className="planet-selector-rail"
         role="tablist"
         aria-label="Planet Selector"
       >
@@ -126,45 +119,26 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
 
           return (
             <button
+              type="button"
               key={p}
               role="tab"
               aria-selected={isSelected}
+              className={`planet-selector-tab ${isSelected ? 'active' : ''}`}
+              style={isSelected ? { borderColor: pCol, color: pCol } : undefined}
               onClick={(e) => {
                 setSelectedPlanet(p);
                 (e.currentTarget as HTMLElement).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
               }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.55rem',
-                padding: '0.55rem 0.95rem',
-                borderRadius: '999px',
-                background: isSelected ? `${pCol}16` : 'var(--surface-raised)',
-                border: `1.5px solid ${isSelected ? pCol : 'var(--border-subtle)'}`,
-                boxShadow: isSelected ? `0 0 12px ${pCol}33` : 'none',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.18s ease',
-                flexShrink: 0,
-              }}
             >
-              {/* Glyph */}
               <PlanetGlyph planet={p} size={15} color={isSelected ? pCol : 'var(--text-muted)'} />
-
-              {/* Name */}
-              <span style={{ fontSize: '0.84rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? pCol : 'var(--text-primary)' }}>
-                {formatPlanet(p)}
-              </span>
-
-              {/* Balance Dot */}
+              <span>{formatPlanet(p)}</span>
               <span
                 title={getDotTitle(itemAnalysis.overallBalance)}
                 style={{
-                  width: 8,
-                  height: 8,
+                  width: 7,
+                  height: 7,
                   borderRadius: '50%',
                   background: dotCol,
-                  boxShadow: `0 0 6px ${dotCol}88`,
                 }}
               />
             </button>
@@ -174,57 +148,44 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
 
       {/* ─── Active Planet Header Card ───────────────────────────────────── */}
       {activeAnalysis && (
-        <div
-          className="card"
-          style={{
-            background: 'var(--surface-raised)',
-            border: `1.5px solid ${col}44`,
-            borderRadius: 'var(--radius-md)',
-            padding: '1.4rem',
-            boxShadow: 'var(--shadow-card)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.2rem' }}>
+        <div className="card" style={{ padding: '1.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.15rem' }}>
             {/* Left: Avatar & Identity */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
               <div
                 style={{
-                  width: 58,
-                  height: 58,
-                  borderRadius: '50%',
-                  background: `${col}1a`,
-                  border: `2px solid ${col}`,
+                  width: 48,
+                  height: 48,
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--surface-overlay)',
+                  border: '1px solid var(--border-subtle)',
                   display: 'grid',
                   placeItems: 'center',
-                  fontSize: '2rem',
                   color: col,
                   flexShrink: 0,
-                  boxShadow: `0 0 20px ${col}33`,
                 }}
               >
-                <PlanetGlyph planet={selectedPlanet} size={32} color={col} />
+                <PlanetGlyph planet={selectedPlanet} size={26} color={col} />
               </div>
 
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: col }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: col }}>
                     {formatPlanet(selectedPlanet)}
                   </h3>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                  <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                     ({meta.english} / {meta.sanskrit})
                   </span>
 
-                  {/* Status Badges */}
+                  {/* Status Badge */}
                   <span
-                    style={{
-                      background: activeAnalysis.overallBalance === 'Benefic' ? '#10b98122' : activeAnalysis.overallBalance === 'Challenged' ? '#ef444422' : '#f59e0b22',
-                      color: activeAnalysis.overallBalance === 'Benefic' ? '#10b981' : activeAnalysis.overallBalance === 'Challenged' ? '#ef4444' : '#f59e0b',
-                      border: `1px solid ${getDotColor(activeAnalysis.overallBalance)}55`,
-                      borderRadius: 'var(--radius-xs)',
-                      padding: '0.2rem 0.6rem',
-                      fontSize: '0.74rem',
-                      fontWeight: 700,
-                    }}
+                    className={`badge ${
+                      activeAnalysis.overallBalance === 'Benefic'
+                        ? 'badge-supportive'
+                        : activeAnalysis.overallBalance === 'Challenged'
+                        ? 'badge-challenging'
+                        : 'badge-neutral'
+                    }`}
                   >
                     {activeAnalysis.overallBalanceLabel}
                   </span>
@@ -238,53 +199,50 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
                         ? 'badge-teal'
                         : activeAnalysis.functionalRole === 'Malefic'
                         ? 'badge-crimson'
-                        : 'badge-neutral'
+                        : 'badge-subtle'
                     }`}
-                    style={{ fontSize: '0.74rem' }}
                   >
                     {activeAnalysis.functionalRoleDisplay}
                   </span>
 
                   {/* Condition Badges */}
                   {activeAnalysis.hasNeechaBhanga && (
-                    <span className="badge badge-gold" style={{ fontSize: '0.74rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <span className="badge badge-gold">
                       <Award size={12} /> {language === 'mr' ? 'नीचभंग राजयोग' : 'Neecha Bhanga'}
                     </span>
                   )}
                   {activeAnalysis.isRetrograde && (
-                    <span className="badge badge-violet" style={{ fontSize: '0.74rem' }}>
+                    <span className="badge badge-violet">
                       ℞ {language === 'mr' ? 'वक्री' : 'Retrograde'}
                     </span>
                   )}
                   {activeAnalysis.isCombust && (
-                    <span className="badge badge-crimson" style={{ fontSize: '0.74rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <span className="badge badge-crimson">
                       <Flame size={12} /> {language === 'mr' ? 'अस्त' : 'Combust'}
                     </span>
                   )}
                 </div>
 
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
-                  <b>{formatSign(activeAnalysis.sign)}</b> · {language === 'mr' ? 'भाव' : 'House'} {activeAnalysis.house} · {activeAnalysis.degreeStr}
+                  <b>{formatSign(activeAnalysis.sign)}</b> · {language === 'mr' ? 'भाव' : 'House'} {activeAnalysis.house} · <span className="font-mono">{activeAnalysis.degreeStr}</span>
                 </div>
               </div>
             </div>
 
             {/* Right: Strength Score Bar */}
-            <div style={{ minWidth: 200, display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <div style={{ minWidth: 230, display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.75rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 <span>{language === 'mr' ? 'एकूण ग्रह बळ' : 'Composite Strength'}</span>
-                <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                <span className="font-mono" style={{ fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                   {activeAnalysis.strengthScore}/100 ({activeAnalysis.strengthLevel})
                 </span>
               </div>
-              <div style={{ height: 7, borderRadius: 4, background: 'var(--surface-overlay)', overflow: 'hidden' }}>
+              <div className="strength-bar" style={{ height: 6, marginTop: 0 }}>
                 <div
+                  className="strength-fill"
                   style={{
                     width: `${activeAnalysis.strengthScore}%`,
-                    height: '100%',
-                    borderRadius: 4,
-                    background: activeAnalysis.strengthScore >= 60 ? '#10b981' : activeAnalysis.strengthScore >= 35 ? '#f59e0b' : '#ef4444',
-                    transition: 'width 0.4s ease',
+                    background: activeAnalysis.strengthScore >= 60 ? 'var(--semantic-supportive-fg)' : activeAnalysis.strengthScore >= 35 ? 'var(--semantic-neutral-fg)' : 'var(--semantic-challenging-fg)',
                   }}
                 />
               </div>
@@ -360,9 +318,8 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
             aria-selected={mobileColumnTab === 'supports'}
             onClick={() => setMobileColumnTab('supports')}
             className={`segmented-toggle-btn ${mobileColumnTab === 'supports' ? 'active-supports' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
           >
-            <Sparkles size={14} color="#10b981" />
+            <CheckCircle2 size={14} color="var(--semantic-supportive-fg)" />
             <span>{language === 'mr' ? `अनुकूल प्रभाव (${activeAnalysis.beneficEffects.length})` : `Where It Supports (${activeAnalysis.beneficEffects.length})`}</span>
           </button>
           <button
@@ -371,9 +328,8 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
             aria-selected={mobileColumnTab === 'caution'}
             onClick={() => setMobileColumnTab('caution')}
             className={`segmented-toggle-btn ${mobileColumnTab === 'caution' ? 'active-caution' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
           >
-            <AlertTriangle size={14} color="#ef4444" />
+            <AlertTriangle size={14} color="var(--semantic-challenging-fg)" />
             <span>{language === 'mr' ? `सावधगिरी क्षेत्रे (${activeAnalysis.maleficEffects.length})` : `Caution Areas (${activeAnalysis.maleficEffects.length})`}</span>
           </button>
         </div>
@@ -385,27 +341,17 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
           className={`planet-balance-columns show-${mobileColumnTab}`}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
             gap: '1.25rem',
             alignItems: 'start',
           }}
         >
           {/* ─── LEFT COLUMN: Where Planet Helps You (Benefic Effects) ──── */}
-          <div
-            className="card balance-column balance-column--supports"
-            style={{
-              padding: '1.25rem',
-              borderRadius: 'var(--radius-md)',
-              borderTop: '3.5px solid #10b981',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1rem',
-            }}
-          >
-            <div>
+          <div className="card balance-column balance-column--supports" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-hairline)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Sparkles size={18} color="#10b981" />
-                <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#10b981' }}>
+                <CheckCircle2 size={17} color="var(--semantic-supportive-fg)" />
+                <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--semantic-supportive-fg)' }}>
                   {language === 'mr'
                     ? `${formatPlanet(selectedPlanet)} चे शुभ व अनुकूल प्रभाव`
                     : `Where ${formatPlanet(selectedPlanet)} Helps You (Benefic Effects)`}
@@ -418,37 +364,17 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
               </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {activeAnalysis.beneficEffects.map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    background: 'var(--surface-overlay)',
-                    border: '1px solid var(--border-subtle)',
-                    borderLeft: '3.5px solid #10b981',
-                    borderRadius: 'var(--radius-sm)',
-                    padding: '0.85rem 1rem',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '0.3rem' }}>
+                <div key={idx} className="balance-effect-item">
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
                     {item.area}
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     {item.effect}
                   </div>
-                  <div
-                    style={{
-                      marginTop: '0.55rem',
-                      fontSize: '0.73rem',
-                      color: '#6B5335',
-                      background: 'rgba(184, 155, 114, 0.12)',
-                      padding: '0.25rem 0.55rem',
-                      borderRadius: 'var(--radius-xs)',
-                      display: 'inline-block',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {language === 'mr' ? 'कुंडलीतील कारण: ' : 'Chart Reason: '}
+                  <div className="reason-tag">
+                    <strong>{language === 'mr' ? 'कुंडलीतील कारण: ' : 'Chart Reason: '}</strong>
                     {item.astrologicalReason}
                   </div>
                 </div>
@@ -457,21 +383,11 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
           </div>
 
           {/* ─── RIGHT COLUMN: Where Planet Challenges You (Malefic Effects) ── */}
-          <div
-            className="card balance-column balance-column--caution"
-            style={{
-              padding: '1.25rem',
-              borderRadius: 'var(--radius-md)',
-              borderTop: '3.5px solid #ef4444',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1rem',
-            }}
-          >
-            <div>
+          <div className="card balance-column balance-column--caution" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-hairline)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <AlertTriangle size={18} color="#ef4444" />
-                <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#ef4444' }}>
+                <AlertTriangle size={17} color="var(--semantic-challenging-fg)" />
+                <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--semantic-challenging-fg)' }}>
                   {language === 'mr'
                     ? `${formatPlanet(selectedPlanet)} चे आव्हानात्मक पैलू`
                     : `Where ${formatPlanet(selectedPlanet)} Challenges You (Friction Areas)`}
@@ -484,37 +400,17 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
               </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {activeAnalysis.maleficEffects.map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    background: 'var(--surface-overlay)',
-                    border: '1px solid var(--border-subtle)',
-                    borderLeft: '3.5px solid #ef4444',
-                    borderRadius: 'var(--radius-sm)',
-                    padding: '0.85rem 1rem',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '0.3rem' }}>
+                <div key={idx} className="balance-effect-item">
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
                     {item.area}
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     {item.effect}
                   </div>
-                  <div
-                    style={{
-                      marginTop: '0.55rem',
-                      fontSize: '0.73rem',
-                      color: '#6B5335',
-                      background: 'rgba(184, 155, 114, 0.12)',
-                      padding: '0.25rem 0.55rem',
-                      borderRadius: 'var(--radius-xs)',
-                      display: 'inline-block',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {language === 'mr' ? 'कुंडलीतील कारण: ' : 'Chart Reason: '}
+                  <div className="reason-tag">
+                    <strong>{language === 'mr' ? 'कुंडलीतील कारण: ' : 'Chart Reason: '}</strong>
                     {item.astrologicalReason}
                   </div>
                 </div>
@@ -526,18 +422,10 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
 
       {/* ─── Incoming Drishti & Conjunctions Panel ───────────────────────── */}
       {activeAnalysis && (
-        <div
-          className="card"
-          style={{
-            padding: '1.3rem',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--surface-raised)',
-            border: '1px solid var(--border-subtle)',
-          }}
-        >
+        <div className="card">
           <div style={{ marginBottom: '1rem' }}>
-            <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Eye size={18} color="var(--brand-400)" />
+            <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Eye size={17} color="var(--brand-400)" />
               <span>
                 {language === 'mr'
                   ? `${formatPlanet(selectedPlanet)} वर पडणारा बाह्य प्रभाव (युती व दृष्टी)`
@@ -552,59 +440,20 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
           </div>
 
           {activeAnalysis.incomingInfluences.length === 0 ? (
-            <div
-              style={{
-                padding: '1rem',
-                borderRadius: 'var(--radius-sm)',
-                background: 'var(--surface-overlay)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '0.84rem',
-                color: 'var(--text-muted)',
-                lineHeight: 1.5,
-              }}
-            >
+            <div className="balance-effect-item" style={{ color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: 1.55 }}>
               {language === 'mr'
                 ? `कोणताही बाह्य अडथळा किंवा दृष्टी नाही — ${formatPlanet(selectedPlanet)} ग्रह ${activeAnalysis.house} व्या भावात स्वतंत्रपणे कार्य करत असून इतर ग्रहांचा थेट प्रभाव नाही.`
                 : `No direct conjunctions or aspecting Grahas — ${formatPlanet(selectedPlanet)} operates with independent autonomy in House ${activeAnalysis.house}, free from direct cross-planetary interference.`}
             </div>
           ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '0.85rem',
-              }}
-            >
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
               {activeAnalysis.incomingInfluences.map((inf, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '0.85rem 1rem',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--surface-overlay)',
-                    border: `1px solid ${inf.isSupportive ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)'}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.4rem',
-                  }}
-                >
+                <div key={idx} className="balance-effect-item">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem' }}>
                     <span style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-primary)' }}>
                       {inf.effectTitle}
                     </span>
-                    <span
-                      style={{
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: 'var(--radius-xs)',
-                        background: inf.isSupportive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                        color: inf.isSupportive ? '#10b981' : '#ef4444',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.25rem',
-                      }}
-                    >
+                    <span className={`badge ${inf.isSupportive ? 'badge-supportive' : 'badge-challenging'}`}>
                       {inf.isSupportive ? (
                         <>
                           <Check size={11} />
@@ -618,7 +467,7 @@ export default function PlanetEffects({ chart, initialPlanet }: Props) {
                       )}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     {inf.description}
                   </div>
                 </div>

@@ -3,6 +3,7 @@ import type { KundaliChart, DashaPeriod } from '../../core/models';
 import { PLANET_LABELS } from '../../core/constants';
 import { usePlanetColors } from '../../utils/planetColors';
 import { useLanguage } from '../../context/LanguageContext';
+import { ChevronDown } from 'lucide-react';
 
 interface Props { chart: KundaliChart; }
 
@@ -40,31 +41,29 @@ export default function DashaTimeline({ chart }: Props) {
   return (
     <div className="fade-in">
       {/* Birth Balance */}
-      <div className="card card-gold mb-4">
-        <div className="grid-4">
-          <div className="stat-card" style={{ border: 'none', background: 'transparent' }}>
-            <div className="stat-label">{isMr ? 'जन्मनक्षत्र' : 'Janma Nakshatra'}</div>
-            <div className="stat-value" style={{ fontSize: '0.95rem' }}>{chart.janmaNakshatra.name}</div>
+      <div className="kpi-strip mb-4">
+        <div className="kpi-cell">
+          <div className="kpi-label">{isMr ? 'जन्मनक्षत्र' : 'Janma Nakshatra'}</div>
+          <div className="kpi-value" style={{ fontSize: '0.96rem' }}>{chart.janmaNakshatra.name}</div>
+        </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">{isMr ? 'जन्मवेळचा महादशा स्वामी' : 'Starting Lord'}</div>
+          <div className="kpi-value" style={{ fontSize: '0.96rem' }}>
+            {PLANET_LABELS[dasha.birthBalance.nakshatraLord].symbol} {formatPlanet(dasha.birthBalance.nakshatraLord)}
           </div>
-          <div className="stat-card" style={{ border: 'none', background: 'transparent' }}>
-            <div className="stat-label">{isMr ? 'जन्मवेळचा महादशा स्वामी' : 'Starting Lord'}</div>
-            <div className="stat-value" style={{ fontSize: '0.95rem' }}>
-              {PLANET_LABELS[dasha.birthBalance.nakshatraLord].symbol} {formatPlanet(dasha.birthBalance.nakshatraLord)}
-            </div>
+        </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">{isMr ? 'जन्मवेळची दशा शिल्लक' : 'Balance at Birth'}</div>
+          <div className="kpi-value font-mono" style={{ fontSize: '0.92rem' }}>
+            {isMr
+              ? `${dasha.birthBalance.balanceYears} वर्षे ${dasha.birthBalance.balanceMonths} महिने ${dasha.birthBalance.balanceDays} दिवस`
+              : `${dasha.birthBalance.balanceYears}y ${dasha.birthBalance.balanceMonths}m ${dasha.birthBalance.balanceDays}d`}
           </div>
-          <div className="stat-card" style={{ border: 'none', background: 'transparent' }}>
-            <div className="stat-label">{isMr ? 'जन्मवेळची दशा शिल्लक' : 'Balance at Birth'}</div>
-            <div className="stat-value" style={{ fontSize: '0.95rem' }}>
-              {isMr
-                ? `${dasha.birthBalance.balanceYears} वर्षे ${dasha.birthBalance.balanceMonths} महिने ${dasha.birthBalance.balanceDays} दिवस`
-                : `${dasha.birthBalance.balanceYears}y ${dasha.birthBalance.balanceMonths}m ${dasha.birthBalance.balanceDays}d`}
-            </div>
-          </div>
-          <div className="stat-card" style={{ border: 'none', background: 'transparent' }}>
-            <div className="stat-label">{isMr ? 'सध्याचा काळ (चालू दशा)' : 'Current Period'}</div>
-            <div className="stat-value" style={{ fontSize: '0.95rem' }}>
-              {dasha.currentMahadasha ? formatPlanet(dasha.currentMahadasha.planet) : '—'} {isMr ? 'महादशा' : 'Maha'}
-            </div>
+        </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">{isMr ? 'सध्याचा काळ (चालू दशा)' : 'Current Period'}</div>
+          <div className="kpi-value" style={{ fontSize: '0.96rem', color: 'var(--brand-400)' }}>
+            {dasha.currentMahadasha ? formatPlanet(dasha.currentMahadasha.planet) : '—'} {isMr ? 'महादशा' : 'Maha'}
           </div>
         </div>
       </div>
@@ -111,49 +110,52 @@ export default function DashaTimeline({ chart }: Props) {
       </div>
 
       {/* Mahadasha Cards */}
-      <div>
+      <div className="flex flex-col gap-2">
         {dasha.mahadashas.map(maha => {
-          const color = PLANET_COLORS[maha.planet] || '#888';
+          const color = PLANET_COLORS[maha.planet] || 'var(--brand-400)';
           const isExp = expanded === maha.planet;
           return (
-            <div key={maha.planet}
-              style={{
-                marginBottom: '0.5rem',
-                background: 'var(--surface-raised)',
-                border: `1px solid ${maha.isCurrent ? color : 'var(--border-subtle)'}`,
-                borderLeft: `4px solid ${color}`,
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden',
-              }}
-            >
+            <div key={maha.planet} className={`accordion-card ${maha.isCurrent ? 'is-current' : ''}`}>
               {/* Maha header */}
-              <div className="flex justify-between items-center" style={{ padding: '0.75rem 1rem', cursor: 'pointer' }}
-                onClick={() => setExpanded(isExp ? null : maha.planet)}>
+              <button
+                type="button"
+                className="accordion-trigger"
+                aria-expanded={isExp}
+                onClick={() => setExpanded(isExp ? null : maha.planet)}
+              >
                 <div className="flex items-center gap-3">
-                  <span style={{ color, fontSize: '1.3rem' }}>{PLANET_LABELS[maha.planet].symbol}</span>
+                  <span style={{ color, fontSize: '1.2rem', width: 28, textAlign: 'center', flexShrink: 0 }}>
+                    {PLANET_LABELS[maha.planet].symbol}
+                  </span>
                   <div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.9rem', color: maha.isCurrent ? color : 'var(--text-primary)', fontWeight: 700 }}>
-                      {formatPlanet(maha.planet)} {isMr ? 'महादशा' : 'Mahadasha'}
+                    <div style={{ fontSize: '0.94rem', color: maha.isCurrent ? color : 'var(--text-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <span>{formatPlanet(maha.planet)} {isMr ? 'महादशा' : 'Mahadasha'}</span>
                       {maha.isCurrent && (
-                        <span className="badge badge-teal" style={{ marginLeft: 8, fontSize: '0.65rem' }}>
-                          {isMr ? 'चालू' : 'CURRENT'}
+                        <span className="badge badge-teal" style={{ fontSize: '0.68rem' }}>
+                          {isMr ? 'चालू' : 'Current'}
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-muted">{fmtFull(maha.startDate)} → {fmtFull(maha.endDate)} · {durationLabel(maha.durationYears)}</div>
+                    <div className="text-xs text-muted tabular-nums" style={{ marginTop: 2 }}>
+                      {fmtFull(maha.startDate)} → {fmtFull(maha.endDate)} · <span className="font-mono">{durationLabel(maha.durationYears)}</span>
+                    </div>
                   </div>
                 </div>
-                <span style={{ color: 'var(--text-muted)', transition: 'transform 0.2s', transform: isExp ? 'rotate(180deg)' : 'none', padding: '0.25rem' }}>▼</span>
-              </div>
+                <ChevronDown
+                  size={16}
+                  color="var(--text-muted)"
+                  style={{ transition: 'transform 0.18s ease', transform: isExp ? 'rotate(180deg)' : 'none', flexShrink: 0 }}
+                />
+              </button>
 
               {/* Antardashas */}
               {isExp && (
-                <div className="fade-in" style={{ padding: '0 1rem 1rem' }}>
-                  <div className="text-xs text-muted mb-2" style={{ fontWeight: 700, letterSpacing: '0.04em' }}>
-                    {isMr ? 'अंतर्दशा (भुक्ती)' : 'ANTARDASHAS (BHUKTI)'}
+                <div className="accordion-body fade-in" style={{ paddingTop: '0.85rem' }}>
+                  <div className="text-xs text-muted mb-2" style={{ fontWeight: 600 }}>
+                    {isMr ? 'अंतर्दशा (भुक्ती)' : 'Antardashas (Bhukti)'}
                   </div>
                   <div style={{ overflowX: 'auto' }}>
-                    <table className="data-table" style={{ fontSize: '0.78rem' }}>
+                    <table className="data-table" style={{ fontSize: '0.8rem' }}>
                       <thead>
                         <tr>
                           <th>{isMr ? 'अंतर्दशा स्वामी' : 'Antardasha Lord'}</th>
@@ -167,19 +169,19 @@ export default function DashaTimeline({ chart }: Props) {
                         {maha.antardasha.map(antar => (
                           <tr key={antar.planet} style={{ background: antar.isCurrent ? 'var(--brand-glow)' : undefined }}>
                             <td>
-                              <span style={{ color: PLANET_COLORS[antar.planet], fontWeight: 700 }}>
+                              <span style={{ color: PLANET_COLORS[antar.planet], fontWeight: 600 }}>
                                 {PLANET_LABELS[antar.planet].symbol} {formatPlanet(antar.planet)}
                               </span>
                             </td>
-                            <td>{fmt(antar.startDate)}</td>
-                            <td>{fmt(antar.endDate)}</td>
-                            <td>{durationLabel(antar.durationYears)}</td>
+                            <td className="tabular-nums">{fmt(antar.startDate)}</td>
+                            <td className="tabular-nums">{fmt(antar.endDate)}</td>
+                            <td className="font-mono">{durationLabel(antar.durationYears)}</td>
                             <td>
                               {antar.isCurrent
-                                ? <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>{isMr ? '● चालू' : '● Running'}</span>
+                                ? <span className="badge badge-gold">{isMr ? 'चालू' : 'Running'}</span>
                                 : new Date(antar.endDate) < new Date()
-                                  ? <span className="badge badge-subtle" style={{ fontSize: '0.65rem' }}>{isMr ? 'मागील' : 'Past'}</span>
-                                  : <span className="badge badge-subtle" style={{ fontSize: '0.65rem' }}>{isMr ? 'आगामी' : 'Future'}</span>
+                                  ? <span className="text-xs text-muted">{isMr ? 'मागील' : 'Past'}</span>
+                                  : <span className="text-xs text-secondary">{isMr ? 'आगामी' : 'Upcoming'}</span>
                               }
                             </td>
                           </tr>
@@ -191,18 +193,20 @@ export default function DashaTimeline({ chart }: Props) {
                   {/* Pratyantardasha for current antardasha */}
                   {maha.isCurrent && dasha.currentAntardasha && dasha.currentPratyantardasha && (
                     <div style={{ marginTop: '1rem' }}>
-                      <div className="text-xs text-gold mb-2" style={{ fontWeight: 700, letterSpacing: '0.04em' }}>
-                        {isMr ? 'सध्याची चालू प्रत्यंतर्दशा' : 'CURRENT PRATYANTARDASHA'}
+                      <div className="text-xs text-gold mb-2" style={{ fontWeight: 600 }}>
+                        {isMr ? 'सध्याची चालू प्रत्यंतर्दशा' : 'Current Pratyantardasha'}
                       </div>
-                      <div className="flex items-center gap-3 p-3" style={{ background: 'var(--surface-overlay)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-brand)' }}>
-                        <span style={{ color: PLANET_COLORS[dasha.currentPratyantardasha.planet], fontSize: '1.2rem' }}>
+                      <div className="flex items-center gap-3 p-3" style={{ background: 'var(--surface-overlay)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-brand)' }}>
+                        <span style={{ color: PLANET_COLORS[dasha.currentPratyantardasha.planet], fontSize: '1.15rem' }}>
                           {PLANET_LABELS[dasha.currentPratyantardasha.planet].symbol}
                         </span>
                         <div>
-                          <div style={{ fontWeight: 700 }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>
                             {formatPlanet(dasha.currentPratyantardasha.planet)} {isMr ? 'प्रत्यंतर्दशा' : ''}
                           </div>
-                          <div className="text-xs text-muted">{fmtFull(dasha.currentPratyantardasha.startDate)} → {fmtFull(dasha.currentPratyantardasha.endDate)}</div>
+                          <div className="text-xs text-muted tabular-nums">
+                            {fmtFull(dasha.currentPratyantardasha.startDate)} → {fmtFull(dasha.currentPratyantardasha.endDate)}
+                          </div>
                         </div>
                       </div>
                     </div>

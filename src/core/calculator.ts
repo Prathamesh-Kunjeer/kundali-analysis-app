@@ -47,8 +47,9 @@ function computePanchang(jd: number, moonLon: number, sunLon: number, ayanamsha:
   const karanaIndex = (karanaNumber - 1) % 11;
   const karanaName = KARANA_NAMES[karanaIndex];
 
-  // Vaar: day of week from JD
-  const dayOfWeek = Math.floor(jd + 1.5) % 7; // 0=Sunday
+  // Vaar: local day of week from local solar JD (avoids UTC midnight date drift)
+  const localJd = jd + timezone / 24.0;
+  const dayOfWeek = ((Math.floor(localJd + 1.5) % 7) + 7) % 7; // 0=Sunday
   const VAAR_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const vaarLord = VAAR_LORDS[dayOfWeek];
 
@@ -74,12 +75,66 @@ function computePanchang(jd: number, moonLon: number, sunLon: number, ayanamsha:
   };
 }
 
+// ─── Input Validation ─────────────────────────────────────────────────────────
+
+export function validateBirthInput(birth: BirthData): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+} {
+  if (!birth || typeof birth !== 'object') {
+    throw new Error('Invalid birth data: expected an object.');
+  }
+
+  const dobMatch = typeof birth.dob === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth.dob.trim()) : null;
+  if (!dobMatch) {
+    throw new Error('Invalid date of birth: expected YYYY-MM-DD format.');
+  }
+  const year = Number(dobMatch[1]);
+  const month = Number(dobMatch[2]);
+  const day = Number(dobMatch[3]);
+  const checkDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    year < 1 ||
+    month < 1 || month > 12 ||
+    day < 1 || day > 31 ||
+    checkDate.getUTCFullYear() !== year ||
+    checkDate.getUTCMonth() !== month - 1 ||
+    checkDate.getUTCDate() !== day
+  ) {
+    throw new Error(`Invalid calendar date of birth: "${birth.dob}".`);
+  }
+
+  const tobMatch = typeof birth.tob === 'string' ? /^(\d{2}):(\d{2})$/.exec(birth.tob.trim()) : null;
+  if (!tobMatch) {
+    throw new Error('Invalid time of birth: expected HH:MM format.');
+  }
+  const hour = Number(tobMatch[1]);
+  const minute = Number(tobMatch[2]);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    throw new Error(`Invalid time of birth: "${birth.tob}".`);
+  }
+
+  if (typeof birth.latitude !== 'number' || !Number.isFinite(birth.latitude) || birth.latitude < -90 || birth.latitude > 90) {
+    throw new Error('Invalid latitude: must be a finite number between -90 and 90.');
+  }
+  if (typeof birth.longitude !== 'number' || !Number.isFinite(birth.longitude) || birth.longitude < -180 || birth.longitude > 180) {
+    throw new Error('Invalid longitude: must be a finite number between -180 and 180.');
+  }
+  if (typeof birth.timezone !== 'number' || !Number.isFinite(birth.timezone) || birth.timezone < -12 || birth.timezone > 14) {
+    throw new Error('Invalid timezone: must be a finite number between -12 and +14.');
+  }
+
+  return { year, month, day, hour, minute };
+}
+
 // ─── Main Calculator ──────────────────────────────────────────────────────────
 
 export function calculateKundali(birth: BirthData): KundaliChart {
-  // Parse birth date/time
-  const [bYear, bMonth, bDay] = birth.dob.split('-').map(Number);
-  const [bHour, bMin] = birth.tob.split(':').map(Number);
+  // Validate & parse birth date/time
+  const { year: bYear, month: bMonth, day: bDay, hour: bHour, minute: bMin } = validateBirthInput(birth);
 
   // Layer 1: Raw astronomical positions
   const raw = computeRawPositions(
@@ -186,7 +241,10 @@ export function calculateKundali(birth: BirthData): KundaliChart {
 
   // ─── Dasha Calculation ────────────────────────────────────────────────────────
 
-  const birthDate = new Date(Date.UTC(bYear, bMonth - 1, bDay, bHour, bMin));
+  // Convert local birth date/time to exact UTC instant using birth.timezone
+  const birthDate = new Date(
+    Date.UTC(bYear, bMonth - 1, bDay, bHour, bMin) - birth.timezone * 3600 * 1000
+  );
   const dasha = calculateVimshottariDasha(positions.Moon.longitude, birthDate);
 
   // ─── Planet Analysis ──────────────────────────────────────────────────────────
@@ -252,23 +310,25 @@ export interface TransitPosition {
   nakshatraPosition: import('./models').NakshatraPosition;
   speed: number;
   isRetrograde: boolean;
+  isCombust?: boolean;
   dmsString: string;
   dignity: import('./models').Dignity;
 }
 
 /**
- * Calculates current positions of all 9 planets using right now as the time.
+ * Calculates current positions of all 9 planets for a given UTC instant (defaults to now).
  * Optional birthChart: if provided, house is computed relative to birth lagna.
  */
 export function calculateCurrentSky(
-  lat = 28.6139, lon = 77.2090, tz = 5.5,
-  birthChart?: KundaliChart
+  lat = 28.6139, lon = 77.2090, _tz = 5.5,
+  birthChart?: KundaliChart,
+  date: Date = new Date()
 ): { positions: Record<string, TransitPosition>; calculatedAt: Date; ayanamsha: number } {
-  const now = new Date();
+  // Pass UTC components with timezone=0 so we never double-subtract the timezone offset
   const raw = computeRawPositions(
-    now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(),
-    now.getUTCHours(), now.getUTCMinutes(),
-    lat, lon, tz
+    date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(),
+    date.getUTCHours(), date.getUTCMinutes(),
+    lat, lon, 0
   );
 
   const { ayanamsha } = raw;
@@ -302,11 +362,12 @@ export function calculateCurrentSky(
       nakshatraPosition: nakPos,
       speed: rp.speed,
       isRetrograde: isRetro,
+      isCombust,
       dmsString: formatDMS(degInSgn),
       dignity,
     };
   }
 
-  return { positions: out, calculatedAt: now, ayanamsha };
+  return { positions: out, calculatedAt: date, ayanamsha };
 }
 

@@ -82,6 +82,14 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [newName, setNewName]     = useState('');
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   function formatDate(iso: string) {
     try {
       const d = new Date(iso + 'T00:00:00');
@@ -90,89 +98,77 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
   }
 
   return (
-    <div style={{
-      position:'fixed', inset:0, zIndex:500,
-      background:'rgba(0,0,0,0.55)', display:'flex', alignItems:'center', justifyContent:'center',
-      padding:'1rem',
-    }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div style={{
-        background:'var(--surface-raised)', borderRadius:'var(--radius-lg)',
-        width:'100%', maxWidth:500, maxHeight:'90vh', overflow:'auto',
-        boxShadow:'var(--shadow-lg)',
-      }}>
+    <div className="profile-modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="profile-modal" role="dialog" aria-modal="true" aria-label={t('profile.title')}>
         {/* Header */}
-        <div style={{ padding:'1rem 1.25rem', borderBottom:'1px solid var(--border-subtle)', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-          <div style={{ fontWeight:700, fontSize:'1rem', color:'var(--text-primary)' }}>{t('profile.title')}</div>
-          <button className="btn btn-ghost" style={{ padding:'0.2rem 0.5rem', display:'inline-flex', alignItems:'center' }} onClick={onClose} aria-label="Close">
+        <div className="profile-modal-header">
+          <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', margin: 0 }}>{t('profile.title')}</h3>
+          <button type="button" className="btn btn-ghost" style={{ minHeight: 32, padding: '4px 8px' }} onClick={onClose} aria-label="Close">
             <X size={16} strokeWidth={2} />
           </button>
         </div>
 
-        <div style={{ padding:'1rem 1.25rem' }}>
-          {/* Profile cards */}
+        <div className="profile-modal-body">
+          {/* Profile rows */}
           {profiles.length > 0 ? (
-            <div style={{ marginBottom:'1rem' }}>
+            <div style={{ marginBottom: '16px' }}>
               {profiles.map(p => (
-                <div key={p.id} style={{
-                  padding:'0.75rem 0.9rem', borderRadius:'var(--radius-sm)',
-                  background: p.id === activeId ? 'var(--brand-glow)' : 'var(--surface-overlay)',
-                  border:`1.5px solid ${p.id === activeId ? 'var(--brand-400)' : 'var(--border-subtle)'}`,
-                  marginBottom:'0.5rem',
-                }}>
-                  <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.5rem' }}>
-                    <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontWeight:600, color: p.id === activeId ? 'var(--brand-400)' : 'var(--text-primary)', fontSize:'0.9rem', display:'flex', alignItems:'center', gap:'0.35rem' }}>
-                        {p.id === activeId && <Check size={14} strokeWidth={2.5} style={{ flexShrink:0 }} />}
-                        <span>{p.name}</span>
-                      </div>
-                      <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginTop:'0.15rem' }}>
-                        {formatDate(p.birth.dob)} · {p.birth.tob} · {[p.birth.cityName, p.birth.state, p.birth.country].filter(Boolean).join(', ')}
-                        {p.locationNeedsVerification && (
-                          <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.65rem', marginLeft: '0.4rem' }}>
-                            <AlertTriangle size={10} /> Needs check
-                          </span>
-                        )}
-                      </div>
+                <div key={p.id} className={`profile-row-item ${p.id === activeId ? 'is-active' : ''}`}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, color: p.id === activeId ? 'var(--accent-fg)' : 'var(--text-primary)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      {p.id === activeId && <Check size={14} strokeWidth={2.5} style={{ flexShrink: 0 }} />}
+                      <span className="truncate">{p.name}</span>
                     </div>
-                    <div style={{ display:'flex', gap:'0.35rem', flexShrink:0, alignItems:'center' }}>
-                      <button className="btn btn-secondary" style={{ fontSize:'0.75rem', padding:'0.25rem 0.7rem' }}
-                        onClick={() => { onSelect(p); onClose(); }}>{t('profile.open')}</button>
-                      <button className="btn btn-ghost" style={{ fontSize:'0.75rem', padding:'0.3rem 0.5rem', display:'inline-flex', alignItems:'center' }}
-                        onClick={() => { setEditing(p); setNewName(p.name); setShowForm(true); }}
-                        aria-label="Edit profile"
-                        title={t('header.edit')}
-                      >
-                        <Edit3 size={13} strokeWidth={1.75} />
-                      </button>
-                      {confirmId === p.id ? (
-                        <>
-                          <button className="btn" style={{ fontSize:'0.72rem', padding:'0.25rem 0.6rem', background:'var(--danger-fg)', color:'#fff', border:'none', borderRadius:'var(--radius-xs)', cursor:'pointer' }}
-                            onClick={() => { onDelete(p.id); setConfirmId(null); }}>{t('profile.confirm')}</button>
-                          <button className="btn btn-ghost" style={{ fontSize:'0.72rem', padding:'0.25rem 0.5rem' }}
-                            onClick={() => setConfirmId(null)}>{t('profile.cancel')}</button>
-                        </>
-                      ) : (
-                        <button className="btn btn-ghost" style={{ fontSize:'0.75rem', padding:'0.3rem 0.5rem', color:'var(--danger-fg)', display:'inline-flex', alignItems:'center' }}
-                          onClick={() => setConfirmId(p.id)}
-                          aria-label="Delete profile"
-                        >
-                          <Trash2 size={13} strokeWidth={1.75} />
-                        </button>
+                    <div className="tabular-nums" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {formatDate(p.birth.dob)} · {p.birth.tob} · {[p.birth.cityName, p.birth.state, p.birth.country].filter(Boolean).join(', ')}
+                      {p.locationNeedsVerification && (
+                        <span style={{ color: 'var(--danger-fg)', fontWeight: 600, marginLeft: '6px' }}>
+                          · Needs check
+                        </span>
                       )}
                     </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '6px', flexShrink: 0, alignItems: 'center' }}>
+                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.76rem', minHeight: 32, padding: '4px 10px' }}
+                      onClick={() => { onSelect(p); onClose(); }}>{t('profile.open')}</button>
+                    <button type="button" className="btn btn-ghost" style={{ minHeight: 32, padding: '4px 8px' }}
+                      onClick={() => { setEditing(p); setNewName(p.name); setShowForm(true); }}
+                      aria-label="Edit profile"
+                      title={t('header.edit')}
+                    >
+                      <Edit3 size={13} strokeWidth={1.75} />
+                    </button>
+                    {confirmId === p.id ? (
+                      <>
+                        <button type="button" className="btn btn-danger" style={{ fontSize: '0.74rem', minHeight: 32, padding: '4px 10px' }}
+                          onClick={() => { onDelete(p.id); setConfirmId(null); }}>{t('profile.confirm')}</button>
+                        <button type="button" className="btn btn-ghost" style={{ fontSize: '0.74rem', minHeight: 32, padding: '4px 8px' }}
+                          onClick={() => setConfirmId(null)}>{t('profile.cancel')}</button>
+                      </>
+                    ) : (
+                      <button type="button" className="btn btn-ghost" style={{ minHeight: 32, padding: '4px 8px', color: 'var(--danger-fg)' }}
+                        onClick={() => setConfirmId(p.id)}
+                        aria-label="Delete profile"
+                      >
+                        <Trash2 size={13} strokeWidth={1.75} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div style={{ fontSize:'0.84rem', color:'var(--text-muted)', marginBottom:'1rem' }}>
-              {t('profile.empty')}
+            <div className="empty-state" style={{ padding: '20px 12px', marginBottom: '16px', background: 'var(--surface-overlay)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
+              <div className="empty-icon-tile" style={{ width: 40, height: 40, marginBottom: '10px' }}>
+                <User size={18} strokeWidth={1.6} />
+              </div>
+              <p style={{ fontSize: '0.82rem' }}>{t('profile.empty')}</p>
             </div>
           )}
 
           {/* Create new profile button */}
           {!showForm && (
-            <button className="btn btn-secondary" style={{ width:'100%' }}
+            <button type="button" className="btn btn-secondary w-full"
               onClick={() => { setEditing(null); setNewName(''); setShowForm(true); }}>
               {t('profile.new')}
             </button>
@@ -180,17 +176,15 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
 
           {/* Inline birth form for create/edit */}
           {showForm && (
-            <div style={{ borderTop: profiles.length > 0 ? '1px solid var(--border-subtle)' : 'none', paddingTop: profiles.length > 0 ? '1rem' : 0 }}>
-              <div style={{ fontWeight:600, fontSize:'0.88rem', color:'var(--text-primary)', marginBottom:'0.75rem' }}>
+            <div style={{ borderTop: profiles.length > 0 ? '1px solid var(--border-hairline)' : 'none', paddingTop: profiles.length > 0 ? '16px' : 0 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '12px' }}>
                 {editing ? `${t('profile.edit')} — ${editing.name}` : t('profile.new')}
               </div>
-              {/* Profile name field */}
-              <div className="form-group" style={{ marginBottom:'0.75rem' }}>
+              <div className="form-group" style={{ marginBottom: '12px' }}>
                 <label className="form-label">{t('profile.name')}</label>
-                <input className="form-input" value={newName} onChange={e => setNewName(e.target.value)}
+                <input className="form-control" value={newName} onChange={e => setNewName(e.target.value)}
                   placeholder="e.g. My Chart, Mum, Ravi…" />
               </div>
-              {/* Reuse existing BirthForm but in "profile save" mode */}
               <BirthForm
                 key={editing?.id ?? 'new'}
                 initialData={editing?.birth}
@@ -208,7 +202,7 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
                 submitLabel={editing ? t('profile.update') : t('profile.save')}
                 hideTitle
               />
-              <button className="btn btn-ghost" style={{ marginTop:'0.5rem', width:'100%' }}
+              <button type="button" className="btn btn-ghost w-full mt-2"
                 onClick={() => { setShowForm(false); setEditing(null); }}>{t('profile.cancel')}</button>
             </div>
           )}
@@ -481,23 +475,19 @@ function SavePrompt({ birth, onSave, onDismiss }: { birth: BirthData; onSave: (n
   const { t } = useLanguage();
   const [name, setName] = useState(birth.name || '');
   return (
-    <div style={{
-      background:'var(--surface-raised)', border:'1px solid var(--brand-400)',
-      borderRadius:'var(--radius-md)', padding:'0.9rem 1.1rem',
-      marginBottom:'1rem', display:'flex', gap:'0.75rem', alignItems:'center', flexWrap:'wrap',
-    }}>
-      <div style={{ flex:1, minWidth:180 }}>
-        <div style={{ fontWeight:600, fontSize:'0.88rem', color:'var(--brand-400)', marginBottom:'0.35rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <BookmarkCheck size={16} />
+    <div className="save-prompt-bar">
+      <div className="save-prompt-field">
+        <div style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <BookmarkCheck size={15} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
           <span>{t('form.saveProfilePrompt')}</span>
         </div>
-        <input className="form-input" style={{ fontSize:'0.82rem', padding:'0.35rem 0.65rem' }}
+        <input className="form-control" style={{ fontSize: '0.84rem', minHeight: 36, padding: '6px 10px' }}
           value={name} onChange={e => setName(e.target.value)} placeholder="Profile name…" />
       </div>
-      <div style={{ display:'flex', gap:'0.4rem' }}>
-        <button className="btn btn-secondary" style={{ fontSize:'0.82rem' }}
+      <div className="save-prompt-actions">
+        <button type="button" className="btn btn-secondary"
           onClick={() => onSave(name.trim() || birth.name || 'My Chart')}>{t('form.saveProfileBtn')}</button>
-        <button className="btn btn-ghost" style={{ fontSize:'0.82rem' }} onClick={onDismiss}>{t('form.dismiss')}</button>
+        <button type="button" className="btn btn-ghost" onClick={onDismiss}>{t('form.dismiss')}</button>
       </div>
     </div>
   );
@@ -529,14 +519,22 @@ function AppContent() {
 
   // Theme
   const [isDark, setIsDark] = useState<boolean>(() => {
-    const saved = localStorage.getItem('jv-theme');
-    if (saved) return saved === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    try {
+      const saved = localStorage.getItem('jv-theme');
+      if (saved) return saved === 'dark';
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    localStorage.setItem('jv-theme', isDark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('jv-theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
   }, [isDark]);
 
   useEffect(() => {
@@ -773,6 +771,7 @@ function AppContent() {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       {/* Profile manager overlay / sheet */}
       {showMgr && (
         <ProfileManager
@@ -790,8 +789,8 @@ function AppContent() {
       <aside className="app-sidebar">
         {/* Brand */}
         <div className="sidebar-brand">
-          <div className="sidebar-brand-icon" style={{ display: 'grid', placeItems: 'center' }}>
-            <Sparkles size={20} strokeWidth={1.75} color="var(--brand-400)" />
+          <div className="sidebar-brand-mark" aria-hidden="true">
+            <Compass size={17} strokeWidth={1.75} />
           </div>
           <div className="sidebar-brand-text">
             <h1>{t('header.title')}</h1>
@@ -807,6 +806,7 @@ function AppContent() {
             return (
               <button
                 key={ws.id}
+                type="button"
                 className={`sidebar-item ${isActive ? 'active' : ''}`}
                 onClick={() => {
                   setWorkspace(ws.id);
@@ -815,46 +815,36 @@ function AppContent() {
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="sidebar-item-icon" aria-hidden="true">{ws.icon}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                  <span style={{ fontWeight: isActive ? 700 : 600 }}>{ws.label}</span>
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                    {ws.desc}
-                  </span>
+                <div className="sidebar-item-body">
+                  <span className="sidebar-item-label">{ws.label}</span>
+                  <span className="sidebar-item-desc">{ws.desc}</span>
                 </div>
               </button>
             );
           })}
         </nav>
 
-        {/* Active Profile Pill Widget */}
-        <div style={{ padding: '0.75rem 0.9rem', borderTop: '1px solid var(--border-subtle)', background: 'var(--surface-raised)' }}>
+        {/* Active Profile Switcher */}
+        <div className="sidebar-profile-area">
           {activeProf ? (
-            <div
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '0.55rem 0.75rem', borderRadius: 'var(--radius-md)',
-                background: 'var(--brand-glow)', border: '1px solid var(--border-brand)',
-                cursor: 'pointer',
-              }}
+            <button
+              type="button"
+              className="sidebar-profile-trigger"
               onClick={() => setShowMgr(true)}
               title={t('header.manageProfiles')}
             >
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Active Kundali
-                </div>
-                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-primary)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                  {activeProf.name}
-                </div>
+              <div className="sidebar-profile-meta">
+                <div className="sidebar-profile-kicker">Active Kundali</div>
+                <div className="sidebar-profile-name">{activeProf.name}</div>
               </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--brand-400)', fontWeight: 600, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-                Switch <ChevronDown size={12} strokeWidth={2} />
+              <span className="sidebar-profile-action">
+                Switch <ChevronDown size={13} strokeWidth={2} />
               </span>
-            </div>
+            </button>
           ) : (
             <button
-              className="btn btn-secondary"
-              style={{ width: '100%', fontSize: '0.8rem', justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.45rem' }}
+              type="button"
+              className="btn btn-secondary w-full"
               onClick={() => setShowMgr(true)}
             >
               <User size={14} strokeWidth={1.75} />
@@ -865,7 +855,7 @@ function AppContent() {
 
         {/* Sidebar Footer Controls */}
         <div className="sidebar-footer">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+          <div className="sidebar-footer-controls">
             <LanguageToggle />
             <ThemeToggle isDark={isDark} onToggle={() => setIsDark(d => !d)} />
           </div>
@@ -874,16 +864,16 @@ function AppContent() {
 
       {/* ─── MAIN VIEWPORT ──────────────────────────────────────────────── */}
       <div className="app-viewport">
-        {/* Top bar — 52px Compact Header on Mobile, Full Breadcrumb on Desktop */}
+        {/* Top bar — 52px Compact Header on Mobile, Focused Workspace Header on Desktop */}
         <header className="app-topbar">
-          {/* Left: Active Profile Pill (Mobile) / Breadcrumb & Title (Desktop) */}
+          {/* Left: Active Profile Switcher (Mobile) / Workspace Title (Desktop) */}
           <div className="topbar-left">
             {/* Desktop Workspace Title */}
             <div className="desktop-workspace-title">
-              <span className="workspace-title-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                {showForm ? <Edit3 size={18} strokeWidth={1.75} /> : activeWorkspaceMeta?.icon}
+              <span className="workspace-title-icon" aria-hidden="true">
+                {showForm ? <Edit3 size={16} strokeWidth={1.75} /> : activeWorkspaceMeta?.icon}
               </span>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <h2 className="workspace-title-heading">
                   {showForm ? (activeProf ? `${t('header.edit')} — ${activeProf.name}` : t('profile.new')) : activeWorkspaceMeta?.label}
                 </h2>
@@ -893,59 +883,53 @@ function AppContent() {
               </div>
             </div>
 
-            {/* Mobile Active Profile Dropdown Pill */}
+            {/* Mobile Active Profile Dropdown Trigger */}
             <button
+              type="button"
               className="mobile-profile-pill"
               onClick={() => setShowMgr(true)}
               aria-label="Switch active profile"
             >
-              <div className="mobile-profile-avatar" style={{ display: 'grid', placeItems: 'center' }}>
+              <span className="mobile-profile-avatar">
                 {activeProf ? activeProf.name.charAt(0).toUpperCase() : <User size={12} strokeWidth={2} />}
-              </div>
+              </span>
               <span className="mobile-profile-name">
                 {activeProf ? activeProf.name : t('header.profiles')}
               </span>
-              <ChevronDown size={11} strokeWidth={2} className="mobile-profile-chevron" />
+              <ChevronDown size={12} strokeWidth={2} className="mobile-profile-chevron" />
             </button>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Contextual Actions */}
           <div className="topbar-right">
-            {/* Desktop: Active Profile Pill + Edit Chart Button */}
+            {/* Desktop: Single primary action (Edit / Chart) + verification alert if needed */}
             <div className="desktop-header-actions">
-              <button
-                className="active-profile-pill-desktop"
-                onClick={() => setShowMgr(true)}
-                title={t('header.manageProfiles')}
-              >
-                <span className="profile-pill-avatar" style={{ display: 'grid', placeItems: 'center' }}>
-                  {activeProf ? activeProf.name.charAt(0).toUpperCase() : <User size={12} strokeWidth={2} />}
-                </span>
-                <span className="profile-pill-name">
-                  {activeProf ? activeProf.name : t('header.profiles')}
-                </span>
-                {activeProf?.locationNeedsVerification && (
-                  <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.65rem', padding: '0.1rem 0.35rem' }}>
-                    <AlertTriangle size={10} /> Check
-                  </span>
-                )}
-                <ChevronDown size={12} strokeWidth={2} style={{ opacity: 0.7 }} />
-              </button>
+              {activeProf?.locationNeedsVerification && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setShowMgr(true)}
+                  style={{ color: 'var(--danger-fg)', borderColor: 'var(--semantic-challenging-border)', fontSize: '0.78rem' }}
+                >
+                  <AlertTriangle size={13} strokeWidth={2} />
+                  <span>Check location</span>
+                </button>
+              )}
 
               {chart && (
                 <button
+                  type="button"
                   className="btn btn-secondary"
-                  style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                   onClick={() => setShowForm(f => !f)}
                 >
                   {showForm ? (
                     <>
-                      <BarChart2 size={13} strokeWidth={1.75} />
+                      <BarChart2 size={14} strokeWidth={1.75} />
                       <span>{t('header.chart')}</span>
                     </>
                   ) : (
                     <>
-                      <Edit3 size={13} strokeWidth={1.75} />
+                      <Edit3 size={14} strokeWidth={1.75} />
                       <span>{t('header.edit')}</span>
                     </>
                   )}
@@ -953,18 +937,19 @@ function AppContent() {
               )}
             </div>
 
-            {/* Mobile: LanguageToggle + ThemeToggle + Edit Icon Button (Zero wrapping at 360px) */}
+            {/* Mobile: LanguageToggle + ThemeToggle + Edit Icon Button */}
             <div className="mobile-header-actions">
               <LanguageToggle compact />
               <ThemeToggle isDark={isDark} onToggle={() => setIsDark(d => !d)} compact />
               {chart && (
                 <button
+                  type="button"
                   className="mobile-edit-btn"
                   onClick={() => setShowForm(f => !f)}
                   aria-label={showForm ? t('header.chart') : t('header.edit')}
                   title={showForm ? t('header.chart') : t('header.edit')}
                 >
-                  {showForm ? <BarChart2 size={15} strokeWidth={1.75} /> : <Edit3 size={15} strokeWidth={1.75} />}
+                  {showForm ? <BarChart2 size={16} strokeWidth={1.75} /> : <Edit3 size={16} strokeWidth={1.75} />}
                 </button>
               )}
             </div>
@@ -972,7 +957,7 @@ function AppContent() {
         </header>
 
         {/* Main Canvas Area */}
-        <main className="app-main-canvas">
+        <main id="main-content" className="app-main-canvas" tabIndex={-1}>
           {/* Save prompt if pending profile */}
           {showSave && pendingBirth.current && (
             <SavePrompt
@@ -984,24 +969,17 @@ function AppContent() {
 
           {/* Birth Details Form Mode */}
           {showForm && (
-            <div style={{ maxWidth: 840, margin: '0 auto' }}>
+            <div className="birth-form-shell">
               {error && (
-                <div style={{
-                  background: 'var(--danger-bg)', border: '1px solid var(--danger-fg)',
-                  borderRadius: 'var(--radius-md)', padding: '0.65rem 1rem',
-                  marginBottom: '1rem', color: 'var(--danger-fg)', fontSize: '0.82rem',
-                  display: 'flex', alignItems: 'center', gap: '0.4rem'
-                }}>
-                  <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-                  <span>{error}</span>
+                <div role="alert" className="alert-banner alert-banner--danger" style={{ marginBottom: '16px' }}>
+                  <div className="alert-banner__body">
+                    <AlertTriangle size={15} className="alert-banner__icon" />
+                    <span>{error}</span>
+                  </div>
                 </div>
               )}
               {profiles.length === 0 && !showSave && (
-                <div style={{
-                  padding: '0.85rem 1.15rem', borderRadius: 'var(--radius-md)',
-                  background: 'var(--brand-glow)', border: '1px solid var(--border-brand)',
-                  fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.25rem',
-                }}>
+                <div className="tip-banner">
                   {t('form.tip')}
                 </div>
               )}
@@ -1026,8 +1004,35 @@ function AppContent() {
           {chart && !showForm && (
             <>
               {isLoading ? (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
-                  <div className="spinner" />
+                <div className="chart-skeleton" role="status" aria-busy="true" aria-label={t('form.calculating')}>
+                  <div className="card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 240px' }}>
+                        <div className="skeleton skeleton-line--lg" style={{ width: '48%' }} />
+                        <div className="skeleton skeleton-line--sm" style={{ width: '64%' }} />
+                      </div>
+                      <div className="skeleton skeleton-line--sm" style={{ width: '180px' }} />
+                    </div>
+                    <div className="chart-skeleton__pillars">
+                      {[0, 1, 2, 3].map(i => (
+                        <div key={i} className="pillar-cell" style={{ gap: '8px' }}>
+                          <div className="skeleton skeleton-line--sm" style={{ width: '55%' }} />
+                          <div className="skeleton skeleton-line--lg" style={{ width: '75%' }} />
+                          <div className="skeleton skeleton-line--sm" style={{ width: '65%' }} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid-desktop-2">
+                    {[0, 1].map(i => (
+                      <div key={i} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <div className="skeleton skeleton-line--lg" style={{ width: '42%' }} />
+                        <div className="skeleton skeleton-line" style={{ width: '92%' }} />
+                        <div className="skeleton skeleton-line" style={{ width: '84%' }} />
+                        <div className="skeleton skeleton-line" style={{ width: '68%' }} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <div className="fade-in">
@@ -1050,6 +1055,7 @@ function AppContent() {
                           return (
                             <button
                               key={item.id}
+                              type="button"
                               role="tab"
                               aria-selected={isActive}
                               className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
@@ -1101,6 +1107,7 @@ function AppContent() {
                           return (
                             <button
                               key={item.id}
+                              type="button"
                               role="tab"
                               aria-selected={isActive}
                               className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
@@ -1130,6 +1137,7 @@ function AppContent() {
                           return (
                             <button
                               key={item.id}
+                              type="button"
                               role="tab"
                               aria-selected={isActive}
                               className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
@@ -1158,6 +1166,7 @@ function AppContent() {
                           return (
                             <button
                               key={item.id}
+                              type="button"
                               role="tab"
                               aria-selected={isActive}
                               className={`workspace-subtab-btn ${isActive ? 'active' : ''}`}
@@ -1183,13 +1192,13 @@ function AppContent() {
 
           {/* Empty state — no chart, no form */}
           {!chart && !showForm && (
-            <div className="empty-state">
-              <div className="empty-icon" style={{ display: 'grid', placeItems: 'center' }}>
-                <Orbit size={48} strokeWidth={1.25} color="var(--brand-400)" />
+            <div className="empty-state-card fade-in">
+              <div className="empty-icon-tile empty-icon-tile--accent">
+                <Orbit size={24} strokeWidth={1.6} />
               </div>
               <h3>{t('common.emptyTitle')}</h3>
               <p>{t('common.emptyDesc')}</p>
-              <button className="btn btn-primary mt-3" onClick={() => setShowForm(true)}>
+              <button type="button" className="btn btn-primary" style={{ marginTop: '18px' }} onClick={() => setShowForm(true)}>
                 {t('profile.new')}
               </button>
             </div>
@@ -1204,6 +1213,7 @@ function AppContent() {
           return (
             <button
               key={ws.id}
+              type="button"
               className={`mobile-nav-btn ${isActive ? 'active' : ''}`}
               onClick={() => {
                 setWorkspace(ws.id);

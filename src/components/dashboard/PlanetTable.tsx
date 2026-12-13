@@ -11,15 +11,15 @@ interface Props { chart: KundaliChart; onSelectPlanet: (p: Planet) => void; }
 const ALL_PLANETS: Planet[] = ['Ascendant','Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 
 const DIGNITY_COLORS: Record<string, string> = {
-  Exalted:'var(--dignity-exalted, #ffd700)',
-  Moolatrikona:'var(--brand-300)',
-  OwnSign:'var(--semantic-supportive-fg)',
-  Friend:'#81c784',
-  GreatFriend:'#66bb6a',
-  Neutral:'var(--text-secondary)',
-  Enemy:'#ef9a9a',
-  GreatEnemy:'#e57373',
-  Debilitated:'var(--semantic-challenging-fg)',
+  Exalted: 'var(--brand-400)',
+  Moolatrikona: 'var(--brand-400)',
+  OwnSign: 'var(--semantic-supportive-fg)',
+  Friend: 'var(--semantic-supportive-fg)',
+  GreatFriend: 'var(--semantic-supportive-fg)',
+  Neutral: 'var(--text-secondary)',
+  Enemy: 'var(--semantic-challenging-fg)',
+  GreatEnemy: 'var(--semantic-challenging-fg)',
+  Debilitated: 'var(--semantic-challenging-fg)',
 };
 
 export default function PlanetTable({ chart, onSelectPlanet }: Props) {
@@ -37,15 +37,15 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
 
   return (
     <div className="card fade-in">
-      <div className="card-header">
-        <span className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+      <div className="card-header" style={{ flexWrap: 'wrap' }}>
+        <span className="card-title">
           <Table size={16} color="var(--brand-400)" />
           <span>{isMr ? 'ग्रह स्थिती व सारणी' : 'Planetary Positions'}</span>
         </span>
-        <div className="flex gap-2">
+        <div className="segmented-control" role="group" aria-label={isMr ? 'क्रमवारी' : 'Sort planets'}>
           {(['house','planet','strength'] as const).map(s => (
-            <button key={s} className={`btn ${sortBy === s ? 'btn-secondary' : 'btn-ghost'}`}
-              style={{ padding: '0.25rem 0.75rem', fontSize: '0.72rem' }}
+            <button key={s} type="button" className={`segmented-btn ${sortBy === s ? 'active' : ''}`}
+              aria-pressed={sortBy === s}
               onClick={() => setSortBy(s)}>
               {s === 'house'
                 ? (isMr ? 'भावानुसार' : 'By House')
@@ -80,14 +80,24 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
               if (!pos || !analysis) return null;
               const color = PLANET_COLORS[p] || 'var(--text-primary)';
               return (
-                <tr key={p} style={{ cursor: 'pointer' }} onClick={() => onSelectPlanet(p)}>
-                  <td>
+                <tr
+                  key={p}
+                  style={{ cursor: 'pointer' }}
+                  tabIndex={0}
+                  onClick={() => onSelectPlanet(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectPlanet(p);
+                    }
+                  }}
+                >
+                  <td className="sticky-col-1">
                     <div className="flex items-center gap-2">
-                      <span className="planet-dot" style={{ background: color }} />
+                      <PlanetGlyph planet={p as any} size={15} color={color} />
                       <div>
-                        <div style={{ fontWeight: 600, color, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <PlanetGlyph planet={p as any} size={14} color={color} />
-                          <span>{formatPlanet(p)}</span>
+                        <div style={{ fontWeight: 600, color }}>
+                          {formatPlanet(p)}
                         </div>
                         <div className="text-xs text-muted sanskrit">
                           {isMr ? PLANET_LABELS[p].english : PLANET_LABELS[p].sanskrit}
@@ -96,20 +106,18 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
                     </div>
                   </td>
                   <td><span style={{ fontWeight: 500 }}>{formatSign(pos.sign)}</span></td>
-                  <td>
-                    <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>
-                      {isMr ? `भाव ${pos.house}` : `H${pos.house}`}
-                    </span>
+                  <td className="font-mono" style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                    {isMr ? `भाव ${pos.house}` : `H${pos.house}`}
                   </td>
-                  <td style={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>{pos.dmsString}</td>
+                  <td className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{pos.dmsString}</td>
                   <td>
-                    <div style={{ fontSize: '0.8rem' }}>{pos.nakshatra.name}</div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 500 }}>{pos.nakshatra.name}</div>
                     <div className="text-xs text-muted">
                       {isMr ? 'स्वामी: ' : 'Lord: '}{formatPlanet(pos.nakshatra.lord)}
                     </div>
                   </td>
-                  <td style={{ textAlign: 'center' }}>
-                    <span className="badge badge-subtle">{pos.nakshatraPosition.pada}</span>
+                  <td className="font-mono" style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    {pos.nakshatraPosition.pada}
                   </td>
                   <td>
                     <span style={{ fontSize: '0.8rem', color: DIGNITY_COLORS[pos.dignity] || 'var(--text-primary)', fontWeight: 600 }}>
@@ -176,8 +184,8 @@ function StrengthIndicator({ score, level, isMr }: { score: number; level: strin
   return (
     <div style={{ minWidth: 90 }}>
       <div className="flex justify-between" style={{ marginBottom: 2 }}>
-        <span style={{ fontSize: '0.72rem', color, fontWeight: 600 }}>{label}</span>
-        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{score}</span>
+        <span style={{ fontSize: '0.74rem', color, fontWeight: 600 }}>{label}</span>
+        <span className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{score}</span>
       </div>
       <div className="strength-bar">
         <div className="strength-fill" style={{ width: `${score}%`, background: color }} />
