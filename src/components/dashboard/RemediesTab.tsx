@@ -14,9 +14,8 @@ import { PlanetGlyph } from '../common/AstrologicalGlyphs';
 import {
   Leaf,
   AlertTriangle,
-  Zap,
+  Scale,
   CheckCircle2,
-  HelpCircle,
   ChevronUp,
   ChevronDown,
   Clock,
@@ -33,8 +32,8 @@ interface Props {
 export default function RemediesTab({ chart }: Props) {
   const { language, t, formatPlanet } = useLanguage();
   const PC = usePlanetColors();
+  const isMr = language === 'mr';
 
-  // Categorize planets based on existing planetAnalysis without recalculating
   const { attentionPlanets, supportPlanets, topPriorityPlanet } = useMemo(() => {
     const attention: { planet: ClassicalPlanet; analysis: PlanetAnalysis }[] = [];
     const support: { planet: ClassicalPlanet; analysis: PlanetAnalysis }[] = [];
@@ -53,7 +52,6 @@ export default function RemediesTab({ chart }: Props) {
       }
     }
 
-    // Prioritize using existing strengthScore ascending (lowest score / most challenged first)
     attention.sort((a, b) => a.analysis.strengthScore - b.analysis.strengthScore);
     support.sort((a, b) => a.analysis.strengthScore - b.analysis.strengthScore);
 
@@ -69,102 +67,74 @@ export default function RemediesTab({ chart }: Props) {
   const totalFlagged = attentionPlanets.length + supportPlanets.length;
 
   return (
-    <div className="fade-in" style={{ width: '100%', paddingBottom: '2rem' }}>
-      {/* ─── Top Header & Summary Card ──────────────────────────────────────── */}
-      <div className="card" style={{ marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.85rem' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem' }}>
-              <Leaf size={19} color="var(--brand-400)" />
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                {t('remedies.title')}
-              </h2>
-            </div>
-            <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', maxWidth: 740, lineHeight: 1.55 }}>
-              {t('remedies.subtitle')}
-            </p>
+    <div className="fade-in" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px', paddingBottom: '20px' }}>
+      {/* ─── Consolidated Header + Flush 3-Column Summary Strip ───────────── */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div style={{ padding: '16px 20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Leaf size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            <h2 style={{ fontSize: '1.08rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
+              {t('remedies.title')}
+            </h2>
           </div>
-
-          {/* Quick Metrics */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <span
-              className="badge badge-challenging"
-              style={{ fontSize: '0.76rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
-            >
-              <AlertTriangle size={12} />
-              <span className="font-mono">{attentionPlanets.length}</span>
-              <span>{t('remedies.planetsNeedAttention')}</span>
-            </span>
-            <span
-              className="badge badge-neutral"
-              style={{ fontSize: '0.76rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
-            >
-              <Zap size={12} />
-              <span className="font-mono">{supportPlanets.length}</span>
-              <span>{t('remedies.planetsNeedSupport')}</span>
-            </span>
-          </div>
+          <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)', maxWidth: 720, lineHeight: 1.55 }}>
+            {t('remedies.subtitle')}
+          </p>
         </div>
 
-        {/* High Priority Callout Note */}
-        {topPriorityPlanet && (
-          <div
-            style={{
-              marginTop: '1rem',
-              padding: '0.7rem 0.95rem',
-              borderRadius: 'var(--radius-sm)',
-              background: 'var(--surface-overlay)',
-              border: '1px solid var(--border-brand)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.75rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t('remedies.startWith')}</strong>{' '}
-              <span style={{ fontWeight: 700, color: PC[topPriorityPlanet] || 'var(--brand-400)' }}>
-                {formatPlanet(topPriorityPlanet)} ({PLANET_LABELS[topPriorityPlanet]?.english})
-              </span>
+        <div className="kpi-strip kpi-strip--3 kpi-strip--flush">
+          <div className="kpi-cell">
+            <div className="kpi-label">{t('remedies.needsAttention')}</div>
+            <div className="kpi-value font-mono" style={{ color: attentionPlanets.length > 0 ? 'var(--semantic-challenging-fg)' : 'var(--text-muted)' }}>
+              {attentionPlanets.length}
             </div>
-            <span className="badge badge-gold" style={{ fontSize: '0.7rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-              <Leaf size={11} />
-              <span>{t('remedies.highPriority')}</span>
-            </span>
           </div>
-        )}
+          <div className="kpi-cell">
+            <div className="kpi-label">{t('remedies.needsSupport')}</div>
+            <div className="kpi-value font-mono" style={{ color: 'var(--semantic-neutral-fg)' }}>
+              {supportPlanets.length}
+            </div>
+          </div>
+          <div className="kpi-cell">
+            <div className="kpi-label">{t('remedies.highPriority')}</div>
+            <div className="kpi-value" style={{ fontSize: '0.94rem', color: topPriorityPlanet ? (PC[topPriorityPlanet] || 'var(--accent-fg)') : 'var(--semantic-supportive-fg)' }}>
+              {topPriorityPlanet ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <PlanetGlyph planet={topPriorityPlanet} size={14} color={PC[topPriorityPlanet] || 'var(--accent-fg)'} />
+                  <span>{formatPlanet(topPriorityPlanet)}</span>
+                </span>
+              ) : (isMr ? 'सर्व संतुलित' : 'All Balanced')}
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* ─── All Balanced Edge-Case State ───────────────────────────────────── */}
+      {/* ─── All Balanced Edge-Case State ─────────────────────────────────── */}
       {totalFlagged === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'grid', placeItems: 'center', margin: '0 auto 0.75rem' }}>
-            <CheckCircle2 size={32} color="var(--semantic-supportive-fg)" />
-          </div>
-          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+        <div className="card" style={{ textAlign: 'center', padding: '36px 20px' }}>
+          <CheckCircle2 size={24} strokeWidth={1.75} style={{ color: 'var(--semantic-supportive-fg)', margin: '0 auto 10px' }} />
+          <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
             {t('remedies.allWell')}
           </h3>
         </div>
       )}
 
-      {/* ─── Section 1: Planets Needing Attention ──────────────────────────── */}
+      {/* ─── Section 1: Planets Needing Attention ─────────────────────────── */}
       {attentionPlanets.length > 0 && (
-        <section style={{ marginBottom: '1.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-            <AlertTriangle size={16} color="var(--semantic-challenging-fg)" />
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-              {t('remedies.needsAttention')}
-            </h3>
-            <span className="font-mono" style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--semantic-challenging-fg)' }}>
-              ({attentionPlanets.length})
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 2px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <AlertTriangle size={15} strokeWidth={1.75} color="var(--semantic-challenging-fg)" />
+              <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                {t('remedies.needsAttention')}
+              </h3>
+            </div>
+            <span className="font-mono text-xs" style={{ color: 'var(--semantic-challenging-fg)', fontWeight: 600 }}>
+              {attentionPlanets.length}
             </span>
           </div>
-          <p style={{ margin: '0 0 0.85rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            {t('remedies.needsAttentionSubtitle')}
-          </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {attentionPlanets.map(({ planet, analysis }) => (
               <RemedyCard
                 key={planet}
@@ -178,23 +148,22 @@ export default function RemediesTab({ chart }: Props) {
         </section>
       )}
 
-      {/* ─── Section 2: Planets Needing Support ────────────────────────────── */}
+      {/* ─── Section 2: Planets Needing Support ───────────────────────────── */}
       {supportPlanets.length > 0 && (
-        <section style={{ marginBottom: '1.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-            <Zap size={16} color="var(--semantic-neutral-fg)" />
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-              {t('remedies.needsSupport')}
-            </h3>
-            <span className="font-mono" style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--semantic-neutral-fg)' }}>
-              ({supportPlanets.length})
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 2px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Scale size={15} strokeWidth={1.75} color="var(--semantic-neutral-fg)" />
+              <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                {t('remedies.needsSupport')}
+              </h3>
+            </div>
+            <span className="font-mono text-xs" style={{ color: 'var(--semantic-neutral-fg)', fontWeight: 600 }}>
+              {supportPlanets.length}
             </span>
           </div>
-          <p style={{ margin: '0 0 0.85rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            {t('remedies.needsSupportSubtitle')}
-          </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {supportPlanets.map(({ planet, analysis }) => (
               <RemedyCard
                 key={planet}
@@ -208,22 +177,14 @@ export default function RemediesTab({ chart }: Props) {
         </section>
       )}
 
-      {/* ─── Unobtrusive Cultural Disclaimer ───────────────────────────────── */}
-      <div
-        style={{
-          marginTop: '1.25rem',
-          padding: '0.85rem 1.1rem',
-          borderRadius: 'var(--radius-sm)',
-          background: 'var(--surface-overlay)',
-          border: '1px solid var(--border-subtle)',
-          textAlign: 'center',
-        }}
-      >
-        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.55, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-          <ShieldCheck size={14} color="var(--text-muted)" />
-          <span><strong style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{language === 'mr' ? 'सूचना: ' : 'Disclaimer: '}</strong>{t('remedies.disclaimer')}</span>
-        </p>
-      </div>
+      {/* ─── Quiet Cultural Footnote ──────────────────────────────────────── */}
+      <p style={{ margin: '4px auto 0', maxWidth: 760, textAlign: 'center', fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.58, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <ShieldCheck size={13} strokeWidth={1.75} style={{ flexShrink: 0 }} />
+        <span>
+          <strong style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{isMr ? 'सूचना: ' : 'Note: '}</strong>
+          {t('remedies.disclaimer')}
+        </span>
+      </p>
     </div>
   );
 }
@@ -248,7 +209,7 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
   const whyText = getWhyExplanation(analysis, language);
 
   const isMr = language === 'mr';
-  const planetColor = PC[planet] || 'var(--brand-400)';
+  const planetColor = PC[planet] || 'var(--accent-fg)';
 
   const statusLabel =
     statusType === 'attention'
@@ -259,120 +220,69 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
     statusType === 'attention' ? 'badge-challenging' : 'badge-neutral';
 
   return (
-    <div className="card">
-      {/* 1. Header: Planet Symbol, Name & Status */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-          marginBottom: '0.9rem',
-          borderBottom: '1px solid var(--border-subtle)',
-          paddingBottom: '0.75rem',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 'var(--radius-sm)',
-              background: 'var(--surface-overlay)',
-              border: '1px solid var(--border-subtle)',
-              display: 'grid',
-              placeItems: 'center',
-              color: planetColor,
-              flexShrink: 0,
-            }}
-          >
-            <PlanetGlyph planet={planet} size={20} color={planetColor} />
-          </div>
-
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-primary)' }}>
+    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      {/* 1. Header + Editorial Why Callout */}
+      <div style={{ padding: '16px 20px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
+            marginBottom: '12px',
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <PlanetGlyph planet={planet} size={18} color={planetColor} />
+              <span style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--text-primary)' }}>
                 {formatPlanet(planet)}
               </span>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                 ({meta?.english} / {meta?.sanskrit})
               </span>
               {isTopPriority && (
-                <span className="badge badge-gold" style={{ fontSize: '0.68rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                  <Leaf size={11} />
-                  <span>{t('remedies.highPriority')}</span>
+                <span className="badge badge-gold" style={{ fontSize: '0.67rem' }}>
+                  {t('remedies.highPriority')}
                 </span>
               )}
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+            <div className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isMr
                 ? `भाव ${pos.house} (${formatSign(pos.sign)}) · ${guide?.traditionalFocus.mr}`
-                : `House ${pos.house} (${pos.sign}) · ${guide?.traditionalFocus.en}`}
+                : `H${pos.house} (${pos.sign}) · ${guide?.traditionalFocus.en}`}
             </div>
           </div>
+
+          <span className={`badge ${statusBadgeClass}`} style={{ fontSize: '0.7rem', display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+            {statusType === 'attention' ? <AlertTriangle size={11} strokeWidth={1.75} /> : <Scale size={11} strokeWidth={1.75} />}
+            <span>{statusLabel}</span>
+          </span>
         </div>
 
-        {/* Status Badge */}
-        <span className={`badge ${statusBadgeClass}`} style={{ fontSize: '0.74rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-          {statusType === 'attention' ? <AlertTriangle size={12} /> : <Zap size={12} />}
-          <span>{statusLabel}</span>
-        </span>
-      </div>
+        {/* Left-Ruled Editorial Why Callout */}
+        <div className="editorial-callout editorial-callout--accent">
+          <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--accent-fg)', marginBottom: '3px' }}>
+            {t('remedies.whyTitle')}
+          </div>
+          <p className="editorial-text" style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+            {whyText}
+          </p>
 
-      {/* 2. Personalized "Why?" Explanation */}
-      <div
-        style={{
-          background: 'var(--surface-overlay)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '0.8rem 0.95rem',
-          border: '1px solid var(--border-subtle)',
-          marginBottom: '1rem',
-        }}
-      >
-        <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand-400)', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-          <HelpCircle size={13} />
-          <span>{t('remedies.whyTitle')}</span>
-        </div>
-        <p className="editorial-text" style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          {whyText}
-        </p>
-
-        {/* Expandable Technical Factors */}
-        <div style={{ marginTop: '0.5rem' }}>
           <button
             type="button"
             aria-expanded={showTech}
             onClick={() => setShowTech(s => !s)}
-            className="btn btn-ghost"
-            style={{ fontSize: '0.74rem', padding: '0.2rem 0.5rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+            className="quiet-link-btn"
+            style={{ marginTop: '6px', padding: '2px 0', fontSize: '0.74rem' }}
           >
-            {showTech ? (
-              <>
-                <ChevronUp size={12} />
-                <span>{t('common.hideTechnical')}</span>
-              </>
-            ) : (
-              <>
-                <ChevronDown size={12} />
-                <span>{t('remedies.technicalFactors')}</span>
-              </>
-            )}
+            {showTech ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            <span>{showTech ? t('common.hideTechnical') : t('remedies.technicalFactors')}</span>
           </button>
 
           {showTech && (
-            <div
-              className="fade-in"
-              style={{
-                marginTop: '0.5rem',
-                padding: '0.6rem 0.8rem',
-                background: 'var(--surface-raised)',
-                borderRadius: 'var(--radius-xs)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '0.78rem',
-                color: 'var(--text-secondary)',
-              }}
-            >
+            <div className="fade-in" style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--border-hairline)', fontSize: '0.78rem' }}>
               <div className="info-row">
                 <span className="label">{isMr ? 'भाव व रास' : 'House & Sign'}</span>
                 <span className="value font-mono">H{pos.house} ({formatSign(pos.sign)})</span>
@@ -392,14 +302,14 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
               {pos.isRetrograde && (
                 <div className="info-row">
                   <span className="label">{isMr ? 'गती' : 'Motion'}</span>
-                  <span className="value" style={{ color: 'var(--brand-400)' }}>℞ {isMr ? 'वक्री' : 'Retrograde'}</span>
+                  <span className="value" style={{ color: 'var(--accent-fg)' }}>℞ {isMr ? 'वक्री' : 'Retrograde'}</span>
                 </div>
               )}
               {pos.isCombust && (
                 <div className="info-row">
                   <span className="label">{isMr ? 'अस्त स्थिती' : 'Combustion'}</span>
-                  <span className="value" style={{ color: 'var(--semantic-challenging-fg)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                    <Flame size={11} />
+                  <span className="value" style={{ color: 'var(--semantic-challenging-fg)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <Flame size={11} strokeWidth={1.75} />
                     <span>{isMr ? 'अस्त (सूर्याजवळ)' : 'Combust'}</span>
                   </span>
                 </div>
@@ -415,26 +325,19 @@ function RemedyCard({ planet, analysis, statusType, isTopPriority }: RemedyCardP
         </div>
       </div>
 
-      {/* 3. Exactly 3 Traditional Remedies */}
-      <div>
-        <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-          <Leaf size={13} color="var(--brand-400)" />
-          <span>{t('remedies.threeRemediesTitle')}</span>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
-          {guide?.remedies.map((remedy: RemedyItem, idx: number) => (
-            <RemedyItemBox key={remedy.id} remedy={remedy} index={idx + 1} />
-          ))}
-        </div>
+      {/* 2. Flush 3-Column Hairline Traditional Remedies Matrix */}
+      <div className="remedy-grid-3">
+        {guide?.remedies.map((remedy: RemedyItem, idx: number) => (
+          <RemedyCell key={remedy.id} remedy={remedy} index={idx + 1} />
+        ))}
       </div>
     </div>
   );
 }
 
-// ─── Sub-Component: Remedy Item Box ───────────────────────────────────────────
+// ─── Sub-Component: Flush Hairline Remedy Cell ────────────────────────────────
 
-function RemedyItemBox({ remedy, index }: { remedy: RemedyItem; index: number }) {
+function RemedyCell({ remedy, index }: { remedy: RemedyItem; index: number }) {
   const { language, t } = useLanguage();
   const isMr = language === 'mr';
 
@@ -445,68 +348,38 @@ function RemedyItemBox({ remedy, index }: { remedy: RemedyItem; index: number })
 
   const renderCategoryIcon = (category: string) => {
     switch (category) {
-      case 'devotion': return <Flame size={12} color="var(--brand-400)" />;
-      case 'service': return <HeartHandshake size={12} color="var(--brand-400)" />;
-      case 'lifestyle': return <Leaf size={12} color="var(--brand-400)" />;
-      case 'charity': return <Gift size={12} color="var(--brand-400)" />;
-      default: return <Leaf size={12} color="var(--brand-400)" />;
+      case 'devotion': return <Flame size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />;
+      case 'service': return <HeartHandshake size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />;
+      case 'lifestyle': return <Leaf size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />;
+      case 'charity': return <Gift size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />;
+      default: return <Leaf size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />;
     }
   };
 
   return (
-    <div
-      style={{
-        background: 'var(--surface-overlay)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '0.85rem 0.95rem',
-        border: '1px solid var(--border-subtle)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '0.6rem',
-      }}
-    >
+    <div className="remedy-cell">
       <div>
-        {/* Number + Title */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.35rem' }}>
-          <span
-            className="font-mono"
-            style={{
-              background: 'var(--surface-raised)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-xs)',
-              width: 22,
-              height: 22,
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              display: 'inline-grid',
-              placeItems: 'center',
-              color: 'var(--brand-400)',
-              flexShrink: 0,
-              marginTop: '0.05rem',
-            }}
-          >
-            {index}
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
+          <span className="font-mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-fg)', flexShrink: 0 }}>
+            0{index}
           </span>
           <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', lineHeight: 1.35 }}>
             {title}
           </div>
         </div>
 
-        {/* What to do */}
-        <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+        <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.56 }}>
           {action}
         </p>
       </div>
 
-      {/* Timing & Traditional Purpose */}
-      <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'flex-start', gap: '0.35rem' }}>
-          <Clock size={12} style={{ flexShrink: 0, marginTop: '0.15rem' }} />
+      <div style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+          <Clock size={12} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: '2px' }} />
           <span><strong style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{t('remedies.timing')}:</strong> {timing}</span>
         </div>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'flex-start', gap: '0.35rem' }}>
-          <span style={{ flexShrink: 0, marginTop: '0.15rem', display: 'inline-flex' }}>{renderCategoryIcon(remedy.category)}</span>
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+          <span style={{ flexShrink: 0, marginTop: '2px', display: 'inline-flex' }}>{renderCategoryIcon(remedy.category)}</span>
           <span><strong style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{t('remedies.rationale')}:</strong> {rationale}</span>
         </div>
       </div>

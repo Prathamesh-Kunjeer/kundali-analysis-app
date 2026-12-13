@@ -8,7 +8,6 @@ import {
   Compass,
   Moon,
   Sun,
-  Zap,
   AlertTriangle,
   Award,
   Search,
@@ -30,10 +29,6 @@ const GLYPHS: Record<string, string> = {
   Venus:'♀', Saturn:'♄', Rahu:'☊', Ketu:'☋', Ascendant:'⬆',
 };
 
-const SIGN_SYM: Record<string, string> = {
-  Aries:'♈',Taurus:'♉',Gemini:'♊',Cancer:'♋',Leo:'♌',Virgo:'♍',
-  Libra:'♎',Scorpio:'♏',Sagittarius:'♐',Capricorn:'♑',Aquarius:'♒',Pisces:'♓',
-};
 
 /* ─── Geometry ───────────────────────────────────────────────────────────── */
 const S = 500, S2 = 250, S4 = 125, S34 = 375;
@@ -78,31 +73,29 @@ const LINES = [
   [[0,S],[S4,S34]], [[S2,S],[S4,S34]], [[0,S2],[S4,S34]], [[S2,S2],[S4,S34]],
 ];
 
-/* ─── Editorial Double-Line Frame ────────────────────────────────────────── */
+/* ─── Editorial Archival Double-Line Frame ───────────────────────────────── */
 function EditorialDoubleFrame({ size }: { size: number }) {
   return (
     <g>
-      {/* Outer frame: theme-aware background and border */}
       <rect
-        x={2}
-        y={2}
-        width={size - 4}
-        height={size - 4}
-        rx={4}
-        fill="var(--chart-frame-bg, #FFFDF9)"
-        stroke="var(--chart-frame-outer, #2C241E)"
-        strokeWidth={2}
+        x={1}
+        y={1}
+        width={size - 2}
+        height={size - 2}
+        rx={3}
+        fill="var(--chart-frame-bg, #FFFFFF)"
+        stroke="var(--chart-frame-outer, #27272A)"
+        strokeWidth={1.25}
       />
-      {/* Inner frame: 1px muted bronze with 6px gap */}
       <rect
-        x={8}
-        y={8}
-        width={size - 16}
-        height={size - 16}
-        rx={2}
+        x={7}
+        y={7}
+        width={size - 14}
+        height={size - 14}
+        rx={1.5}
         fill="none"
-        stroke="var(--chart-frame-inner, #B89B72)"
-        strokeWidth={1}
+        stroke="var(--chart-frame-inner, #D4D0C8)"
+        strokeWidth={0.75}
       />
     </g>
   );
@@ -370,7 +363,7 @@ export function NorthIndianChart({
         fill="var(--chart-lagna-tint, #F6EFE2)"
       />
 
-      {/* Classical North Indian diamond-and-triangle lines */}
+      {/* Classical North Indian diamond-and-triangle 1px structural lines */}
       {LINES.map(([[x1,y1],[x2,y2]], i) => (
         <line
           key={i}
@@ -378,8 +371,8 @@ export function NorthIndianChart({
           y1={PAD + y1}
           x2={PAD + x2}
           y2={PAD + y2}
-          stroke="var(--chart-line, #8C6D46)"
-          strokeWidth={1.25}
+          stroke="var(--chart-line, #52525B)"
+          strokeWidth={1}
           strokeLinecap="round"
         />
       ))}
@@ -389,30 +382,30 @@ export function NorthIndianChart({
         width={S}
         height={S}
         fill="none"
-        stroke="var(--chart-line, #8C6D46)"
-        strokeWidth={1.25}
+        stroke="var(--chart-line, #52525B)"
+        strokeWidth={1}
       />
 
-      {/* House 1 (Lagna) clean ASC pill badge */}
+      {/* House 1 (Lagna) crisp ASC marker */}
       <g transform={`translate(${PAD + S2}, ${PAD + 18})`}>
         <rect
-          x={-17}
-          y={-8}
-          width={34}
-          height={16}
-          rx={8}
-          fill="var(--chart-pill-bg, #2C241E)"
+          x={-16}
+          y={-7.5}
+          width={32}
+          height={15}
+          rx={3}
+          fill="var(--chart-pill-bg, #18181B)"
         />
         <text
           x={0}
           y={0}
           textAnchor="middle"
           dominantBaseline="central"
-          fill="var(--chart-pill-text, #FFFDF9)"
-          fontSize={8.5}
+          fill="var(--chart-pill-text, #FAF9F5)"
+          fontSize={8}
           fontWeight="700"
           letterSpacing="0.8px"
-          fontFamily="Inter, sans-serif"
+          fontFamily="var(--font-mono), monospace"
         >
           ASC
         </text>
@@ -440,10 +433,11 @@ export function NorthIndianChart({
               y={ry}
               textAnchor="middle"
               dominantBaseline="central"
-              fill="var(--chart-rashi-text, #6B5335)"
-              fontSize="12"
-              fontFamily="Inter, sans-serif"
+              fill="var(--chart-rashi-text, #71717A)"
+              fontSize="11.5"
+              fontFamily="var(--font-mono), monospace"
               fontWeight="600"
+              style={{ fontVariantNumeric: 'tabular-nums' }}
             >
               {rashiNum}
             </text>
@@ -459,7 +453,7 @@ export function NorthIndianChart({
               onSelectPlanet={onSelectPlanet}
             />
 
-            {/* House hover tooltip */}
+            {/* Theme-Aware House Hover Tooltip */}
             {hoveredHouse === h.n && (
               <g pointerEvents="none">
                 <rect
@@ -467,30 +461,30 @@ export function NorthIndianChart({
                   y={ty - 58}
                   width={130}
                   height={48}
-                  rx={6}
-                  fill="var(--chart-frame-bg, #FFFDF9)"
-                  stroke="var(--chart-frame-inner, #B89B72)"
+                  rx={4}
+                  fill="var(--surface-raised, #FFFFFF)"
+                  stroke="var(--border-strong, #C5C1B6)"
                   strokeWidth={1}
-                  filter="drop-shadow(0 4px 12px rgba(44, 36, 30, 0.15))"
+                  filter="drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16))"
                 />
                 <text
                   x={tx}
                   y={ty - 44}
                   textAnchor="middle"
-                  fill="var(--chart-frame-outer, #2C241E)"
+                  fill="var(--text-primary, #18181B)"
                   fontSize={8.5}
                   fontWeight="700"
-                  fontFamily="Cinzel, serif"
+                  fontFamily="var(--font-display), sans-serif"
                 >
-                  House {h.n} · {sign}
+                  H{h.n} · {sign}
                 </text>
                 <text
                   x={tx}
                   y={ty - 30}
                   textAnchor="middle"
-                  fill="#6B5335"
+                  fill="var(--text-secondary, #3F3F46)"
                   fontSize={7.5}
-                  fontFamily="Inter, sans-serif"
+                  fontFamily="var(--font-body), sans-serif"
                 >
                   {planets.length ? planets.map(p => PLANET_LABELS[p as keyof typeof PLANET_LABELS]?.english).join(', ') : 'Empty'}
                 </text>
@@ -498,9 +492,9 @@ export function NorthIndianChart({
                   x={tx}
                   y={ty - 18}
                   textAnchor="middle"
-                  fill="#8C6D46"
+                  fill="var(--text-muted, #696973)"
                   fontSize={7}
-                  fontFamily="Inter, sans-serif"
+                  fontFamily="var(--font-body), sans-serif"
                 >
                   Lord: {houseData?.lord ?? '—'}
                 </text>
@@ -553,7 +547,7 @@ function SouthIndianChart({
       {/* Editorial Double-Line Frame */}
       <EditorialDoubleFrame size={TOTAL} />
 
-      {/* Internal Grid Lines */}
+      {/* Internal 1px Grid Lines */}
       {[1,2,3].map(i => (
         <g key={i}>
           <line
@@ -561,16 +555,16 @@ function SouthIndianChart({
             y1={PAD}
             x2={PAD + cellS * i}
             y2={PAD + S}
-            stroke="var(--chart-line, #8C6D46)"
-            strokeWidth={1.25}
+            stroke="var(--chart-line, #52525B)"
+            strokeWidth={1}
           />
           <line
             x1={PAD}
             y1={PAD + cellS * i}
             x2={PAD + S}
             y2={PAD + cellS * i}
-            stroke="var(--chart-line, #8C6D46)"
-            strokeWidth={1.25}
+            stroke="var(--chart-line, #52525B)"
+            strokeWidth={1}
           />
         </g>
       ))}
@@ -580,8 +574,8 @@ function SouthIndianChart({
         width={S}
         height={S}
         fill="none"
-        stroke="var(--chart-line, #8C6D46)"
-        strokeWidth={1.25}
+        stroke="var(--chart-line, #52525B)"
+        strokeWidth={1}
       />
 
       {/* Center Box with Editorial Typography */}
@@ -590,7 +584,7 @@ function SouthIndianChart({
         y={PAD + cellS}
         width={cellS * 2}
         height={cellS * 2}
-        fill="var(--chart-frame-bg, #FFFDF9)"
+        fill="var(--chart-frame-bg, #FFFFFF)"
       />
       <rect
         x={PAD + cellS + 5}
@@ -598,18 +592,18 @@ function SouthIndianChart({
         width={cellS * 2 - 10}
         height={cellS * 2 - 10}
         fill="none"
-        stroke="var(--chart-frame-inner, #B89B72)"
+        stroke="var(--chart-frame-inner, #D4D0C8)"
         strokeWidth={0.75}
       />
       <text
         x={PAD + S / 2}
         y={PAD + S / 2 - 7}
         textAnchor="middle"
-        fill="var(--chart-frame-outer, #2C241E)"
-        fontSize={12}
+        fill="var(--text-primary, #18181B)"
+        fontSize={11.5}
         fontWeight="700"
         fontFamily="Cinzel, serif"
-        letterSpacing="1px"
+        letterSpacing="1.2px"
       >
         JYOTISHVEDA
       </text>
@@ -617,10 +611,10 @@ function SouthIndianChart({
         x={PAD + S / 2}
         y={PAD + S / 2 + 11}
         textAnchor="middle"
-        fill="var(--chart-rashi-text, #8C6D46)"
-        fontSize={8.5}
+        fill="var(--chart-rashi-text, #71717A)"
+        fontSize={8}
         fontWeight="500"
-        fontFamily="Inter, sans-serif"
+        fontFamily="var(--font-body), sans-serif"
         letterSpacing="0.5px"
       >
         South Indian Chart
@@ -653,7 +647,7 @@ function SouthIndianChart({
               />
             )}
 
-            {/* Lagna ASC pill badge */}
+            {/* Lagna ASC crisp marker */}
             {isLagna && (
               <g transform={`translate(${cx + 20}, ${cy + 14})`}>
                 <rect
@@ -661,35 +655,37 @@ function SouthIndianChart({
                   y={-7}
                   width={26}
                   height={14}
-                  rx={7}
-                  fill="var(--chart-pill-bg, #2C241E)"
+                  rx={3}
+                  fill="var(--chart-pill-bg, #18181B)"
                 />
                 <text
                   x={0}
                   y={0}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill="var(--chart-pill-text, #FFFDF9)"
-                  fontSize={7.5}
+                  fill="var(--chart-pill-text, #FAF9F5)"
+                  fontSize={7.2}
                   fontWeight="700"
                   letterSpacing="0.5px"
-                  fontFamily="Inter, sans-serif"
+                  fontFamily="var(--font-mono), monospace"
                 >
                   ASC
                 </text>
               </g>
             )}
 
-            {/* Sign Symbol (subtle at bottom left) */}
+            {/* Rashi index number (crisp monospace at bottom left, zero emoji chrome) */}
             <text
               x={cx + 8}
               y={cy + cellS - 8}
-              fill="var(--chart-frame-inner, #B89B72)"
-              fontSize={11}
-              fontFamily="serif"
-              opacity={0.65}
+              fill="var(--chart-rashi-text, #71717A)"
+              fontSize={9.5}
+              fontFamily="var(--font-mono), monospace"
+              fontWeight="600"
+              opacity={0.7}
+              style={{ fontVariantNumeric: 'tabular-nums' }}
             >
-              {SIGN_SYM[sign] ?? ''}
+              {signIndex + 1}
             </text>
 
             {/* Sign Abbreviation & House number at top right */}
@@ -697,10 +693,10 @@ function SouthIndianChart({
               x={cx + cellS - 8}
               y={cy + 14}
               textAnchor="end"
-              fill="var(--chart-frame-outer, #6B5335)"
-              fontSize={9.5}
+              fill="var(--text-primary, #18181B)"
+              fontSize={9}
               fontWeight="600"
-              fontFamily="Inter, sans-serif"
+              fontFamily="var(--font-body), sans-serif"
             >
               {sign.substring(0, 3).toUpperCase()}
             </text>
@@ -708,10 +704,10 @@ function SouthIndianChart({
               x={cx + cellS - 8}
               y={cy + 25}
               textAnchor="end"
-              fill="var(--chart-rashi-text, #8C6D46)"
+              fill="var(--chart-rashi-text, #71717A)"
               fontSize={7.5}
               fontWeight="500"
-              fontFamily="Inter, sans-serif"
+              fontFamily="var(--font-mono), monospace"
             >
               H{houseData?.number ?? ''}
             </text>
@@ -727,7 +723,7 @@ function SouthIndianChart({
               onSelectPlanet={onSelectPlanet}
             />
 
-            {/* Hover Tooltip */}
+            {/* Theme-Aware Hover Tooltip */}
             {isHov && (
               <g pointerEvents="none">
                 <rect
@@ -735,20 +731,20 @@ function SouthIndianChart({
                   y={cy - 44}
                   width={120}
                   height={40}
-                  rx={5}
-                  fill="#FFFDF9"
-                  stroke="#B89B72"
+                  rx={4}
+                  fill="var(--surface-raised, #FFFFFF)"
+                  stroke="var(--border-strong, #C5C1B6)"
                   strokeWidth={1}
-                  filter="drop-shadow(0 4px 12px rgba(44, 36, 30, 0.15))"
+                  filter="drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16))"
                 />
                 <text
                   x={mx}
                   y={cy - 31}
                   textAnchor="middle"
-                  fill="#2C241E"
+                  fill="var(--text-primary, #18181B)"
                   fontSize={8}
                   fontWeight="700"
-                  fontFamily="Cinzel, serif"
+                  fontFamily="var(--font-display), sans-serif"
                 >
                   H{houseData?.number} · {sign}
                 </text>
@@ -756,9 +752,9 @@ function SouthIndianChart({
                   x={mx}
                   y={cy - 18}
                   textAnchor="middle"
-                  fill="#6B5335"
+                  fill="var(--text-secondary, #3F3F46)"
                   fontSize={7}
-                  fontFamily="Inter, sans-serif"
+                  fontFamily="var(--font-body), sans-serif"
                 >
                   {ps.length ? ps.map(p => PLANET_LABELS[p as keyof typeof PLANET_LABELS]?.english).join(', ') : 'Empty house'}
                 </text>
@@ -784,27 +780,32 @@ function PlanetGuide({ chart, selectedPlanet, onSelectPlanet }: {
   const PC = usePlanetColors();
 
   return (
-    <div className="card" style={{ marginTop:'1.25rem' }}>
-      <div className="card-title mb-2" style={{ fontSize:'0.88rem' }}>{t('charts.planetGuide')}</div>
-      <div style={{ display:'flex', flexWrap:'wrap', gap:'0.45rem', marginBottom:'0.75rem' }}>
+    <div className="card">
+      <div className="card-header" style={{ marginBottom: '12px', gap: '8px' }}>
+        <span className="card-title">{language === 'mr' ? 'ग्रह मार्गदर्शिका' : 'Planet Guide'}</span>
+        <span className="text-xs text-muted" style={{ whiteSpace: 'nowrap' }}>
+          {language === 'mr' ? 'ग्रह निवडा' : 'Select planet'}
+        </span>
+      </div>
+
+      <div className="planet-guide-strip">
         {PLANET_ORDER.map(p => {
           const meta = PLANET_LABELS[p as keyof typeof PLANET_LABELS];
           const pos  = chart.planets[p as keyof typeof chart.planets];
           if (!meta || !pos) return null;
           const isSelected = selectedPlanet === p;
           return (
-            <button key={p}
+            <button
+              key={p}
+              type="button"
               onClick={() => onSelectPlanet(isSelected ? '' : p)}
-              className="planet-quick-guide-btn"
-              style={{
-                background: isSelected ? `${PC[p]}22` : 'var(--surface-overlay)',
-                border:`1.5px solid ${isSelected ? PC[p] : 'var(--border-subtle)'}`,
-              }}>
-              <span style={{ fontSize:'1.25rem', lineHeight:1, color:PC[p] }}>{GLYPHS[p]}</span>
-              <span style={{ fontSize:'0.72rem', fontWeight:600, color: isSelected ? PC[p] : 'var(--text-secondary)' }}>
+              className={`planet-guide-cell ${isSelected ? 'is-selected' : ''}`}
+            >
+              <span style={{ fontSize: '1.05rem', lineHeight: 1, color: PC[p] }}>{GLYPHS[p]}</span>
+              <span style={{ fontSize: '0.7rem', fontWeight: isSelected ? 700 : 600, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                 {formatPlanet(p)}
               </span>
-              <span style={{ fontSize:'0.65rem', color:'var(--text-muted)' }}>
+              <span className="font-mono" style={{ fontSize: '0.64rem', color: 'var(--text-muted)' }}>
                 {language === 'mr' ? `भा${pos.house}` : `H${pos.house}`}
               </span>
             </button>
@@ -820,42 +821,34 @@ function PlanetGuide({ chart, selectedPlanet, onSelectPlanet }: {
         const analysis = chart.planetAnalysis?.[p as keyof typeof chart.planetAnalysis];
         if (!meta || !pos) return null;
 
-        const deg  = pos.degreeInSign;
-        const degD = Math.floor(deg), degM = Math.floor((deg - degD) * 60);
-        const degStr = `${degD}°${String(degM).padStart(2,'0')}'`;
-
         return (
-          <div className="planet-guide-inline-detail" style={{
-            padding:'0.9rem 1.05rem', borderRadius:'var(--radius-sm)',
-            background:`${PC[p]}11`, border:`1.5px solid ${PC[p]}44`,
-            display:'grid', gridTemplateColumns:'auto 1fr', gap:'0.75rem 1.25rem',
-            alignItems:'start',
-          }}>
-            {/* Big glyph */}
-            <div style={{ lineHeight:1, color:PC[p], gridRow:'1/3', display:'grid', placeItems:'center' }}>
-              <PlanetGlyph planet={p} size={36} color={PC[p]} />
-            </div>
-            {/* Name + sign */}
-            <div>
-              <div style={{ fontWeight:700, fontSize:'1.05rem', color:PC[p] }}>
-                {formatPlanet(p)} <span style={{ fontSize:'0.82rem', fontWeight:500, color:'var(--text-muted)' }}>({meta.english} / {meta.sanskrit})</span>
+          <div className="planet-guide-inline-detail" style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--border-hairline)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <PlanetGlyph planet={p} size={20} color={PC[p]} />
+                <span style={{ fontWeight: 700, fontSize: '0.96rem', color: PC[p] }}>
+                  {formatPlanet(p)}
+                </span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  ({meta.english} / {meta.sanskrit})
+                </span>
+                {pos.isRetrograde && <span className="badge badge-violet" style={{ fontSize: '0.67rem' }}>℞ {t('common.retrograde')}</span>}
+                {pos.isCombust && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.67rem' }}><Flame size={10} /> {t('common.combust')}</span>}
               </div>
-              <div style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.2rem' }}>
-                <b>{formatSign(pos.sign)}</b> · {t('common.house')} {pos.house} · {degStr}
-                {pos.isRetrograde && <span className="badge badge-violet" style={{ marginLeft:'0.4rem', fontSize:'0.68rem' }}>℞ {t('common.retrograde')}</span>}
-                {pos.isCombust    && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ marginLeft:'0.3rem', fontSize:'0.68rem' }}><Flame size={10} /> {t('common.combust')}</span>}
+              <div className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                {formatSign(pos.sign)} · H{pos.house} · {pos.dmsString}
               </div>
             </div>
-            {/* Detail grid */}
-            <div style={{ gridColumn:'2', display:'flex', flexWrap:'wrap', gap:'0.6rem', fontSize:'0.78rem' }}>
+
+            <div className="kpi-strip kpi-strip--3">
               {[
-                { label: t('common.nakshatra'), value:`${pos.nakshatra?.name ?? '—'} (${t('common.pada')} ${pos.nakshatraPosition?.pada ?? '—'})` },
+                { label: t('common.nakshatra'), value: `${pos.nakshatra?.name ?? '—'} (P${pos.nakshatraPosition?.pada ?? '—'})` },
                 { label: t('common.dignity'),   value: formatDignity(pos.dignity) },
-                { label: t('common.strength'),  value: analysis?.strengthLevel ?? '—' },
+                { label: t('common.strength'),  value: analysis?.strengthLevel ? `${analysis.strengthLevel} (${analysis.strengthScore})` : '—' },
               ].map(({ label, value }) => (
-                <div key={label} style={{ background:'var(--surface-overlay)', borderRadius:'var(--radius-xs)', padding:'0.3rem 0.65rem' }}>
-                  <div style={{ color:'var(--text-muted)', fontSize:'0.68rem' }}>{label}</div>
-                  <div style={{ color:'var(--text-primary)', fontWeight:600 }}>{value}</div>
+                <div key={label} className="kpi-cell" style={{ padding: '10px 12px' }}>
+                  <div className="kpi-label">{label}</div>
+                  <div className="kpi-value" style={{ fontSize: '0.84rem' }}>{value}</div>
                 </div>
               ))}
             </div>
@@ -863,7 +856,7 @@ function PlanetGuide({ chart, selectedPlanet, onSelectPlanet }: {
         );
       })()}
 
-      <p className="text-xs text-muted mt-3">
+      <p className="text-xs text-muted mt-3" style={{ fontSize: '0.72rem' }}>
         {t('charts.legend')}
       </p>
     </div>
@@ -885,7 +878,6 @@ function MobilePlanetBottomSheet({
   const { language, t, formatPlanet, formatSign, formatDignity } = useLanguage();
   const PC = usePlanetColors();
 
-  // Scroll-lock body while open
   useEffect(() => {
     const orig = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -906,69 +898,60 @@ function MobilePlanetBottomSheet({
       <div className="planet-bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-sheet-title">
         <div className="sheet-drag-handle" onClick={onClose} />
         <div className="sheet-header">
-          <div
-            className="sheet-planet-avatar"
-            style={{
-              background: `${PC[p]}20`,
-              borderColor: PC[p],
-              color: PC[p],
-              display: 'grid',
-              placeItems: 'center',
-            }}
-          >
-            <PlanetGlyph planet={p} size={24} color={PC[p]} />
-          </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-              <h3 id="mobile-sheet-title" style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: PC[p] }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <PlanetGlyph planet={p} size={20} color={PC[p]} />
+              <h3 id="mobile-sheet-title" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: PC[p] }}>
                 {formatPlanet(p)}
               </h3>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
                 ({meta.english} / {meta.sanskrit})
               </span>
-              {pos.isRetrograde && <span className="badge badge-violet" style={{ fontSize: '0.68rem' }}>℞ Retro</span>}
-              {pos.isCombust && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.68rem' }}><Flame size={10} /> Combust</span>}
+              {pos.isRetrograde && <span className="badge badge-violet" style={{ fontSize: '0.67rem' }}>℞ Retro</span>}
+              {pos.isCombust && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.67rem' }}><Flame size={10} /> Combust</span>}
             </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-              <b>{formatSign(pos.sign)}</b> · {t('common.house')} {pos.house} · {pos.dmsString}
+            <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              {formatSign(pos.sign)} · {t('common.house')} {pos.house} · {pos.dmsString}
             </div>
           </div>
           <button
-            className="btn btn-ghost"
-            style={{ padding: '0.25rem 0.55rem', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
+            type="button"
+            className="quiet-link-btn"
+            style={{ padding: '6px' }}
             onClick={onClose}
             aria-label="Close inspector"
           >
-            <X size={18} strokeWidth={2} />
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="sheet-metrics-grid">
-          <div className="sheet-metric-card">
-            <div className="metric-label">{t('common.dignity')}</div>
-            <div className="metric-val text-gold">{formatDignity(pos.dignity)}</div>
+        <div className="inspector-metrics-grid" style={{ marginBottom: '16px' }}>
+          <div className="inspector-metric-cell">
+            <div className="inspector-metric-label">{t('common.dignity')}</div>
+            <div className="inspector-metric-val" style={{ color: 'var(--accent-fg)' }}>{formatDignity(pos.dignity)}</div>
           </div>
-          <div className="sheet-metric-card">
-            <div className="metric-label">{t('common.strength')}</div>
-            <div className="metric-val">
+          <div className="inspector-metric-cell">
+            <div className="inspector-metric-label">{t('common.strength')}</div>
+            <div className="inspector-metric-val">
               {analysis?.strengthLevel || '—'} ({analysis?.strengthScore ?? '—'}/100)
             </div>
           </div>
-          <div className="sheet-metric-card">
-            <div className="metric-label">{t('common.nakshatra')}</div>
-            <div className="metric-val">
+          <div className="inspector-metric-cell">
+            <div className="inspector-metric-label">{t('common.nakshatra')}</div>
+            <div className="inspector-metric-val">
               {pos.nakshatra?.name} (P{pos.nakshatraPosition?.pada})
             </div>
           </div>
-          <div className="sheet-metric-card">
-            <div className="metric-label">{language === 'mr' ? 'गती / अवस्था' : 'Motion'}</div>
-            <div className="metric-val">
+          <div className="inspector-metric-cell">
+            <div className="inspector-metric-label">{language === 'mr' ? 'गती / अवस्था' : 'Motion'}</div>
+            <div className="inspector-metric-val">
               {pos.isRetrograde ? '℞ Retrograde' : 'Direct'}
             </div>
           </div>
         </div>
 
         <button
+          type="button"
           className="btn btn-primary sheet-explore-btn"
           onClick={() => {
             onClose();
@@ -1010,16 +993,15 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
   );
   const explicitWeak = PLANETS_BODY.filter(p => chart.planetAnalysis?.[p]?.strengthLevel === 'Weak');
   const topWeakPlanet = explicitWeak[0] || (sortedByStrengthAsc[0] && (chart.planetAnalysis?.[sortedByStrengthAsc[0]]?.strengthScore ?? 100) < 50 ? sortedByStrengthAsc[0] : null);
-  const topWeakScore = topWeakPlanet ? (chart.planetAnalysis?.[topWeakPlanet]?.strengthScore ?? 0) : null;
   const rajYogasCount = chart.yogas.filter(y => ['RajaYoga','Mahapurusha','DhanaYoga'].includes(y.category)).length;
 
   return (
     <div className="fade-in">
       <div className="grid-chart-workspace">
         {/* ─── LEFT COLUMN: Chart & Style Controls ────────────────────────── */}
-        <div style={{ display:'flex', flexDirection:'column', gap:'1.25rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Controls Bar */}
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <div className="segmented-control" role="group" aria-label={language === 'mr' ? 'कुंडली शैली' : 'Chart style'}>
               <button
                 type="button"
@@ -1027,7 +1009,7 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 aria-pressed={style === 'north'}
                 onClick={() => setStyle('north')}
               >
-                <Landmark size={14} />
+                <Landmark size={13} strokeWidth={1.75} />
                 <span>{t('common.northIndian')}</span>
               </button>
               <button
@@ -1036,18 +1018,18 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 aria-pressed={style === 'south'}
                 onClick={() => setStyle('south')}
               >
-                <Landmark size={14} />
+                <Landmark size={13} strokeWidth={1.75} />
                 <span>{t('common.southIndian')}</span>
               </button>
             </div>
-            <span style={{ fontSize:'0.76rem', color:'var(--text-muted)' }}>
-              {language === 'mr' ? 'ग्रह पाहण्यासाठी त्यावर क्लिक करा' : 'Click any planet to inspect'}
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              {language === 'mr' ? 'ग्रह पाहण्यासाठी क्लिक करा' : 'Select any planet to inspect'}
             </span>
           </div>
 
-          {/* Large Birth Chart Container */}
-          <div className="card card-hero" style={{ padding:'1.75rem 1.25rem', display:'flex', justifyContent:'center', alignItems:'center' }}>
-            <div className="chart-wrapper" style={{ width:'100%', maxWidth:536, margin:'0 auto', display:'flex', justifyContent:'center' }}>
+          {/* Crisp Birth Chart Container */}
+          <div className="card" style={{ padding: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div className="chart-wrapper" style={{ width: '100%', maxWidth: 536, margin: '0 auto', display: 'flex', justifyContent: 'center' }}>
               {style === 'north'
                 ? <NorthIndianChart chart={chart} selectedPlanet={selectedPlanet} onSelectPlanet={handleSelectPlanet} />
                 : <SouthIndianChart chart={chart} selectedPlanet={selectedPlanet} onSelectPlanet={handleSelectPlanet} />
@@ -1060,103 +1042,96 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
         </div>
 
         {/* ─── RIGHT COLUMN: Chart Snapshot & Real-Time Inspector ─────────── */}
-        <div style={{ display:'flex', flexDirection:'column', gap:'1.25rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Chart Snapshot Card */}
           <div className="card">
-            <div className="card-header">
+            <div className="card-header" style={{ marginBottom: '6px' }}>
               <span className="card-title">
-                <Compass size={16} color="var(--brand-400)" />
+                <Compass size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                 <span>{language === 'mr' ? 'कुंडली सारांश' : 'Chart Snapshot'}</span>
               </span>
-              <span className="text-xs text-gold font-bold">{formatSign(chart.lagnaSign)} Lagna</span>
+              <span className="text-xs font-mono" style={{ color: 'var(--accent-fg)', fontWeight: 600 }}>
+                {formatSign(chart.lagnaSign)} Lagna
+              </span>
             </div>
 
-            <div style={{ display:'flex', flexDirection:'column', gap:'0.75rem', fontSize:'0.84rem' }}>
-              {/* Lagna */}
+            <div style={{ display: 'flex', flexDirection: 'column', fontSize: '0.84rem' }}>
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Compass size={13} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Compass size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{t('overview.natalLagna')}</span>
                 </span>
-                <span className="value font-bold text-gold">
-                  {formatSign(chart.lagnaSign)} <span style={{ fontSize:'0.72rem', fontWeight:400, color:'var(--text-muted)' }}>({formatPlanet(chart.lagnaLord)})</span>
+                <span className="value" style={{ fontWeight: 600, color: 'var(--accent-fg)' }}>
+                  {formatSign(chart.lagnaSign)} <span style={{ fontSize: '0.73rem', fontWeight: 400, color: 'var(--text-muted)' }}>({formatPlanet(chart.lagnaLord)})</span>
                 </span>
               </div>
 
-              {/* Moon Sign */}
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Moon size={13} strokeWidth={1.75} style={{ color: PC.Moon }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Moon size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{t('overview.moonSign')}</span>
                 </span>
-                <span className="value font-bold" style={{ color: PC.Moon }}>
+                <span className="value" style={{ fontWeight: 600, color: PC.Moon }}>
                   {formatSign(chart.moonSign)}
                 </span>
               </div>
 
-              {/* Sun Sign */}
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Sun size={13} strokeWidth={1.75} style={{ color: PC.Sun }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Sun size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{t('overview.sunSign')}</span>
                 </span>
-                <span className="value font-bold" style={{ color: PC.Sun }}>
+                <span className="value" style={{ fontWeight: 600, color: PC.Sun }}>
                   {formatSign(chart.sunSign)}
                 </span>
               </div>
 
-              {/* Birth Nakshatra */}
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Orbit size={13} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Orbit size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{t('overview.nakshatraPada')}</span>
                 </span>
-                <span className="value">
-                  <b>{chart.janmaNakshatra.name}</b> · Pada {chart.janmaNakshatraPada}
+                <span className="value tabular-nums">
+                  <strong style={{ fontWeight: 600 }}>{chart.janmaNakshatra.name}</strong> · Pada {chart.janmaNakshatraPada}
                 </span>
               </div>
 
-              <div className="divider" style={{ margin:'0.35rem 0' }} />
-
-              {/* Strongest Planet */}
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Award size={13} strokeWidth={1.75} style={{ color: 'var(--semantic-supportive-fg)' }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Award size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{language === 'mr' ? 'सर्वात बलवान ग्रह' : 'Strongest Planet'}</span>
                 </span>
                 <span className="value">
                   {topStrongPlanet ? (
-                    <span className="badge badge-teal" style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                      <PlanetGlyph planet={topStrongPlanet} size={13} color="currentColor" />
+                    <span className="badge badge-teal tabular-nums" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <PlanetGlyph planet={topStrongPlanet} size={12} color="currentColor" />
                       <span>{formatPlanet(topStrongPlanet)} ({topStrongScore}/100)</span>
                     </span>
                   ) : '—'}
                 </span>
               </div>
 
-              {/* Challenged Planet */}
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <AlertTriangle size={13} strokeWidth={1.75} style={{ color: 'var(--semantic-challenging-fg)' }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <AlertTriangle size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{language === 'mr' ? 'आव्हानात्मक ग्रह' : 'Challenged Planet'}</span>
                 </span>
                 <span className="value">
                   {topWeakPlanet ? (
-                    <span className="badge badge-crimson" style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                      <PlanetGlyph planet={topWeakPlanet} size={13} color="currentColor" />
+                    <span className="badge badge-crimson" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <PlanetGlyph planet={topWeakPlanet} size={12} color="currentColor" />
                       <span>{formatPlanet(topWeakPlanet)}</span>
                     </span>
                   ) : (language === 'mr' ? 'सर्व ग्रह संतुलित' : 'Well balanced')}
                 </span>
               </div>
 
-              {/* Raj Yoga Count */}
               <div className="info-row">
-                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Award size={13} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
+                <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Award size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                   <span>{language === 'mr' ? 'प्रमुख राजयोग' : 'Important Yogas'}</span>
                 </span>
-                <span className="value font-bold text-gold">
+                <span className="value font-mono" style={{ fontWeight: 600, color: 'var(--accent-fg)' }}>
                   {rajYogasCount} {language === 'mr' ? 'योग' : 'detected'}
                 </span>
               </div>
@@ -1169,13 +1144,13 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
           }}>
             <div className="card-header">
               <span className="card-title">
-                <Search size={15} strokeWidth={1.75} style={{ color: 'var(--brand-400)' }} />
+                <Search size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                 <span>{language === 'mr' ? 'ग्रह सूक्ष्म परीक्षण' : 'Planet Inspector'}</span>
               </span>
               {selectedPlanet && (
                 <button
-                  className="btn btn-ghost"
-                  style={{ fontSize:'0.72rem', minHeight: 28, padding:'2px 8px' }}
+                  type="button"
+                  className="quiet-link-btn"
                   onClick={() => setSelectedPlanet(null)}
                 >
                   <X size={12} strokeWidth={2} />
@@ -1193,46 +1168,40 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
 
               return (
                 <div>
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.85rem', marginBottom:'1rem' }}>
-                    <div style={{
-                      width:44, height:44, borderRadius:'var(--radius-sm)',
-                      background:'var(--surface-overlay)', border:'1px solid var(--border-subtle)',
-                      display:'grid', placeItems:'center', color:PC[p], flexShrink: 0,
-                    }}>
-                      <PlanetGlyph planet={p} size={24} color={PC[p]} />
-                    </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+                    <PlanetGlyph planet={p} size={22} color={PC[p]} />
                     <div>
-                      <div style={{ fontSize:'1.05rem', fontWeight:700, color:PC[p] }}>
-                        {formatPlanet(p)} <span style={{ fontSize:'0.78rem', color:'var(--text-muted)', fontWeight:500 }}>({meta.english} / {meta.sanskrit})</span>
+                      <div style={{ fontSize: '0.98rem', fontWeight: 700, color: PC[p] }}>
+                        {formatPlanet(p)} <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 400 }}>({meta.english} / {meta.sanskrit})</span>
                       </div>
-                      <div style={{ fontSize:'0.8rem', color:'var(--text-secondary)', marginTop:'0.15rem' }}>
-                        <b>{formatSign(pos.sign)}</b> · {t('common.house')} {pos.house} · <span className="font-mono">{pos.dmsString}</span>
+                      <div className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                        {formatSign(pos.sign)} · H{pos.house} · {pos.dmsString}
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.6rem', fontSize:'0.8rem' }}>
-                    <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-                      <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{t('common.dignity')}</div>
-                      <div style={{ fontWeight:700, color:'var(--brand-400)', marginTop:'0.1rem' }}>
+                  <div className="inspector-metrics-grid">
+                    <div className="inspector-metric-cell">
+                      <div className="inspector-metric-label">{t('common.dignity')}</div>
+                      <div className="inspector-metric-val" style={{ color: 'var(--accent-fg)' }}>
                         {formatDignity(pos.dignity)}
                       </div>
                     </div>
-                    <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-                      <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{t('common.strength')}</div>
-                      <div style={{ fontWeight:700, color:'var(--text-primary)', marginTop:'0.1rem' }}>
-                        {analysis?.strengthLevel || '—'}
+                    <div className="inspector-metric-cell">
+                      <div className="inspector-metric-label">{t('common.strength')}</div>
+                      <div className="inspector-metric-val">
+                        {analysis?.strengthLevel || '—'} {analysis ? `(${analysis.strengthScore})` : ''}
                       </div>
                     </div>
-                    <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-                      <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{t('common.nakshatra')}</div>
-                      <div style={{ fontWeight:600, color:'var(--text-primary)', marginTop:'0.1rem' }}>
+                    <div className="inspector-metric-cell">
+                      <div className="inspector-metric-label">{t('common.nakshatra')}</div>
+                      <div className="inspector-metric-val">
                         {pos.nakshatra?.name} (P{pos.nakshatraPosition?.pada})
                       </div>
                     </div>
-                    <div style={{ background:'var(--surface-overlay)', padding:'0.5rem 0.7rem', borderRadius:'var(--radius-sm)' }}>
-                      <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{language === 'mr' ? 'गती / अवस्था' : 'Motion'}</div>
-                      <div style={{ fontWeight:600, color:'var(--text-primary)', marginTop:'0.1rem' }}>
+                    <div className="inspector-metric-cell">
+                      <div className="inspector-metric-label">{language === 'mr' ? 'गती / अवस्था' : 'Motion'}</div>
+                      <div className="inspector-metric-val">
                         {pos.isRetrograde ? '℞ Retrograde' : 'Direct'}
                       </div>
                     </div>
@@ -1240,14 +1209,12 @@ export default function KundaliCharts({ chart, onNavigateToPlanet }: Props) {
                 </div>
               );
             })() : (
-              <div className="empty-state" style={{ padding: '1.5rem 0.75rem' }}>
-                <div className="empty-icon-tile empty-icon-tile--accent">
-                  <Orbit size={22} strokeWidth={1.5} />
-                </div>
+              <div className="empty-state" style={{ padding: '24px 12px' }}>
+                <Orbit size={20} strokeWidth={1.5} style={{ color: 'var(--text-muted)', margin: '0 auto 8px', display: 'block' }} />
                 <p>
                   {language === 'mr'
                     ? 'कुंडलीतील कोणत्याही ग्रहावर किंवा खालील चिन्हांवर क्लिक करून त्याचे सविस्तर विश्लेषण पहा.'
-                    : 'Click any planet in the Kundali chart or guide below to inspect its detailed metrics.'}
+                    : 'Select any planet in the chart or guide to inspect its longitude, dignity, and strength.'}
                 </p>
               </div>
             )}

@@ -26,7 +26,6 @@ import {
   Flame,
   AlertTriangle,
   Leaf,
-  Sparkles,
   User,
   ChevronDown,
   Edit3,
@@ -34,8 +33,6 @@ import {
   Trash2,
   X,
   Check,
-  Calendar,
-  MapPin,
   BookmarkCheck,
 } from 'lucide-react';
 
@@ -158,11 +155,9 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
               ))}
             </div>
           ) : (
-            <div className="empty-state" style={{ padding: '20px 12px', marginBottom: '16px', background: 'var(--surface-overlay)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
-              <div className="empty-icon-tile" style={{ width: 40, height: 40, marginBottom: '10px' }}>
-                <User size={18} strokeWidth={1.6} />
-              </div>
-              <p style={{ fontSize: '0.82rem' }}>{t('profile.empty')}</p>
+            <div style={{ padding: '20px 16px', marginBottom: '16px', textAlign: 'center', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)' }}>
+              <User size={18} strokeWidth={1.75} style={{ margin: '0 auto 6px', display: 'block', color: 'var(--text-muted)' }} />
+              <p style={{ margin: 0, fontSize: '0.82rem' }}>{t('profile.empty')}</p>
             </div>
           )}
 
@@ -208,263 +203,6 @@ function ProfileManager({ profiles, activeId, onSelect, onCreate, onEdit, onDele
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-// ─── Profiles Workspace (Full-page Desktop View) ──────────────────────────────
-
-function ProfilesWorkspace({
-  profiles,
-  activeId,
-  onSelect,
-  onCreate,
-  onEdit,
-  onDelete,
-}: {
-  profiles: Profile[];
-  activeId: string | null;
-  onSelect: (p: Profile) => void;
-  onCreate: (name: string, birth: BirthData) => void;
-  onEdit:   (id: string, name: string, birth: BirthData) => void;
-  onDelete: (id: string) => void;
-}) {
-  const { t } = useLanguage();
-  const [showForm, setShowForm]   = useState(profiles.length === 0);
-  const [editing, setEditing]     = useState<Profile | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [newName, setNewName]     = useState('');
-
-  function formatDate(iso: string) {
-    try {
-      const d = new Date(iso + 'T00:00:00');
-      return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
-    } catch { return iso; }
-  }
-
-  return (
-    <div className="fade-in">
-      {/* Header Banner */}
-      <div className="card card-gold" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <User size={22} color="var(--brand-400)" />
-            <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              {t('header.profiles')} — Kundali Library
-            </h2>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0.25rem 0 0' }}>
-            Manage saved birth charts, switch active horoscope, or onboard a new profile.
-          </p>
-        </div>
-        {!showForm && (
-          <button
-            className="btn btn-primary"
-            onClick={() => { setEditing(null); setNewName(''); setShowForm(true); }}
-            style={{ fontSize: '0.88rem' }}
-          >
-            + {t('profile.new')}
-          </button>
-        )}
-      </div>
-
-      {/* Inline Onboarding / Edit Mode */}
-      {showForm && (
-        <div className="card card-hero fade-in" style={{ marginBottom: '1.5rem', padding: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
-            <div>
-              <span style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--brand-400)', fontWeight: 700 }}>
-                {editing ? 'Update Profile' : 'New Horoscope Onboarding'}
-              </span>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: '0.15rem 0 0', color: 'var(--text-primary)' }}>
-                {editing ? `${t('profile.edit')} — ${editing.name}` : t('profile.new')}
-              </h3>
-            </div>
-            <button className="btn btn-ghost inline-flex items-center gap-1.5" onClick={() => { setShowForm(false); setEditing(null); }}>
-              <X size={14} /> {t('profile.cancel')}
-            </button>
-          </div>
-
-          <div className="form-group" style={{ marginBottom: '1rem' }}>
-            <label className="form-label">{t('profile.name')}</label>
-            <input
-              className="form-control"
-              value={newName}
-              onChange={e => setNewName(e.target.value)}
-              placeholder="e.g. My Chart, Mother, Ravi…"
-            />
-          </div>
-
-          <BirthForm
-            key={editing?.id ?? 'new-profile'}
-            initialData={editing?.birth}
-            onCalculate={(birth) => {
-              const name = newName.trim() || birth.name || 'Profile';
-              if (editing) {
-                onEdit(editing.id, name, birth);
-              } else {
-                onCreate(name, birth);
-              }
-              setShowForm(false);
-              setEditing(null);
-            }}
-            isLoading={false}
-            submitLabel={editing ? t('profile.update') : t('profile.save')}
-            hideTitle
-          />
-        </div>
-      )}
-
-      {/* Profiles Grid */}
-      {profiles.length > 0 ? (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-          gap: '1.25rem',
-        }}>
-          {profiles.map(p => {
-            const isActive = p.id === activeId;
-            return (
-              <div
-                key={p.id}
-                className="card card-interactive"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  border: isActive ? '1.5px solid var(--border-gold)' : undefined,
-                  background: isActive ? 'linear-gradient(180deg, var(--brand-glow) 0%, var(--surface-raised) 100%)' : undefined,
-                }}
-              >
-                <div>
-                  {/* Card Top */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <div style={{
-                        width: 40, height: 40, borderRadius: '50%',
-                        background: 'var(--brand-glow)', border: '1.5px solid var(--border-gold)',
-                        display: 'grid', placeItems: 'center', fontSize: '1.1rem', color: 'var(--brand-400)',
-                        fontWeight: 700,
-                      }}>
-                        {p.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>
-                          {p.name}
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                          {p.birth.gender ? `${p.birth.gender.charAt(0).toUpperCase() + p.birth.gender.slice(1)} · ` : ''}ID: {p.id.slice(0, 6)}
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                      {p.locationNeedsVerification && (
-                        <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.68rem' }}>
-                          <AlertTriangle size={11} /> Needs check
-                        </span>
-                      )}
-                      {isActive && (
-                        <span className="badge badge-gold inline-flex items-center gap-1" style={{ fontSize: '0.72rem' }}>
-                          <Check size={11} /> Active
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Profile Details List */}
-                  <div style={{ background: 'var(--surface-overlay)', padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                    <div className="info-row">
-                      <span className="label flex items-center gap-1.5"><Calendar size={13} /> {t('form.dob')}</span>
-                      <span className="value">{formatDate(p.birth.dob)}</span>
-                    </div>
-                    <div className="info-row">
-                      <span className="label flex items-center gap-1.5"><Clock size={13} /> {t('form.tob')}</span>
-                      <span className="value">{p.birth.tob}</span>
-                    </div>
-                    <div className="info-row">
-                      <span className="label flex items-center gap-1.5"><MapPin size={13} /> {t('form.birthPlace')}</span>
-                      <span className="value" style={{ maxWidth: 160, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                        {[p.birth.cityName, p.birth.state, p.birth.country].filter(Boolean).join(', ')}
-                      </span>
-                    </div>
-                    <div className="info-row">
-                      <span className="label flex items-center gap-1.5"><Globe size={13} /> Coordinates</span>
-                      <span className="value" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
-                        {p.birth.latitude.toFixed(2)}°, {p.birth.longitude.toFixed(2)}°
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Actions */}
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  gap: '0.5rem', marginTop: '1rem', paddingTop: '0.75rem',
-                  borderTop: '1px solid var(--border-subtle)',
-                }}>
-                  <button
-                    className="btn btn-primary inline-flex items-center justify-center gap-1.5"
-                    style={{ flex: 1, fontSize: '0.82rem', padding: '0.45rem 0.75rem' }}
-                    onClick={() => onSelect(p)}
-                  >
-                    <Sparkles size={14} /> {t('profile.open')}
-                  </button>
-
-                  <button
-                    className="btn btn-secondary inline-flex items-center justify-center"
-                    style={{ fontSize: '0.82rem', padding: '0.45rem 0.65rem' }}
-                    onClick={() => { setEditing(p); setNewName(p.name); setShowForm(true); }}
-                    title={t('profile.edit')}
-                  >
-                    <Edit3 size={13} />
-                  </button>
-
-                  {confirmId === p.id ? (
-                    <div style={{ display: 'flex', gap: '0.25rem' }}>
-                      <button
-                        className="btn"
-                        style={{ fontSize: '0.75rem', padding: '0.45rem 0.55rem', background: 'var(--danger-fg)', color: '#fff', border: 'none', borderRadius: 'var(--radius-xs)', cursor: 'pointer' }}
-                        onClick={() => { onDelete(p.id); setConfirmId(null); }}
-                      >
-                        {t('profile.confirm')}
-                      </button>
-                      <button className="btn btn-ghost inline-flex items-center justify-center" style={{ fontSize: '0.75rem', padding: '0.45rem 0.45rem' }} onClick={() => setConfirmId(null)}>
-                        <X size={13} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      className="btn btn-ghost inline-flex items-center justify-center"
-                      style={{ fontSize: '0.82rem', padding: '0.45rem 0.65rem', color: 'var(--danger-fg)' }}
-                      onClick={() => setConfirmId(p.id)}
-                      title="Delete profile"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        !showForm && (
-          <div className="card" style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
-              <User size={40} color="var(--brand-400)" />
-            </div>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 0.4rem' }}>
-              {t('profile.empty')}
-            </h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: 420, marginInline: 'auto', marginBottom: '1.25rem' }}>
-              Create a profile to save personal details and quickly explore birth charts anytime.
-            </p>
-            <button className="btn btn-primary" onClick={() => { setEditing(null); setNewName(''); setShowForm(true); }}>
-              + {t('profile.new')}
-            </button>
-          </div>
-        )
-      )}
     </div>
   );
 }
@@ -817,7 +555,6 @@ function AppContent() {
                 <span className="sidebar-item-icon" aria-hidden="true">{ws.icon}</span>
                 <div className="sidebar-item-body">
                   <span className="sidebar-item-label">{ws.label}</span>
-                  <span className="sidebar-item-desc">{ws.desc}</span>
                 </div>
               </button>
             );
@@ -844,7 +581,7 @@ function AppContent() {
           ) : (
             <button
               type="button"
-              className="btn btn-secondary w-full"
+              className="btn btn-ghost w-full"
               onClick={() => setShowMgr(true)}
             >
               <User size={14} strokeWidth={1.75} />
@@ -873,14 +610,9 @@ function AppContent() {
               <span className="workspace-title-icon" aria-hidden="true">
                 {showForm ? <Edit3 size={16} strokeWidth={1.75} /> : activeWorkspaceMeta?.icon}
               </span>
-              <div style={{ minWidth: 0 }}>
-                <h2 className="workspace-title-heading">
-                  {showForm ? (activeProf ? `${t('header.edit')} — ${activeProf.name}` : t('profile.new')) : activeWorkspaceMeta?.label}
-                </h2>
-                {!showForm && activeWorkspaceMeta?.desc && (
-                  <p className="workspace-title-desc">{activeWorkspaceMeta.desc}</p>
-                )}
-              </div>
+              <h2 className="workspace-title-heading">
+                {showForm ? (activeProf ? `${t('header.edit')} — ${activeProf.name}` : t('profile.new')) : activeWorkspaceMeta?.label}
+              </h2>
             </div>
 
             {/* Mobile Active Profile Dropdown Trigger */}
@@ -919,7 +651,7 @@ function AppContent() {
               {chart && (
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-ghost"
                   onClick={() => setShowForm(f => !f)}
                 >
                   {showForm ? (

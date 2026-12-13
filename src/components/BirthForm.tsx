@@ -582,19 +582,17 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
 
             <button
               type="button"
-              className="btn btn-ghost"
+              className="quiet-link-btn"
               onClick={toggleManualPanel}
               aria-expanded={showManual}
               aria-controls="manual-coordinates-panel"
               style={{
-                minHeight: 32,
                 fontSize: '0.78rem',
-                padding: '4px 10px',
-                color: showManual || searchError ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                borderColor: showManual || searchError ? 'var(--border-brand)' : 'var(--border-subtle)',
+                padding: '4px 0',
+                color: showManual || searchError ? 'var(--accent-fg)' : 'var(--text-muted)',
               }}
             >
-              <Compass size={13} />
+              <Compass size={13} strokeWidth={1.75} />
               <span>{showManual ? t('form.manualToggleClose') : t('form.manualToggleOpen')}</span>
               {showManual ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
             </button>
@@ -750,7 +748,7 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
           {showManual && (
             <div id="manual-coordinates-panel" className="manual-coords-panel fade-in">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <Compass size={15} color="var(--accent-fg)" />
+                <Compass size={14} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
                 <span style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--text-primary)' }}>
                   {t('form.manualTitle')}
                 </span>
@@ -805,9 +803,9 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
                     </label>
                     <button
                       type="button"
-                      className="btn btn-ghost"
+                      className="quiet-link-btn"
                       onClick={handleEstimateTz}
-                      style={{ fontSize: '0.74rem', minHeight: 28, padding: '2px 8px', color: 'var(--accent-fg)' }}
+                      style={{ fontSize: '0.74rem', padding: '2px 0', color: 'var(--accent-fg)' }}
                     >
                       {t('form.manualEstimateTz')}
                     </button>
@@ -872,40 +870,38 @@ export default function BirthForm({ onCalculate, isLoading, initialData, submitL
             </div>
           )}
 
-          {/* Resolved Location Summary */}
+          {/* Resolved Location Summary (Flush Editorial Hairline Strip) */}
           {resolved && (
-            <div className="resolved-location-panel fade-in">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                  <MapPin size={15} color="var(--accent-fg)" style={{ flexShrink: 0 }} />
-                  <span style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-primary)' }}>
+            <div className="resolved-location-panel fade-in" style={{ padding: 0, overflow: 'hidden', background: 'var(--surface-raised)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', padding: '12px 14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0 }}>
+                  <MapPin size={14} strokeWidth={1.75} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
+                  <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                     {[resolved.cityName, resolved.state, resolved.country].filter(Boolean).join(', ')}
                   </span>
                 </div>
-                <span className="metadata-text" style={{ color: 'var(--accent-fg)' }}>
+                <span className="font-mono" style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--accent-fg)' }}>
                   {t('form.locationResolved')} · {resolved.source === 'manual' ? t('form.manualBadge') : 'Auto'}
                 </span>
               </div>
 
-              <div className="resolved-coords-grid">
+              <div className={`kpi-strip ${resolved.tzName ? '' : 'kpi-strip--3'} kpi-strip--flush`}>
                 {[
                   { label: t('form.latitude'),  value: resolved.latitude.toFixed(4) + '°' },
                   { label: t('form.longitude'), value: resolved.longitude.toFixed(4) + '°' },
                   { label: t('form.utcOffset'), value: `UTC${resolved.timezone >= 0 ? '+' : ''}${resolved.timezone}` },
                   ...(resolved.tzName ? [{ label: t('form.timezone'), value: resolved.tzName }] : []),
                 ].map(({ label, value }) => (
-                  <div key={label}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: 500 }}>
-                      {label}
-                    </div>
-                    <div className="tabular-nums" style={{ color: 'var(--text-primary)', fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: '0.82rem', marginTop: '2px' }}>
+                  <div key={label} className="kpi-cell" style={{ padding: '10px 14px' }}>
+                    <div className="kpi-label">{label}</div>
+                    <div className="kpi-value font-mono" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                       {value}
                     </div>
                   </div>
                 ))}
               </div>
 
-              <p className="text-xs text-muted" style={{ marginTop: '10px', marginBottom: 0 }}>
+              <p className="text-xs text-muted" style={{ margin: 0, padding: '8px 14px', borderTop: '1px solid var(--border-hairline)', background: 'var(--surface-overlay)' }}>
                 {resolved.source === 'manual' ? t('form.manualAttribution') : t('form.geoAttribution')}
               </p>
             </div>

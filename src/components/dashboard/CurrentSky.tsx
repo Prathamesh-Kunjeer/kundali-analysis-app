@@ -11,7 +11,6 @@ import {
   type PlanetName,
   type TransitBalanceAnalysis,
 } from '../../core/transitDeepDive';
-
 import { usePlanetColors } from '../../utils/planetColors';
 import { PlanetGlyph } from '../common/AstrologicalGlyphs';
 import {
@@ -20,7 +19,7 @@ import {
   Moon,
   Compass,
   Hourglass,
-  Zap,
+  Gauge,
   AlertTriangle,
   Eye,
   Check,
@@ -35,11 +34,10 @@ interface Props {
 }
 
 export default function CurrentSky({ chart }: Props) {
-  const { language, t, formatPlanet, formatSign } = useLanguage();
+  const { language, formatPlanet, formatSign } = useLanguage();
   const PC = usePlanetColors();
   const isMr = language === 'mr';
 
-  // Live Transit Chart state
   const [transitDate, setTransitDate] = useState<Date>(() => new Date());
   const [refreshCount, setRefreshCount] = useState(0);
   const [selectedPlanet, setSelectedPlanet] = useState<PlanetName>('Saturn');
@@ -47,7 +45,6 @@ export default function CurrentSky({ chart }: Props) {
   const [showFullTable, setShowFullTable] = useState(false);
   const [mobileColumnTab, setMobileColumnTab] = useState<'supports' | 'caution'>('supports');
 
-  // Compute live transit chart
   const transitChart = useMemo(() => {
     return getLiveTransitChart(chart, transitDate);
   }, [chart, transitDate]);
@@ -57,7 +54,6 @@ export default function CurrentSky({ chart }: Props) {
     setRefreshCount(c => c + 1);
   }, []);
 
-  // Compute transit deep dive balance for all 9 planets
   const transitAnalyses = useMemo(() => {
     const map: Partial<Record<PlanetName, TransitBalanceAnalysis>> = {};
     for (const p of ALL_NINE_PLANETS) {
@@ -70,7 +66,6 @@ export default function CurrentSky({ chart }: Props) {
   const meta = PLANET_LABELS[selectedPlanet];
   const col = PC[selectedPlanet];
 
-  // Helper for dot indicator color
   const getDotColor = (verdict: 'Favorable' | 'Mixed' | 'Challenging') => {
     if (verdict === 'Favorable') return 'var(--semantic-supportive-fg)';
     if (verdict === 'Challenging') return 'var(--semantic-challenging-fg)';
@@ -88,15 +83,13 @@ export default function CurrentSky({ chart }: Props) {
     return 'Mixed Transit';
   };
 
-  // Timestamp formatting
   const timeStr = transitDate.toLocaleTimeString(isMr ? 'mr-IN' : 'en-IN', {
     hour: '2-digit', minute: '2-digit', second: '2-digit',
   });
   const dateStr = transitDate.toLocaleDateString(isMr ? 'mr-IN' : 'en-IN', {
-    day: 'numeric', month: 'long', year: 'numeric',
+    day: 'numeric', month: 'short', year: 'numeric',
   });
 
-  // Quick celestial stats
   const retroPlanets = useMemo(() => {
     return ALL_NINE_PLANETS.filter(p => transitAnalyses[p]?.isRetrograde);
   }, [transitAnalyses]);
@@ -112,67 +105,77 @@ export default function CurrentSky({ chart }: Props) {
     return isMr ? 'साडेसाती नाही' : 'No Active Sade Sati';
   }, [saturnAnalysis, isMr]);
 
-  // Filtered planet list for selector bar
   const displayedPlanets = useMemo(() => {
     if (tierFilter === 'MAJOR') return MAJOR_PLANETS;
     if (tierFilter === 'FAST') return FAST_PLANETS;
     return ALL_NINE_PLANETS;
   }, [tierFilter]);
 
+  const stripModifier =
+    tierFilter === 'MAJOR'
+      ? 'planet-guide-strip--4'
+      : tierFilter === 'FAST'
+      ? 'planet-guide-strip--5'
+      : '';
+
   return (
-    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* ─── Hero Celestial Header ────────────────────────────────────────── */}
-      <div className="card card-hero" style={{ padding: '1.4rem 1.6rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Globe size={22} color="var(--brand-400)" />
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                {isMr ? 'थेट गोचर (वर्तमान आकाश): शुभ विरुद्ध अशुभ सूक्ष्म परीक्षण' : 'Live Transit (Current Sky): Benefic vs. Malefic Deep Dive'}
+    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* ─── Consolidated Celestial Header + Flush 4-Col KPI Strip ────────── */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px 16px',
+            padding: '16px 20px',
+          }}
+        >
+          <div style={{ minWidth: 0, flex: '1 1 280px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Globe size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+              <h2 style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                {isMr ? 'थेट गोचर (वर्तमान आकाश)' : 'Live Transit (Current Sky)'}
               </h2>
             </div>
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0.3rem 0 0', lineHeight: 1.5 }}>
-              {isMr
-                ? 'जन्म चंद्र (चंद्र लग्न — बृहत् पराशर नियमावली) आणि जन्म लग्न यांच्या संदर्भातील थेट ग्रहांचे गोचर व परस्पर दृष्टी.'
-                : 'Classical Gochar analysis measured strictly from Natal Moon (Chandra Lagna) and Natal Lagna with live planetary Parashari Drishtis.'}
-            </p>
-            <div aria-live="polite" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-              {isMr ? 'थेट स्थिती:' : 'Live Sky as of'} <b className="font-mono">{dateStr}</b> {isMr ? 'वेळ' : 'at'} <b className="font-mono">{timeStr}</b> · Lahiri Ayanamsha <b className="font-mono">{transitChart.ayanamsha.toFixed(3)}°</b>
+
+            <div aria-live="polite" className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+              {dateStr} · {timeStr} · Lahiri {transitChart.ayanamsha.toFixed(3)}°
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.4rem' }}>
-              <span className="badge badge-teal" style={{ fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                <Moon size={11} /> {isMr ? 'जन्म चंद्र रास: ' : 'Natal Moon: '}
-                <b>{formatSign(chart.planets.Moon.sign)}</b>
+
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <Moon size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+                <span>{isMr ? 'जन्म चंद्र: ' : 'Natal Moon: '}</span>
+                <strong style={{ color: 'var(--text-primary)' }}>{formatSign(chart.planets.Moon.sign)}</strong>
               </span>
-              <span className="badge badge-neutral" style={{ fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                <Compass size={11} /> {isMr ? 'जन्म लग्न रास: ' : 'Natal Lagna: '}
-                <b>{formatSign(chart.lagnaSign)}</b>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <Compass size={12} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+                <span>{isMr ? 'जन्म लग्न: ' : 'Natal Lagna: '}</span>
+                <strong style={{ color: 'var(--text-primary)' }}>{formatSign(chart.lagnaSign)}</strong>
               </span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={refresh}
-              style={{ fontSize: '0.84rem', padding: '0.5rem 1.1rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
-            >
-              <RefreshCw key={refreshCount} size={13} className={refreshCount > 0 ? 'icon-spin' : undefined} />
-              <span>{isMr ? 'आकाश ताजे करा' : 'Refresh Sky'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={refresh}
+            style={{ fontSize: '0.82rem', minHeight: 36, padding: '6px 14px', flexShrink: 0 }}
+          >
+            <RefreshCw key={refreshCount} size={13} strokeWidth={1.75} className={refreshCount > 0 ? 'icon-spin' : undefined} />
+            <span>{isMr ? 'ताजे करा' : 'Refresh Sky'}</span>
+          </button>
         </div>
 
-        {/* Quick Celestial Stats Row */}
-        <div className="kpi-strip" style={{ marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid var(--border-hairline)' }}>
-          {/* Shani Cycle Status */}
+        <div className="kpi-strip kpi-strip--flush">
           <div className="kpi-cell">
-            <div className="kpi-label">{isMr ? 'शनी गोचर प्रभाव' : 'Saturn Karmic Cycle'}</div>
+            <div className="kpi-label">{isMr ? 'शनी गोचर प्रभाव' : 'Saturn Cycle'}</div>
             <div
               className="kpi-value"
               style={{
-                fontSize: '0.96rem',
+                fontSize: '0.9rem',
                 color: saturnAnalysis?.sadeSatiStatus?.isSadeSati || saturnAnalysis?.dhaiyaStatus?.isDhaiya ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)',
               }}
             >
@@ -180,171 +183,144 @@ export default function CurrentSky({ chart }: Props) {
             </div>
           </div>
 
-          {/* Retrograde Count */}
           <div className="kpi-cell">
-            <div className="kpi-label">{isMr ? 'वक्री ग्रह (थेट आकाश)' : 'Retrograde Planets'}</div>
-            <div
-              className="kpi-value"
-              style={{
-                fontSize: '0.96rem',
-                color: retroPlanets.length > 0 ? 'var(--violet-300)' : 'var(--text-primary)',
-              }}
-            >
+            <div className="kpi-label">{isMr ? 'वक्री ग्रह' : 'Retrograde'}</div>
+            <div className="kpi-value" style={{ fontSize: '0.9rem' }}>
               {retroPlanets.length > 0
                 ? `${retroPlanets.length} (${retroPlanets.map(p => formatPlanet(p)).join(', ')})`
-                : (isMr ? 'कोणताही नाही (मार्गी)' : 'None (All Direct)')}
+                : (isMr ? 'सर्व मार्गी' : 'All Direct')}
             </div>
           </div>
 
-          {/* Major Karmic Cycles Count */}
           <div className="kpi-cell">
-            <div className="kpi-label">{isMr ? 'दीर्घकालीन महागोचर' : 'Major Karmic Cycles'}</div>
-            <div className="kpi-value" style={{ fontSize: '0.96rem', color: 'var(--brand-400)' }}>
-              4 {isMr ? 'ग्रह (शनी, गुरू, राहू, केतू)' : 'Grahas (Sa, Ju, Ra, Ke)'}
+            <div className="kpi-label">{isMr ? 'दीर्घकालीन महागोचर' : 'Major Cycles'}</div>
+            <div className="kpi-value font-mono" style={{ fontSize: '0.9rem', color: 'var(--accent-fg)' }}>
+              4 {isMr ? '(शनी, गुरू, राहू, केतू)' : '(Sa, Ju, Ra, Ke)'}
             </div>
           </div>
 
-          {/* Total Tracked */}
           <div className="kpi-cell">
-            <div className="kpi-label">{isMr ? 'एकूण गोचर ग्रह' : 'Total Tracked'}</div>
-            <div className="kpi-value" style={{ fontSize: '0.96rem' }}>
-              9 {isMr ? 'नवग्रह' : 'Navagrahas'}
+            <div className="kpi-label">{isMr ? 'एकूण गोचर ग्रह' : 'Tracked'}</div>
+            <div className="kpi-value font-mono" style={{ fontSize: '0.9rem' }}>
+              9 {isMr ? 'नवग्रह' : 'Grahas'}
             </div>
           </div>
         </div>
       </div>
 
-      {/* ─── Speed Tier Switcher & Legend ─────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div className="segmented-control" role="group" aria-label="Transit speed filter">
-          <button
-            type="button"
-            aria-pressed={tierFilter === 'ALL'}
-            onClick={() => setTierFilter('ALL')}
-            className={`segmented-btn ${tierFilter === 'ALL' ? 'active' : ''}`}
-          >
-            <span className="desktop-tier-label">{isMr ? 'सर्व ९ ग्रह' : 'All 9 Grahas'}</span>
-            <span className="mobile-tier-label">{isMr ? 'सर्व (९)' : 'All (9)'}</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tierFilter === 'MAJOR'}
-            onClick={() => setTierFilter('MAJOR')}
-            className={`segmented-btn ${tierFilter === 'MAJOR' ? 'active' : ''}`}
-          >
-            <Hourglass size={12} />
-            <span className="desktop-tier-label">
-              {isMr ? 'दीर्घकालीन महागोचर (शनी, गुरू, राहू, केतू)' : 'Major Cycles (Sa, Ju, Ra, Ke)'}
-            </span>
-            <span className="mobile-tier-label">
-              {isMr ? 'महागोचर (४)' : 'Major (4)'}
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tierFilter === 'FAST'}
-            onClick={() => setTierFilter('FAST')}
-            className={`segmented-btn ${tierFilter === 'FAST' ? 'active' : ''}`}
-          >
-            <Zap size={12} />
-            <span className="desktop-tier-label">
-              {isMr ? 'अल्पकालीन गोचर (सूर्य, चंद्र, मंगळ, बुध, शुक्र)' : 'Fast Triggers (Su, Mo, Ma, Me, Ve)'}
-            </span>
-            <span className="mobile-tier-label">
-              {isMr ? 'जलद (५)' : 'Fast (5)'}
-            </span>
-          </button>
-        </div>
-
-        {/* Legend */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--semantic-supportive-fg)', display: 'inline-block' }} />
-            {isMr ? 'शुभ गोचर' : 'Favorable'}
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--semantic-neutral-fg)', display: 'inline-block' }} />
-            {isMr ? 'मिश्र' : 'Mixed'}
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--semantic-challenging-fg)', display: 'inline-block' }} />
-            {isMr ? 'सावधगिरी' : 'Challenging'}
-          </span>
-        </div>
-      </div>
-
-      {/* ─── Horizontal 9-Planet Selector Bar ──────────────────────────── */}
-      <div
-        className="planet-selector-rail"
-        role="tablist"
-        aria-label="Transit Planet Selector"
-      >
-        {displayedPlanets.map((p) => {
-          const itemAnalysis = transitAnalyses[p];
-          const isSelected = selectedPlanet === p;
-          const pCol = PC[p];
-          const dotCol = getDotColor(itemAnalysis.overallTransitVerdict);
-          const isMajor = MAJOR_PLANETS.includes(p);
-
-          return (
+      {/* ─── Speed Tier Switcher + Flush Planet Selector Matrix ────────────── */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px 14px',
+            padding: '12px 16px',
+          }}
+        >
+          <div className="segmented-control" role="group" aria-label="Transit speed filter">
             <button
               type="button"
-              key={p}
-              role="tab"
-              aria-selected={isSelected}
-              className={`planet-selector-tab ${isSelected ? 'active' : ''}`}
-              style={isSelected ? { borderColor: pCol, color: pCol } : undefined}
-              onClick={(e) => {
-                setSelectedPlanet(p);
-                (e.currentTarget as HTMLElement).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-              }}
+              aria-pressed={tierFilter === 'ALL'}
+              onClick={() => setTierFilter('ALL')}
+              className={`segmented-btn ${tierFilter === 'ALL' ? 'active' : ''}`}
             >
-              <PlanetGlyph planet={p} size={15} color={isSelected ? pCol : 'var(--text-muted)'} />
-              <span>{formatPlanet(p)}</span>
-              <span style={{ fontSize: '0.68rem', color: isMajor ? 'var(--brand-400)' : 'var(--text-muted)', fontWeight: 600 }}>
-                {isMajor ? (isMr ? 'महागोचर' : 'Major') : (isMr ? 'अल्प' : 'Fast')}
-              </span>
-              <span
-                title={getDotTitle(itemAnalysis.overallTransitVerdict)}
-                style={{ width: 7, height: 7, borderRadius: '50%', background: dotCol }}
-              />
+              <span className="desktop-tier-label">{isMr ? 'सर्व ९ ग्रह' : 'All 9 Grahas'}</span>
+              <span className="mobile-tier-label">{isMr ? 'सर्व (९)' : 'All (9)'}</span>
             </button>
-          );
-        })}
+            <button
+              type="button"
+              aria-pressed={tierFilter === 'MAJOR'}
+              onClick={() => setTierFilter('MAJOR')}
+              className={`segmented-btn ${tierFilter === 'MAJOR' ? 'active' : ''}`}
+            >
+              <Hourglass size={12} strokeWidth={1.75} />
+              <span className="desktop-tier-label">{isMr ? 'महागोचर (४)' : 'Major Cycles (4)'}</span>
+              <span className="mobile-tier-label">{isMr ? 'महागोचर (४)' : 'Major (4)'}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={tierFilter === 'FAST'}
+              onClick={() => setTierFilter('FAST')}
+              className={`segmented-btn ${tierFilter === 'FAST' ? 'active' : ''}`}
+            >
+              <Gauge size={12} strokeWidth={1.75} />
+              <span className="desktop-tier-label">{isMr ? 'जलद गोचर (५)' : 'Fast Triggers (5)'}</span>
+              <span className="mobile-tier-label">{isMr ? 'जलद (५)' : 'Fast (5)'}</span>
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--semantic-supportive-fg)' }} />
+              {isMr ? 'शुभ' : 'Favorable'}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--semantic-neutral-fg)' }} />
+              {isMr ? 'मिश्र' : 'Mixed'}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--semantic-challenging-fg)' }} />
+              {isMr ? 'सावधगिरी' : 'Challenging'}
+            </span>
+          </div>
+        </div>
+
+        <div
+          className={`planet-guide-strip planet-guide-strip--flush ${stripModifier}`}
+          role="tablist"
+          aria-label="Transit Planet Selector"
+        >
+          {displayedPlanets.map((p) => {
+            const itemAnalysis = transitAnalyses[p];
+            const isSelected = selectedPlanet === p;
+            const pCol = PC[p];
+            const dotCol = getDotColor(itemAnalysis.overallTransitVerdict);
+
+            return (
+              <button
+                type="button"
+                key={p}
+                role="tab"
+                aria-selected={isSelected}
+                className={`planet-guide-cell ${isSelected ? 'is-selected' : ''}`}
+                onClick={() => setSelectedPlanet(p)}
+              >
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <PlanetGlyph planet={p} size={14} color={isSelected ? pCol : 'var(--text-muted)'} />
+                  <span
+                    title={getDotTitle(itemAnalysis.overallTransitVerdict)}
+                    style={{ width: 6, height: 6, borderRadius: '50%', background: dotCol }}
+                  />
+                </div>
+                <span style={{ fontSize: '0.72rem', fontWeight: isSelected ? 700 : 600, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                  {formatPlanet(p)}
+                </span>
+                <span className="font-mono" style={{ fontSize: '0.63rem', color: 'var(--text-muted)' }}>
+                  {isMr ? `चं:${itemAnalysis.houseFromMoon}` : `M${itemAnalysis.houseFromMoon}·L${itemAnalysis.houseFromLagna}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* ─── Active Transit Header Card ───────────────────────────────────── */}
+      {/* ─── Active Transit Detail Card + Flush Metrics Strip ──────────────── */}
       {activeAnalysis && (
-        <div className="card" style={{ padding: '1.35rem' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.15rem' }}>
-            {/* Left: Avatar & Identity */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-              <div
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--surface-overlay)',
-                  border: '1px solid var(--border-subtle)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  color: col,
-                  flexShrink: 0,
-                }}
-              >
-                <PlanetGlyph planet={selectedPlanet} size={26} color={col} />
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: col }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <div style={{ padding: '18px 20px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+              <div style={{ minWidth: 0, flex: '1 1 280px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <PlanetGlyph planet={selectedPlanet} size={22} color={col} />
+                  <h3 style={{ margin: 0, fontSize: '1.16rem', fontWeight: 700, color: col }}>
                     {formatPlanet(selectedPlanet)}
                   </h3>
-                  <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                     ({meta.english} / {meta.sanskrit})
                   </span>
-
-                  {/* Verdict Badge */}
                   <span
                     className={`badge ${
                       activeAnalysis.overallTransitVerdict === 'Favorable'
@@ -356,25 +332,19 @@ export default function CurrentSky({ chart }: Props) {
                   >
                     {activeAnalysis.overallTransitVerdictLabel}
                   </span>
-
-                  {/* Speed Tier Badge */}
                   <span className={`badge ${activeAnalysis.speedTier === 'Major Cycle' ? 'badge-gold' : 'badge-subtle'}`}>
                     {activeAnalysis.speedTierLabel}
                   </span>
-
-                  {/* Special Saturn Badges */}
                   {activeAnalysis.sadeSatiStatus?.isSadeSati && (
                     <span className="badge badge-crimson">
-                      <AlertTriangle size={12} /> {activeAnalysis.sadeSatiStatus.title}
+                      <AlertTriangle size={11} strokeWidth={1.75} /> {activeAnalysis.sadeSatiStatus.title}
                     </span>
                   )}
                   {activeAnalysis.dhaiyaStatus?.isDhaiya && (
                     <span className="badge badge-crimson">
-                      <AlertTriangle size={12} /> {activeAnalysis.dhaiyaStatus.title}
+                      <AlertTriangle size={11} strokeWidth={1.75} /> {activeAnalysis.dhaiyaStatus.title}
                     </span>
                   )}
-
-                  {/* Motion Badges */}
                   {activeAnalysis.isRetrograde && (
                     <span className="badge badge-violet">
                       ℞ {isMr ? 'वक्री' : 'Retrograde'}
@@ -382,91 +352,66 @@ export default function CurrentSky({ chart }: Props) {
                   )}
                 </div>
 
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
-                  <b>{formatSign(activeAnalysis.transitSign)}</b> · <span className="font-mono">{activeAnalysis.transitDegreeStr}</span> · {activeAnalysis.transitDignityDisplay}
+                <div className="font-mono" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '6px' }}>
+                  {formatSign(activeAnalysis.transitSign)} · {activeAnalysis.transitDegreeStr} · {activeAnalysis.transitDignityDisplay}
+                </div>
+              </div>
+
+              {/* Dual-Reference Compact Readout */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.78rem', minWidth: 210 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>{isMr ? 'चंद्र लग्नापासून' : 'From Moon'}</span>
+                  <span className="font-mono" style={{ fontWeight: 700, color: activeAnalysis.isBeneficFromMoon ? 'var(--semantic-supportive-fg)' : 'var(--semantic-challenging-fg)' }}>
+                    {isMr ? `भाव ${activeAnalysis.houseFromMoon}` : `H${activeAnalysis.houseFromMoon}`} ({activeAnalysis.isBeneficFromMoon ? (isMr ? 'शुभ' : 'Benefic') : (isMr ? 'सावधगिरी' : 'Caution')})
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>{isMr ? 'जन्म लग्नापासून' : 'From Lagna'}</span>
+                  <span className="font-mono" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {isMr ? `भाव ${activeAnalysis.houseFromLagna}` : `H${activeAnalysis.houseFromLagna}`}
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Right: Dual-Reference Quick Readout */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 220 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-overlay)', border: '1px solid var(--border-hairline)', padding: '0.45rem 0.75rem', borderRadius: 'var(--radius-xs)', fontSize: '0.78rem', gap: '0.75rem' }}>
-                <span style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <Moon size={11} /> {isMr ? 'चंद्र लग्नापासून' : 'From Natal Moon'}:
-                </span>
-                <span style={{ fontWeight: 700, color: activeAnalysis.isBeneficFromMoon ? 'var(--semantic-supportive-fg)' : 'var(--semantic-challenging-fg)' }}>
-                  {isMr ? `${activeAnalysis.houseFromMoon} वा भाव` : `House ${activeAnalysis.houseFromMoon}`}
-                  {' '}({activeAnalysis.isBeneficFromMoon ? (isMr ? 'शुभ' : 'Benefic') : (isMr ? 'सावधगिरी' : 'Caution')})
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-overlay)', border: '1px solid var(--border-hairline)', padding: '0.45rem 0.75rem', borderRadius: 'var(--radius-xs)', fontSize: '0.78rem', gap: '0.75rem' }}>
-                <span style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <Compass size={11} /> {isMr ? 'जन्म लग्नापासून' : 'From Natal Lagna'}:
-                </span>
-                <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {isMr ? `${activeAnalysis.houseFromLagna} वा भाव` : `House ${activeAnalysis.houseFromLagna}`}
-                </span>
-              </div>
-            </div>
+            <p style={{ margin: '12px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              {activeAnalysis.summary}
+            </p>
           </div>
 
-          {/* Quick Metrics Bar */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '0.75rem',
-              background: 'var(--surface-overlay)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.85rem 1rem',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isMr ? 'सक्रिय जीवनक्षेत्र (लग्न)' : 'Activated Domain (Lagna)'}
-              </div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+          <div className="kpi-strip kpi-strip--flush">
+            <div className="kpi-cell">
+              <div className="kpi-label">{isMr ? 'सक्रिय जीवनक्षेत्र' : 'Activated Domain'}</div>
+              <div className="kpi-value" style={{ fontSize: '0.88rem' }}>
                 {activeAnalysis.houseFromLagnaTitle}
               </div>
             </div>
 
-            <div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isMr ? 'शास्त्रीय गोचर (चंद्र)' : 'Classical Chandra Gochar'}
-              </div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: activeAnalysis.isBeneficFromMoon ? 'var(--semantic-supportive-fg)' : 'var(--semantic-neutral-fg)', marginTop: '0.15rem' }}>
+            <div className="kpi-cell">
+              <div className="kpi-label">{isMr ? 'चंद्र गोचर' : 'Chandra Gochar'}</div>
+              <div className="kpi-value" style={{ fontSize: '0.88rem', color: activeAnalysis.isBeneficFromMoon ? 'var(--semantic-supportive-fg)' : 'var(--semantic-neutral-fg)' }}>
                 {activeAnalysis.isBeneficFromMoon
-                  ? (isMr ? 'शास्त्रीय शुभ स्थान' : 'Classically Favorable House')
-                  : (isMr ? 'संयम व दक्षतेचे स्थान' : 'Requires Patience & Vigilance')}
+                  ? (isMr ? 'शास्त्रीय शुभ स्थान' : 'Favorable House')
+                  : (isMr ? 'संयम व दक्षता' : 'Patience & Vigilance')}
               </div>
             </div>
 
-            <div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isMr ? 'गोचर अवस्था' : 'Transit Dignity'}
-              </div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+            <div className="kpi-cell">
+              <div className="kpi-label">{isMr ? 'गोचर अवस्था' : 'Transit Dignity'}</div>
+              <div className="kpi-value" style={{ fontSize: '0.88rem' }}>
                 {activeAnalysis.transitDignityDisplay}
               </div>
             </div>
 
-            <div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isMr ? 'थेट जन्म ग्रह संबंध' : 'Active Natal Hits'}
-              </div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: activeAnalysis.natalHits.length > 0 ? 'var(--brand-400)' : 'var(--text-muted)', marginTop: '0.15rem' }}>
+            <div className="kpi-cell">
+              <div className="kpi-label">{isMr ? 'जन्म ग्रह संबंध' : 'Natal Hits'}</div>
+              <div className="kpi-value font-mono" style={{ fontSize: '0.88rem', color: activeAnalysis.natalHits.length > 0 ? 'var(--accent-fg)' : 'var(--text-muted)' }}>
                 {activeAnalysis.natalHits.length > 0
-                  ? `${activeAnalysis.natalHits.length} ${isMr ? 'थेट पैलू (युती/दृष्टी)' : 'Hits (Conjunction/Drishti)'}`
-                  : (isMr ? 'कोणतीही थेट दृष्टी नाही' : 'Independent (No Direct Hits)')}
+                  ? `${activeAnalysis.natalHits.length} ${isMr ? 'थेट पैलू' : 'Active'}`
+                  : (isMr ? 'कोणतेही नाही' : 'None')}
               </div>
             </div>
           </div>
-
-          {/* Narrative Summary */}
-          <p style={{ margin: '0.85rem 0 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            {activeAnalysis.summary}
-          </p>
         </div>
       )}
 
@@ -480,8 +425,8 @@ export default function CurrentSky({ chart }: Props) {
             onClick={() => setMobileColumnTab('supports')}
             className={`segmented-toggle-btn ${mobileColumnTab === 'supports' ? 'active-supports' : ''}`}
           >
-            <CheckCircle2 size={14} color="var(--semantic-supportive-fg)" />
-            <span>{isMr ? `अनुकूल प्रभाव (${activeAnalysis.supportiveEffects.length})` : `Where It Supports (${activeAnalysis.supportiveEffects.length})`}</span>
+            <CheckCircle2 size={14} strokeWidth={1.75} color="var(--semantic-supportive-fg)" />
+            <span>{isMr ? `अनुकूल (${activeAnalysis.supportiveEffects.length})` : `Supports (${activeAnalysis.supportiveEffects.length})`}</span>
           </button>
           <button
             type="button"
@@ -490,50 +435,45 @@ export default function CurrentSky({ chart }: Props) {
             onClick={() => setMobileColumnTab('caution')}
             className={`segmented-toggle-btn ${mobileColumnTab === 'caution' ? 'active-caution' : ''}`}
           >
-            <AlertTriangle size={14} color="var(--semantic-challenging-fg)" />
-            <span>{isMr ? `सावधगिरी क्षेत्रे (${activeAnalysis.cautionaryEffects.length})` : `Caution Areas (${activeAnalysis.cautionaryEffects.length})`}</span>
+            <AlertTriangle size={14} strokeWidth={1.75} color="var(--semantic-challenging-fg)" />
+            <span>{isMr ? `सावधगिरी (${activeAnalysis.cautionaryEffects.length})` : `Caution (${activeAnalysis.cautionaryEffects.length})`}</span>
           </button>
         </div>
       )}
 
-      {/* ─── Two-Column Benefic vs. Malefic Breakdown ─────────────────────── */}
+      {/* ─── Two-Column Supportive vs. Caution Hairline Lists ──────────────── */}
       {activeAnalysis && (
         <div
           className={`planet-balance-columns show-${mobileColumnTab}`}
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-            gap: '1.25rem',
+            gap: '16px',
             alignItems: 'start',
           }}
         >
-          {/* ─── LEFT COLUMN: Where Planet Supports You Right Now ─────────── */}
-          <div className="card balance-column balance-column--supports" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-hairline)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <CheckCircle2 size={17} color="var(--semantic-supportive-fg)" />
-                <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--semantic-supportive-fg)' }}>
+          <div className="card balance-column balance-column--supports">
+            <div className="card-header" style={{ marginBottom: '4px' }}>
+              <h4 className="card-title" style={{ margin: 0, color: 'var(--semantic-supportive-fg)' }}>
+                <CheckCircle2 size={15} strokeWidth={1.75} />
+                <span>
                   {isMr
-                    ? `सध्या ${formatPlanet(selectedPlanet)} चे शुभ व अनुकूल प्रभाव`
-                    : `Where Current ${formatPlanet(selectedPlanet)} Supports You (Benefic Effects)`}
-                </h4>
-              </div>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.25rem 0 0 0' }}>
-                {isMr
-                  ? 'सध्याच्या गोचर स्थितीमुळे तुमच्या जीवनात वाढ, गती व संरक्षण मिळणारी क्षेत्रे'
-                  : 'Specific life sectors where this transiting Graha brings growth, momentum, and favorable openings'}
-              </p>
+                    ? `सध्या ${formatPlanet(selectedPlanet)} चे शुभ प्रभाव`
+                    : `Where Current ${formatPlanet(selectedPlanet)} Supports You`}
+                </span>
+              </h4>
+              <span className="font-mono text-xs text-muted">{activeAnalysis.supportiveEffects.length}</span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div className="obs-list">
               {activeAnalysis.supportiveEffects.map((item, idx) => (
-                <div key={idx} className="balance-effect-item">
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                <div key={idx} className="obs-row">
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
                     {item.area}
                   </div>
-                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
                     {item.effect}
-                  </div>
+                  </p>
                   <div className="reason-tag">
                     <strong>{isMr ? 'गोचर कारण: ' : 'Gochar Reason: '}</strong>
                     {item.gocharReason}
@@ -543,33 +483,28 @@ export default function CurrentSky({ chart }: Props) {
             </div>
           </div>
 
-          {/* ─── RIGHT COLUMN: Where Planet Tests You Right Now ───────────── */}
-          <div className="card balance-column balance-column--caution" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-hairline)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <AlertTriangle size={17} color="var(--semantic-challenging-fg)" />
-                <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--semantic-challenging-fg)' }}>
+          <div className="card balance-column balance-column--caution">
+            <div className="card-header" style={{ marginBottom: '4px' }}>
+              <h4 className="card-title" style={{ margin: 0, color: 'var(--semantic-challenging-fg)' }}>
+                <AlertTriangle size={15} strokeWidth={1.75} />
+                <span>
                   {isMr
                     ? `सध्या ${formatPlanet(selectedPlanet)} चे सावधगिरीचे पैलू`
-                    : `Where Current ${formatPlanet(selectedPlanet)} Tests You (Caution Areas)`}
-                </h4>
-              </div>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.25rem 0 0 0' }}>
-                {isMr
-                  ? 'सध्याच्या गोचरामुळे संयम, शिस्त व सावधगिरी बाळगण्याची क्षेत्रे'
-                  : 'Friction points and life spheres demanding conscious patience, discipline, and tactical care'}
-              </p>
+                    : `Where Current ${formatPlanet(selectedPlanet)} Tests You`}
+                </span>
+              </h4>
+              <span className="font-mono text-xs text-muted">{activeAnalysis.cautionaryEffects.length}</span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div className="obs-list">
               {activeAnalysis.cautionaryEffects.map((item, idx) => (
-                <div key={idx} className="balance-effect-item">
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                <div key={idx} className="obs-row">
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
                     {item.area}
                   </div>
-                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
                     {item.effect}
-                  </div>
+                  </p>
                   <div className="reason-tag">
                     <strong>{isMr ? 'गोचर कारण: ' : 'Gochar Reason: '}</strong>
                     {item.gocharReason}
@@ -581,56 +516,52 @@ export default function CurrentSky({ chart }: Props) {
         </div>
       )}
 
-      {/* ─── Live Transit-to-Natal Direct Hits & Drishtis Panel ──────────── */}
+      {/* ─── Live Transit-to-Natal Direct Hits ────────────────────────────── */}
       {activeAnalysis && (
         <div className="card">
-          <div style={{ marginBottom: '1rem' }}>
-            <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Eye size={17} color="var(--brand-400)" />
+          <div className="card-header" style={{ marginBottom: '4px' }}>
+            <h4 className="card-title" style={{ margin: 0 }}>
+              <Eye size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
               <span>
                 {isMr
-                  ? `थेट गोचर व जन्मकुंडली संबंध (युती व पराशरी दृष्टी)`
-                  : `Live Transit-to-Natal Direct Hits & Parashari Drishtis`}
+                  ? `थेट गोचर व जन्मकुंडली संबंध (युती व दृष्टी)`
+                  : `Live Transit-to-Natal Hits & Drishtis`}
               </span>
             </h4>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.25rem 0 0 0' }}>
-              {isMr
-                ? `गोचर ${formatPlanet(selectedPlanet)} थेट जन्मकालीन ग्रहांवरून जात आहे का किंवा त्यांच्यावर दृष्टी टाकत आहे का याचे अचूक विश्लेषण.`
-                : `Active conjunctions and classical Parashari aspects between currently transiting ${formatPlanet(selectedPlanet)} and your birth chart planets.`}
-            </p>
+            <span className="font-mono text-xs text-muted">{activeAnalysis.natalHits.length}</span>
           </div>
 
           {activeAnalysis.natalHits.length === 0 ? (
-            <div className="balance-effect-item" style={{ color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: 1.55 }}>
+            <p style={{ margin: '10px 0 0', color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: 1.58 }}>
               {isMr
-                ? `कोणतीही थेट युती किंवा पराशरी दृष्टी नाही — गोचर ${formatPlanet(selectedPlanet)} सध्या तुमच्या जन्मकालीन ग्रहांना थेट स्पर्श न करता स्वतंत्रपणे कार्य करत आहे.`
-                : `No direct cross-planetary aspects or conjunctions active right now — transiting ${formatPlanet(selectedPlanet)} is operating autonomously without direct aspectual pressure on your birth planets.`}
-            </div>
+                ? `कोणतीही थेट युती किंवा दृष्टी नाही — गोचर ${formatPlanet(selectedPlanet)} सध्या स्वतंत्रपणे कार्य करत आहे.`
+                : `No direct cross-planetary aspects active right now — transiting ${formatPlanet(selectedPlanet)} operates independently.`}
+            </p>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
+            <div className="obs-list">
               {activeAnalysis.natalHits.map((hit, idx) => (
-                <div key={idx} className="balance-effect-item">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem' }}>
-                    <span style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-primary)' }}>
+                <div key={idx} className="obs-row">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '4px' }}>
+                    <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
                       {hit.title}
                     </span>
                     <span className={`badge ${hit.isSupportive ? 'badge-supportive' : 'badge-challenging'}`}>
                       {hit.isSupportive ? (
                         <>
-                          <Check size={11} />
-                          <span>{isMr ? 'शुभ प्रभाव' : 'Supportive Hit'}</span>
+                          <Check size={11} strokeWidth={1.75} />
+                          <span>{isMr ? 'शुभ प्रभाव' : 'Supportive'}</span>
                         </>
                       ) : (
                         <>
-                          <AlertTriangle size={11} />
-                          <span>{isMr ? 'दबाव / आव्हान' : 'Pressure / Challenge'}</span>
+                          <AlertTriangle size={11} strokeWidth={1.75} />
+                          <span>{isMr ? 'दबाव / आव्हान' : 'Pressure'}</span>
                         </>
                       )}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
                     {hit.description}
-                  </div>
+                  </p>
                 </div>
               ))}
             </div>
@@ -638,21 +569,20 @@ export default function CurrentSky({ chart }: Props) {
         </div>
       )}
 
-      {/* ─── Collapsible 9-Planet Full Sky Overview Table ─────────────────── */}
-      <div className="accordion-card">
+      {/* ─── Collapsible 9-Planet Gochar Table (Flush) ────────────────────── */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <button
           type="button"
           className="accordion-trigger"
           aria-expanded={showFullTable}
           onClick={() => setShowFullTable(prev => !prev)}
+          style={{ padding: '14px 20px' }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Table size={16} color="var(--brand-400)" />
-            <span style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-              {isMr ? 'सर्व ९ ग्रहांचे गोचर एकत्रित कोष्टक' : 'Complete 9-Planet Gochar Reference Table'}
-            </span>
+          <span className="card-title">
+            <Table size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+            <span>{isMr ? 'सर्व ९ ग्रहांचे गोचर एकत्रित कोष्टक' : '9-Planet Gochar Reference Table'}</span>
           </span>
-          <span style={{ fontSize: '0.8rem', color: 'var(--brand-400)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
             {showFullTable ? (
               <>
                 <ChevronUp size={14} />
@@ -661,24 +591,24 @@ export default function CurrentSky({ chart }: Props) {
             ) : (
               <>
                 <ChevronDown size={14} />
-                <span>{isMr ? 'सर्व पाहा' : 'View All'}</span>
+                <span>{isMr ? 'सर्व पाहा' : 'Expand'}</span>
               </>
             )}
           </span>
         </button>
 
         {showFullTable && (
-          <div className="accordion-body fade-in" style={{ paddingTop: '0.75rem', overflowX: 'auto' }}>
+          <div className="fade-in" style={{ borderTop: '1px solid var(--border-hairline)', overflowX: 'auto' }}>
             <table className="data-table">
               <thead>
                 <tr>
                   <th className="sticky-col-1">{isMr ? 'ग्रह' : 'Planet'}</th>
                   <th>{isMr ? 'गोचर रास' : 'Transit Sign'}</th>
-                  <th>{isMr ? 'चंद्र लग्न भाव' : 'From Moon'}</th>
-                  <th>{isMr ? 'जन्म लग्न भाव' : 'From Lagna'}</th>
-                  <th>{isMr ? 'गोचर प्रतिष्ठा' : 'Dignity'}</th>
-                  <th>{isMr ? 'गोचर प्रकार' : 'Speed Tier'}</th>
-                  <th>{isMr ? 'एकूण फलादेश' : 'Verdict'}</th>
+                  <th>{isMr ? 'चंद्र भाव' : 'From Moon'}</th>
+                  <th>{isMr ? 'लग्न भाव' : 'From Lagna'}</th>
+                  <th>{isMr ? 'अवस्था' : 'Dignity'}</th>
+                  <th>{isMr ? 'प्रकार' : 'Tier'}</th>
+                  <th>{isMr ? 'फलादेश' : 'Verdict'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -695,7 +625,7 @@ export default function CurrentSky({ chart }: Props) {
                       }}
                     >
                       <td className="sticky-col-1" style={{ fontWeight: 700, color: pCol, whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <PlanetGlyph planet={p} size={14} color={pCol} />
                           <span>{formatPlanet(p)}</span>
                           {item.isRetrograde && <span style={{ color: 'var(--violet-300)', fontSize: '0.7rem' }}>℞</span>}
@@ -704,16 +634,16 @@ export default function CurrentSky({ chart }: Props) {
                       <td>{formatSign(item.transitSign)}</td>
                       <td>
                         <span className="font-mono" style={{ fontWeight: 600, color: item.isBeneficFromMoon ? 'var(--semantic-supportive-fg)' : 'var(--semantic-challenging-fg)' }}>
-                          {isMr ? `${item.houseFromMoon} वा भाव` : `H${item.houseFromMoon}`}
+                          {isMr ? `भा${item.houseFromMoon}` : `H${item.houseFromMoon}`}
                         </span>
                       </td>
                       <td className="font-mono" style={{ color: 'var(--text-secondary)' }}>
-                        {isMr ? `${item.houseFromLagna} वा भाव` : `H${item.houseFromLagna}`}
+                        {isMr ? `भा${item.houseFromLagna}` : `H${item.houseFromLagna}`}
                       </td>
                       <td>{item.transitDignityDisplay}</td>
                       <td>
-                        <span style={{ fontSize: '0.76rem', color: item.speedTier === 'Major Cycle' ? 'var(--brand-400)' : 'var(--text-muted)', fontWeight: 600 }}>
-                          {item.speedTier === 'Major Cycle' ? (isMr ? 'दीर्घकालीन' : 'Major') : (isMr ? 'अल्पकालीन' : 'Trigger')}
+                        <span style={{ fontSize: '0.74rem', color: item.speedTier === 'Major Cycle' ? 'var(--accent-fg)' : 'var(--text-muted)', fontWeight: 600 }}>
+                          {item.speedTier === 'Major Cycle' ? (isMr ? 'दीर्घकालीन' : 'Major') : (isMr ? 'अल्पकालीन' : 'Fast')}
                         </span>
                       </td>
                       <td>
@@ -738,10 +668,10 @@ export default function CurrentSky({ chart }: Props) {
         )}
       </div>
 
-      <p className="text-xs text-muted mt-2" style={{ lineHeight: 1.6, textAlign: 'center', maxWidth: 800, marginInline: 'auto' }}>
+      <p className="text-xs text-muted" style={{ lineHeight: 1.6, textAlign: 'center', maxWidth: 760, margin: '0 auto' }}>
         {isMr
-          ? 'गोचर फलादेश शास्त्रीय बृहत् पराशर होराशास्त्र (BPHS) आणि फलदीपिका नियमांवर आधारित आहेत. चंद्र लग्न हे गोचर फळांसाठी मुख्य मानले जाते, तर जन्म लग्न हे घटना प्रत्यक्ष कुठे घडतील हे निश्चित करते.'
-          : 'Transit (Gochar) effects are computed in strict accordance with Maharishi Parashara and Phaladeepika principles. Chandra Lagna (Natal Moon) determines the quality of psychological and material experience, while Janma Lagna anchors the physical house activated.'}
+          ? 'गोचर फलादेश बृहत् पराशर होराशास्त्र (BPHS) व फलदीपिका नियमांवर आधारित आहेत.'
+          : 'Gochar computed via Parashara & Phaladeepika principles — Chandra Lagna governs experience quality; Janma Lagna anchors the activated house.'}
       </p>
     </div>
   );

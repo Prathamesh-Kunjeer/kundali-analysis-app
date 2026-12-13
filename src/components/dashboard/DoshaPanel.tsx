@@ -22,8 +22,9 @@ export default function DoshaPanel({ chart }: Props) {
   };
 
   return (
-    <div className="fade-in">
-      <div className="kpi-strip kpi-strip--3" style={{ marginBottom: '1.25rem' }}>
+    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* Unified 3-Column Dosha Status Strip */}
+      <div className="kpi-strip kpi-strip--3">
         {doshas.map(d => {
           const name = isMr ? (d.nameMr || d.name) : d.name;
           const isActive = d.isPresent && !d.isCancelled;
@@ -31,7 +32,7 @@ export default function DoshaPanel({ chart }: Props) {
             ? (isMr ? 'दोष नाही' : 'Not Present')
             : d.isCancelled
             ? (isMr ? 'दोषभंग (निवारित)' : 'Cancelled')
-            : (isMr ? `दोष उपस्थित — ${getSeverityLabel(d.severity)}` : `Present — ${d.severity}`);
+            : (isMr ? `उपस्थित — ${getSeverityLabel(d.severity)}` : `Present — ${d.severity}`);
 
           return (
             <div key={d.id} className="kpi-cell">
@@ -39,7 +40,7 @@ export default function DoshaPanel({ chart }: Props) {
               <div
                 className="kpi-value"
                 style={{
-                  fontSize: '0.96rem',
+                  fontSize: '0.94rem',
                   color: isActive ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)',
                 }}
               >
@@ -50,9 +51,10 @@ export default function DoshaPanel({ chart }: Props) {
         })}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+      {/* Unified Flat Hairline Accordion List */}
+      <div className="dasha-accordion-list">
         {doshas.map(d => (
-          <DoshaCard
+          <DoshaRow
             key={d.id}
             dosha={d}
             isExpanded={expanded === d.id}
@@ -66,7 +68,7 @@ export default function DoshaPanel({ chart }: Props) {
   );
 }
 
-function DoshaCard({
+function DoshaRow({
   dosha,
   isExpanded,
   onToggle,
@@ -93,23 +95,23 @@ function DoshaCard({
   const renderBadgeContent = () => {
     if (!dosha.isPresent) {
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-          <CheckCircle2 size={11} />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <CheckCircle2 size={11} strokeWidth={1.75} />
           <span>{isMr ? 'दोष नाही' : 'Not Present'}</span>
         </span>
       );
     }
     if (dosha.isCancelled) {
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-          <ShieldCheck size={11} />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <ShieldCheck size={11} strokeWidth={1.75} />
           <span>{isMr ? 'दोषभंग' : 'Cancelled'}</span>
         </span>
       );
     }
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-        <AlertTriangle size={11} />
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <AlertTriangle size={11} strokeWidth={1.75} />
         <span>{isMr ? `${getSeverityLabel(dosha.severity)} तीव्रता` : `${dosha.severity} Severity`}</span>
       </span>
     );
@@ -121,18 +123,19 @@ function DoshaCard({
   const remedies = isMr ? (dosha.remediesMr || dosha.remedies) : dosha.remedies;
 
   return (
-    <div className="accordion-card">
+    <div className={`dasha-accordion-item ${isActive ? 'is-current' : ''}`}>
       <button
         type="button"
         className="accordion-trigger"
         aria-expanded={isExpanded}
         onClick={onToggle}
+        style={{ padding: '15px 18px' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', minWidth: 0 }}>
           <span style={{ fontWeight: 700, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
             {name}
           </span>
-          <span className={`badge ${badgeClass}`} style={{ fontSize: '0.7rem' }}>
+          <span className={`badge ${badgeClass}`} style={{ fontSize: '0.68rem' }}>
             {renderBadgeContent()}
           </span>
         </div>
@@ -140,7 +143,7 @@ function DoshaCard({
           color: 'var(--text-muted)',
           transition: 'transform 0.2s',
           transform: isExpanded ? 'rotate(180deg)' : 'none',
-          padding: '0.2rem',
+          padding: '2px',
           display: 'flex',
           alignItems: 'center',
           flexShrink: 0,
@@ -150,10 +153,19 @@ function DoshaCard({
       </button>
 
       {isExpanded && (
-        <div className="accordion-body fade-in">
-          {/* Description */}
-          <div style={{ background: 'var(--surface-overlay)', border: '1px solid var(--border-subtle)', padding: '0.8rem 0.95rem', borderRadius: 'var(--radius-sm)', marginBottom: '0.75rem' }}>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
+        <div
+          className="fade-in"
+          style={{
+            borderTop: '1px solid var(--border-hairline)',
+            padding: '16px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+          }}
+        >
+          {/* Analysis */}
+          <div className="editorial-callout">
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '4px' }}>
               {isMr ? 'सखोल विश्लेषण' : 'Analysis'}
             </div>
             <p className="editorial-text" style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -161,33 +173,27 @@ function DoshaCard({
             </p>
           </div>
 
-          {/* Effects */}
-          <div style={{
-            background: isActive ? 'var(--semantic-challenging-bg)' : 'var(--semantic-supportive-bg)',
-            border: `1px solid ${isActive ? 'var(--semantic-challenging-border)' : 'var(--semantic-supportive-border)'}`,
-            borderRadius: 'var(--radius-sm)',
-            padding: '0.8rem 0.95rem',
-            marginBottom: (cancellations.length > 0 || remedies.length > 0) ? '0.75rem' : 0,
-          }}>
+          {/* Effects / Status */}
+          <div className={`editorial-callout ${isActive ? 'editorial-callout--challenging' : 'editorial-callout--supportive'}`}>
             <div style={{
-              fontSize: '0.7rem',
+              fontSize: '0.68rem',
               color: isActive ? 'var(--semantic-challenging-fg)' : 'var(--semantic-supportive-fg)',
               fontWeight: 700,
               letterSpacing: '0.05em',
               textTransform: 'uppercase',
-              marginBottom: '0.3rem',
+              marginBottom: '4px',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.35rem',
+              gap: '5px',
             }}>
               {isActive ? (
                 <>
-                  <AlertTriangle size={12} />
+                  <AlertTriangle size={12} strokeWidth={1.75} />
                   <span>{isMr ? 'संभाव्य प्रभाव व फळ' : 'Effects'}</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 size={12} />
+                  <CheckCircle2 size={12} strokeWidth={1.75} />
                   <span>{isMr ? 'सद्यस्थिती' : 'Status'}</span>
                 </>
               )}
@@ -199,15 +205,15 @@ function DoshaCard({
 
           {/* Cancellations */}
           {cancellations.length > 0 && (
-            <div style={{ marginBottom: remedies.length > 0 ? '0.75rem' : 0, padding: '0.25rem 0.1rem' }}>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.45rem' }}>
+            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-hairline)' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '8px' }}>
                 {isMr ? 'लागू झालेले दोषभंग व परिहार नियम' : 'Cancellation Rules Applied'}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {cancellations.map((c, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
-                    <Check size={14} style={{ color: 'var(--semantic-supportive-fg)', flexShrink: 0, marginTop: '0.18rem' }} />
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{c}</span>
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <Check size={13} strokeWidth={2} style={{ color: 'var(--semantic-supportive-fg)', flexShrink: 0, marginTop: '3px' }} />
+                    <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>{c}</span>
                   </div>
                 ))}
               </div>
@@ -216,16 +222,18 @@ function DoshaCard({
 
           {/* Remedies */}
           {remedies.length > 0 && (
-            <div style={{ background: 'var(--surface-overlay)', border: '1px solid var(--border-brand)', borderRadius: 'var(--radius-sm)', padding: '0.8rem 0.95rem' }}>
-              <div style={{ fontSize: '0.7rem', color: 'var(--brand-400)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Leaf size={12} />
-                <span>{isMr ? 'पारंपरिक वैदिक उपाय' : 'Remedies'}</span>
+            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-hairline)' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--accent-fg)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Leaf size={12} strokeWidth={1.75} />
+                <span>{isMr ? 'पारंपरिक वैदिक उपाय' : 'Traditional Remedies'}</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {remedies.map((r, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
-                    <span style={{ color: 'var(--brand-400)', fontSize: '0.8rem', flexShrink: 0, marginTop: '0.1rem' }}>•</span>
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{r}</span>
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <span className="font-mono" style={{ color: 'var(--accent-fg)', fontSize: '0.74rem', flexShrink: 0, marginTop: '2px' }}>
+                      0{i + 1}
+                    </span>
+                    <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>{r}</span>
                   </div>
                 ))}
               </div>

@@ -6,13 +6,12 @@ import { useLanguage } from '../../context/LanguageContext';
 import { getTranslation } from '../../translations';
 import { usePlanetColors } from '../../utils/planetColors';
 import { PlanetGlyph } from '../common/AstrologicalGlyphs';
-import { Search, Eye, Inbox, MapPin, Landmark, Flame, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { Eye, Inbox, Flame, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface Props { chart: KundaliChart }
 
 const PLANETS: Planet[] = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 
-// Natural malefics / benefics for quick influence assessment
 const NATURAL_MALEFICS = new Set(['Saturn','Mars','Rahu','Ketu','Sun']);
 const NATURAL_BENEFICS = new Set(['Jupiter','Venus','Mercury','Moon']);
 
@@ -34,7 +33,6 @@ function influenceOf(
     ? (getTranslation('mr', `planet.${fromPlanet}`) || PLANET_LABELS[fromPlanet]?.sanskrit || fromPlanet)
     : PLANET_LABELS[fromPlanet].english;
 
-  // Yogakaraka = highly supportive
   if (fnRole === 'Yogakaraka') return {
     label: isMr ? 'अनुकूल' : 'Supportive',
     color: 'var(--semantic-supportive-fg)',
@@ -44,7 +42,6 @@ function influenceOf(
       ? `${pName} हा तुमच्या लग्नासाठी विशेष शुभ (योगकारक) ग्रह असल्याने त्याची दृष्टी पोषक व लाभदायक ठरते.`
       : `${pName} is a special activating planet (Yogakaraka) for your rising sign and is naturally supportive here.`,
   };
-  // Strong natural benefic
   if (isNatBenefic && fnRole === 'Benefic' && strength !== 'Weak') return {
     label: isMr ? 'अनुकूल' : 'Supportive',
     color: 'var(--semantic-supportive-fg)',
@@ -54,7 +51,6 @@ function influenceOf(
       ? `${pName} हा नैसर्गिक शुभ ग्रह असून लग्नाला अनुकूल असल्याने त्याची दृष्टी रचनात्मक व शुभ मानली जाते.`
       : `${pName} is a natural benefic with a supportive role for your Lagna. Its influence tends to be constructive.`,
   };
-  // Weak natural benefic
   if (isNatBenefic && strength === 'Weak') return {
     label: isMr ? 'मिश्र' : 'Mixed',
     color: 'var(--semantic-neutral-fg)',
@@ -64,7 +60,6 @@ function influenceOf(
       ? `${pName} हा नैसर्गिक शुभ ग्रह असला तरी कुंडलीत काहीसा कमजोर असल्याने दृष्टीचा प्रभाव मध्यम राहतो.`
       : `${pName} is naturally supportive but is somewhat weakened in this chart, making its influence inconsistent.`,
   };
-  // Natural malefic, functional benefic
   if (isNatMalefic && fnRole === 'Benefic' && strength === 'Strong') return {
     label: isMr ? 'मिश्र' : 'Mixed',
     color: 'var(--semantic-neutral-fg)',
@@ -74,7 +69,6 @@ function influenceOf(
       ? `${pName} नैसर्गिक क्रूर ग्रह असला तरी लग्नासाठी शुभकारक असल्याने शिस्त व परिश्रमातून उत्तम फळ देतो.`
       : `${pName} is naturally a challenging planet, but its functional role here is positive. Results are mixed — discipline and pressure can ultimately be productive.`,
   };
-  // Functional malefic, afflicted
   if (fnRole === 'Malefic' && analysis?.isAfflicted) return {
     label: isMr ? 'आव्हानात्मक' : 'Challenging',
     color: 'var(--semantic-challenging-fg)',
@@ -84,7 +78,6 @@ function influenceOf(
       ? `${pName} लग्नासाठी आव्हानात्मक भूमिकेत असून अडचणीत असल्याने संबंधित भावावर ताण निर्माण करू शकतो.`
       : `${pName} plays a challenging functional role for your Lagna and is itself under difficult influences, amplifying its pressure on whatever it aspects.`,
   };
-  // Natural malefic, functional malefic
   if (isNatMalefic && fnRole === 'Malefic') return {
     label: isMr ? 'आव्हानात्मक' : 'Challenging',
     color: 'var(--semantic-challenging-fg)',
@@ -94,7 +87,6 @@ function influenceOf(
       ? `${pName} या पत्रिकेत क्रूर भूमिकेत असल्याने संबंधित भावात विलंब, परीक्षा किंवा कठोर परिश्रम आणू शकतो.`
       : `${pName} is both a natural and functional malefic here. Its aspects tend to create pressure, delays, or tests in the areas it touches.`,
   };
-  // Default: mixed
   return {
     label: isMr ? 'मिश्र' : 'Mixed',
     color: 'var(--semantic-neutral-fg)',
@@ -126,9 +118,9 @@ const HOUSE_THEMES_MR: Record<number, string> = {
   11:'उत्पन्न, लाभ व मित्रपरिवार', 12:'अध्यात्म, खर्च व परदेश गमन',
 };
 
-// ─── Single aspect card ───────────────────────────────────────────────────────
+// ─── Single aspect row (flat hairline-divided) ────────────────────────────────
 
-function AspectCard({
+function AspectRow({
   aspect, chart, direction,
 }: { aspect: AspectRelation; chart: KundaliChart; direction: 'cast' | 'received' }) {
   const { language, t, formatPlanet, formatSign } = useLanguage();
@@ -141,7 +133,6 @@ function AspectCard({
   const targetSign   = targetHouse?.sign ?? '—';
   const inf = influenceOf(aspect.fromPlanet, chart, language);
 
-  // Readable offset label
   const offsetLabels: Record<number,string> = {
     7: language === 'mr' ? '७ वी (समोरासमोर)' : '7th (opposite)',
     4: language === 'mr' ? '४ थी' : '4th',
@@ -158,35 +149,33 @@ function AspectCard({
   const houseTheme = language === 'mr' ? HOUSE_THEMES_MR[target] : HOUSE_THEMES_EN[target];
 
   return (
-    <div className="card" style={{ padding: '1rem 1.2rem', marginBottom: '0.75rem' }}>
-      {/* Visual Relationship Flow */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.6rem' }}>
-        <div className="aspect-flow">
-          <span className="aspect-node" style={{ color: PC[aspect.fromPlanet] }}>
-            <PlanetGlyph planet={aspect.fromPlanet} size={13} color={PC[aspect.fromPlanet]} />
+    <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-hairline)' }}>
+      {/* Clean Inline Relationship Flow */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+        <div className="aspect-inline-flow">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: PC[aspect.fromPlanet] }}>
+            <PlanetGlyph planet={aspect.fromPlanet} size={14} color={PC[aspect.fromPlanet]} />
             <span>{fromLabel}</span>
           </span>
 
-          <ArrowRight size={14} color="var(--text-muted)" />
+          <ArrowRight size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
 
-          <span className="aspect-node" style={{ color: 'var(--text-primary)' }}>
-            <MapPin size={12} color="var(--brand-400)" />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-primary)' }}>
             <span className="font-mono">H{target}</span>
-            <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>({formatSign(targetSign)})</span>
+            <span style={{ color: 'var(--text-muted)', fontWeight: 500, fontSize: '0.82rem' }}>({formatSign(targetSign)})</span>
           </span>
 
           {targetPlanet && (
             <>
-              <ArrowRight size={14} color="var(--text-muted)" />
-              <span className="aspect-node" style={{ color: PC[targetPlanet] }}>
-                <PlanetGlyph planet={targetPlanet} size={13} color={PC[targetPlanet]} />
+              <ArrowRight size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: PC[targetPlanet] }}>
+                <PlanetGlyph planet={targetPlanet} size={14} color={PC[targetPlanet]} />
                 <span>{formatPlanet(targetPlanet)}</span>
               </span>
             </>
           )}
         </div>
 
-        {/* Influence badge */}
         <span
           className="badge"
           style={{ background: inf.bg, color: inf.color, border: `1px solid ${inf.border}`, flexShrink: 0 }}
@@ -196,39 +185,40 @@ function AspectCard({
       </div>
 
       {/* House Theme */}
-      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-        <Landmark size={12} />
-        <span><b>{language === 'mr' ? 'प्रभावित क्षेत्र: ' : 'Governs: '}</b>{houseTheme ?? `house ${target} themes`}</span>
+      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
+        <strong style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+          {language === 'mr' ? 'प्रभावित क्षेत्र: ' : 'Governs: '}
+        </strong>
+        {houseTheme ?? `house ${target} themes`}
       </div>
 
-      {/* Why the influence is what it is */}
-      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: '0.2rem' }}>
+      {/* Explanation */}
+      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
         {targetPlanet && direction === 'cast'
           ? (language === 'mr'
               ? `${fromLabel} ग्रह या दृष्टीद्वारे ${formatPlanet(targetPlanet)} ग्रहावर थेट प्रभाव टाकतो. `
               : `${fromLabel} directly influences ${formatPlanet(targetPlanet)} through this aspect. `)
           : ''}
         {inf.why}
-      </div>
+      </p>
 
-      {/* Technical expandable */}
+      {/* Quiet technical disclosure */}
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="btn btn-ghost"
-        style={{ marginTop: '0.55rem', fontSize: '0.74rem', minHeight: 28, padding: '2px 8px' }}
+        className="quiet-link-btn"
+        style={{ marginTop: '8px', padding: '2px 0', fontSize: '0.74rem' }}
       >
         {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         <span>{open ? t('common.hideTechnical') : t('common.technicalDetails')}</span>
       </button>
+
       {open && (
-        <div style={{
-          marginTop: '0.5rem', padding: '0.55rem 0.75rem',
-          background: 'var(--surface-overlay)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-xs)', fontSize: '0.78rem',
-        }}>
+        <div className="editorial-callout fade-in" style={{ marginTop: '8px', fontSize: '0.78rem' }}>
           <div className="info-row"><span className="label">{language === 'mr' ? 'दृष्टी नियम' : 'Aspect rule'}</span><span className="value">{aspect.rule}</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'दृष्टी टाकणारा ग्रह' : 'From planet'}</span><span className="value">{fromLabel} ({formatSign(fromSign)}, {language === 'mr' ? 'भाव' : 'House'} {fromHouse})</span></div>
-          <div className="info-row"><span className="label">{language === 'mr' ? 'दृष्टी अंतर' : 'House offset'}</span><span className="value">{offsetLabels[aspect.houseOffset] ?? aspect.houseOffset + 'th'}</span></div>
+          <div className="info-row"><span className="label">{language === 'mr' ? 'दृष्टी टाकणारा ग्रह' : 'From planet'}</span><span className="value">{fromLabel} ({formatSign(fromSign)}, {language === 'mr' ? 'भाव' : 'H'}{fromHouse})</span></div>
+          <div className="info-row"><span className="label">{language === 'mr' ? 'दृष्टी अंतर' : 'House offset'}</span><span className="value font-mono">{offsetLabels[aspect.houseOffset] ?? aspect.houseOffset + 'th'}</span></div>
           <div className="info-row"><span className="label">{t('common.strength')}</span><span className="value">{aspect.strength}</span></div>
           <div className="info-row"><span className="label">{language === 'mr' ? 'कार्यात्मक स्वभाव' : 'Functional role'}</span><span className="value">{chart.planetAnalysis[aspect.fromPlanet]?.functionalNature ?? '—'}</span></div>
         </div>
@@ -250,149 +240,164 @@ export default function DrishtiExplorer({ chart }: Props) {
 
   const given    = aspectsGivenBy(selected, aspects);
   const received = aspectsReceivedBy(selected, aspects);
-
   const displayed = view === 'cast' ? given : received;
+  const isMr = language === 'mr';
 
   return (
-    <div className="fade-in">
-      {/* Page header */}
-      <div className="card" style={{ marginBottom:'1rem' }}>
-        <div className="card-title mb-2" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-          <Search size={16} color="var(--brand-400)" />
-          <span>{language === 'mr' ? 'ग्रह दृष्टी विश्लेषण (Drishti Explorer)' : 'Drishti Explorer'}</span>
-        </div>
-        <p style={{ fontSize:'0.83rem', color:'var(--text-muted)', lineHeight:1.6, margin:0 }}>
-          {language === 'mr'
-            ? 'ज्योतिषात दृष्टी म्हणजे ग्रहाचा दुसऱ्या भावावर किंवा ग्रहावर पडणारा प्रभाव. कोणत्याही ग्रहाची दृष्टी पाहण्यासाठी खालील ग्रह निवडा.'
-            : 'Drishti means "gaze" or "aspect" — a planet\'s influence on a house or another planet. Select any planet to see what it influences, and what influences it. No astrology knowledge needed.'}
-        </p>
-      </div>
+    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* Consolidated Header + Direction Switcher + Flush 9-Planet Matrix */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            padding: '16px 20px',
+          }}
+        >
+          <div>
+            <h2 style={{ fontSize: '1.08rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
+              {isMr ? 'ग्रह दृष्टी विश्लेषण (Drishti)' : 'Drishti Explorer'}
+            </h2>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '3px 0 0' }}>
+              {isMr ? 'कोणत्याही ग्रहाने दिलेली व त्याच्यावर पडलेली शास्त्रीय पराशरी दृष्टी.' : 'Classical Parashari planetary aspects cast and received.'}
+            </p>
+          </div>
 
-      {/* View toggle */}
-      <div style={{ display:'flex', gap:'0.6rem', marginBottom:'1rem', flexWrap:'wrap', alignItems:'center' }}>
-        <span style={{ fontSize:'0.82rem', color:'var(--text-muted)', fontWeight:500 }}>
-          {language === 'mr' ? 'पाहण्यासाठी निवडा:' : 'View:'}
-        </span>
-        <div className="segmented-control" role="group" aria-label="Drishti direction">
-          <button
-            type="button"
-            className={`segmented-btn ${view === 'cast' ? 'active' : ''}`}
-            aria-pressed={view === 'cast'}
-            onClick={() => setView('cast')}
-          >
-            <Eye size={13} />
-            <span>{language === 'mr' ? 'ग्रहाने दिलेली दृष्टी (CAST)' : 'Drishti CAST by a planet'}</span>
-          </button>
-          <button
-            type="button"
-            className={`segmented-btn ${view === 'received' ? 'active' : ''}`}
-            aria-pressed={view === 'received'}
-            onClick={() => setView('received')}
-          >
-            <Inbox size={13} />
-            <span>{language === 'mr' ? 'ग्रहावर पडलेली दृष्टी (RECEIVED)' : 'Drishti RECEIVED by a planet'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Planet selector */}
-      <div className="planet-selector-rail" style={{ marginBottom:'1.1rem' }} role="tablist" aria-label="Select planet">
-        {PLANETS.map(p => {
-          const pPos = planets[p];
-          const isSelected = p === selected;
-          return (
+          <div className="segmented-control" role="group" aria-label="Drishti direction">
             <button
               type="button"
-              key={p}
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setSelected(p)}
-              className={`planet-selector-tab ${isSelected ? 'active' : ''}`}
-              style={isSelected ? { borderColor: PC[p], color: PC[p] } : undefined}
+              className={`segmented-btn ${view === 'cast' ? 'active' : ''}`}
+              aria-pressed={view === 'cast'}
+              onClick={() => setView('cast')}
             >
-              <PlanetGlyph planet={p} size={15} color={isSelected ? PC[p] : 'var(--text-muted)'} />
-              <span>{formatPlanet(p)}</span>
-              <span className="font-mono" style={{ fontSize:'0.7rem', color:'var(--text-muted)', fontWeight: 500 }}>
-                {language === 'mr' ? `भा${pPos.house}` : `H${pPos.house}`}
-              </span>
+              <Eye size={13} strokeWidth={1.75} />
+              <span>{isMr ? 'दिलेली दृष्टी' : 'Cast'}</span>
             </button>
-          );
-        })}
-      </div>
+            <button
+              type="button"
+              className={`segmented-btn ${view === 'received' ? 'active' : ''}`}
+              aria-pressed={view === 'received'}
+              onClick={() => setView('received')}
+            >
+              <Inbox size={13} strokeWidth={1.75} />
+              <span>{isMr ? 'पडलेली दृष्टी' : 'Received'}</span>
+            </button>
+          </div>
+        </div>
 
-      {/* Selected planet summary */}
-      <div className="card" style={{ padding:'0.95rem 1.15rem', marginBottom:'1.1rem', borderColor: 'var(--border-subtle)' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:'0.85rem', flexWrap:'wrap' }}>
-          <div style={{ width: 42, height: 42, borderRadius: 'var(--radius-sm)', background: 'var(--surface-overlay)', border: '1px solid var(--border-hairline)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-            <PlanetGlyph planet={selected} size={22} color={PC[selected]} />
-          </div>
-          <div>
-            <div style={{ fontWeight:700, fontSize:'1rem', color: PC[selected] }}>
-              {formatPlanet(selected)} <span style={{ fontSize:'0.82rem', fontWeight:500, color:'var(--text-muted)' }}>({PLANET_LABELS[selected].english})</span>
-            </div>
-            <div style={{ fontSize:'0.82rem', color:'var(--text-secondary)', marginTop:'0.15rem' }}>
-              {language === 'mr'
-                ? `भाव ${pos.house} (${formatSign(pos.sign)}) मध्ये स्थित · ${pos.nakshatra.name} चरण ${pos.nakshatraPosition.pada}`
-                : `Sitting in House ${pos.house} (${pos.sign}) · ${pos.nakshatra.name} Pada ${pos.nakshatraPosition.pada}`}
-              {pos.isRetrograde && <span className="badge badge-violet" style={{ marginLeft:'0.5rem', fontSize:'0.7rem' }}>℞ {language === 'mr' ? 'वक्री' : 'Retro'}</span>}
-              {pos.isCombust    && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ marginLeft:'0.4rem', fontSize:'0.7rem' }}><Flame size={10} /> {language === 'mr' ? 'अस्त' : 'Combust'}</span>}
-            </div>
-          </div>
-          <div style={{ marginLeft:'auto', display:'flex', gap:'0.85rem', fontSize:'0.78rem', color:'var(--text-muted)' }}>
-            <span className="tabular-nums">
-              {language === 'mr' ? 'दृष्टी टाकतो: ' : 'Casts '}
-              <b style={{ color:'var(--text-primary)' }}>{given.length}</b>
-              {language === 'mr' ? ' भावांवर' : ' aspects'}
+        {/* Flush 9-Planet Matrix */}
+        <div className="planet-guide-strip planet-guide-strip--flush" role="tablist" aria-label="Select planet">
+          {PLANETS.map(p => {
+            const pPos = planets[p];
+            const isSelected = p === selected;
+            return (
+              <button
+                type="button"
+                key={p}
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelected(p)}
+                className={`planet-guide-cell ${isSelected ? 'is-selected' : ''}`}
+              >
+                <PlanetGlyph planet={p} size={14} color={isSelected ? PC[p] : 'var(--text-muted)'} />
+                <span style={{ fontSize: '0.72rem', fontWeight: isSelected ? 700 : 600, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                  {formatPlanet(p)}
+                </span>
+                <span className="font-mono" style={{ fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+                  {isMr ? `भा${pPos.house}` : `H${pPos.house}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Integrated Selected Planet Context Bar */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px 16px',
+            padding: '12px 20px',
+            borderTop: '1px solid var(--border-hairline)',
+            background: 'var(--surface-overlay)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <PlanetGlyph planet={selected} size={18} color={PC[selected]} />
+            <span style={{ fontWeight: 700, fontSize: '0.94rem', color: PC[selected] }}>
+              {formatPlanet(selected)}
             </span>
-            <span className="tabular-nums">
-              {language === 'mr' ? 'दृष्टी घेतो: ' : 'Receives '}
-              <b style={{ color:'var(--text-primary)' }}>{received.length}</b>
-              {language === 'mr' ? ' ग्रहांची' : ''}
+            <span className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              {isMr
+                ? `भाव ${pos.house} (${formatSign(pos.sign)}) · ${pos.nakshatra.name} चरण ${pos.nakshatraPosition.pada}`
+                : `H${pos.house} (${pos.sign}) · ${pos.nakshatra.name} P${pos.nakshatraPosition.pada}`}
+            </span>
+            {pos.isRetrograde && <span className="badge badge-violet" style={{ fontSize: '0.68rem' }}>℞ {isMr ? 'वक्री' : 'Retro'}</span>}
+            {pos.isCombust && <span className="badge badge-crimson inline-flex items-center gap-1" style={{ fontSize: '0.68rem' }}><Flame size={10} /> {isMr ? 'अस्त' : 'Combust'}</span>}
+          </div>
+
+          <div className="font-mono" style={{ display: 'flex', gap: '14px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            <span>
+              {isMr ? 'दिली: ' : 'Casts '}
+              <strong style={{ color: 'var(--text-primary)' }}>{given.length}</strong>
+            </span>
+            <span>
+              {isMr ? 'मिळाली: ' : 'Receives '}
+              <strong style={{ color: 'var(--text-primary)' }}>{received.length}</strong>
             </span>
           </div>
         </div>
       </div>
 
-      {/* Results */}
-      <div>
-        <div style={{
-          fontWeight:700, fontSize:'0.95rem', color:'var(--text-primary)',
-          marginBottom:'0.75rem', paddingBottom:'0.5rem',
-          borderBottom:'1px solid var(--border-subtle)',
-          display:'flex', alignItems:'center', gap:'0.5rem',
-        }}>
-          {view === 'cast'
-            ? (language === 'mr'
-                ? <><Eye size={15} color="var(--brand-400)" /> <span>{formatPlanet(selected)} ची दृष्टी कुठे पडते? ({given.length} दृष्टी)</span></>
-                : <><Eye size={15} color="var(--brand-400)" /> <span>Where is {formatPlanet(selected)} looking? ({given.length} aspect{given.length !== 1 ? 's' : ''})</span></>)
-            : (language === 'mr'
-                ? <><Inbox size={15} color="var(--brand-400)" /> <span>{formatPlanet(selected)} वर कोणाची दृष्टी पडते? ({received.length} ग्रह)</span></>
-                : <><Inbox size={15} color="var(--brand-400)" /> <span>Who aspects {formatPlanet(selected)}? ({received.length} planet{received.length !== 1 ? 's' : ''})</span></>)
-          }
-        </div>
-
-        {displayed.length === 0 && (
-          <div className="card" style={{ textAlign:'center', padding:'2rem', color:'var(--text-muted)', fontSize:'0.88rem' }}>
+      {/* Unified Flat Hairline Results List */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '14px 20px',
+            borderBottom: '1px solid var(--border-hairline)',
+          }}
+        >
+          <span className="card-title">
             {view === 'cast'
-              ? (language === 'mr'
+              ? <><Eye size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} /> <span>{isMr ? `${formatPlanet(selected)} ची दृष्टी` : `Aspects cast by ${formatPlanet(selected)}`}</span></>
+              : <><Inbox size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} /> <span>{isMr ? `${formatPlanet(selected)} वर पडलेली दृष्टी` : `Aspects received by ${formatPlanet(selected)}`}</span></>
+            }
+          </span>
+          <span className="font-mono text-xs text-muted">{displayed.length}</span>
+        </div>
+
+        {displayed.length === 0 ? (
+          <div style={{ padding: '28px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+            {view === 'cast'
+              ? (isMr
                   ? `${formatPlanet(selected)} ची कोणतीही विशेष दृष्टी नाही.`
-                  : `${formatPlanet(selected)} casts no tracked aspects in the current configuration.`)
-              : (language === 'mr'
+                  : `${formatPlanet(selected)} casts no tracked aspects in this configuration.`)
+              : (isMr
                   ? `या पत्रिकेत कोणत्याही ग्रहाची दृष्टी ${formatPlanet(selected)} वर पडत नाही.`
                   : `No planets are aspecting ${formatPlanet(selected)} in this chart.`)
             }
           </div>
+        ) : (
+          <div>
+            {displayed.map((asp, i) => (
+              <AspectRow key={i} aspect={asp} chart={chart} direction={view} />
+            ))}
+          </div>
         )}
-
-        {displayed.map((asp, i) => (
-          <AspectCard key={i} aspect={asp} chart={chart} direction={view} />
-        ))}
       </div>
 
-      {/* Advanced: matrix link */}
-      <details style={{ marginTop:'1.5rem' }}>
-        <summary style={{ cursor:'pointer', fontSize:'0.82rem', fontWeight: 600, color:'var(--text-secondary)', padding:'0.4rem 0' }}>
-          {language === 'mr' ? 'प्रगत दृश्य — संपूर्ण दृष्टी तक्ता (Drishti Matrix)' : 'Advanced View — Full Drishti Matrix'}
+      {/* Collapsible Full Drishti Matrix */}
+      <details>
+        <summary style={{ cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', padding: '4px 0' }}>
+          {isMr ? 'संपूर्ण दृष्टी तक्ता (Full Drishti Matrix)' : 'Full Graha Drishti Matrix'}
         </summary>
         <MatrixView chart={chart} />
       </details>
@@ -400,7 +405,7 @@ export default function DrishtiExplorer({ chart }: Props) {
   );
 }
 
-// ─── Preserved matrix (collapsed under Advanced) ──────────────────────────────
+// ─── Full Matrix (flush full-bleed table) ─────────────────────────────────────
 
 function MatrixView({ chart }: { chart: KundaliChart }) {
   const { language, formatPlanet } = useLanguage();
@@ -413,41 +418,47 @@ function MatrixView({ chart }: { chart: KundaliChart }) {
   }
 
   return (
-    <div className="card" style={{ marginTop:'0.75rem', overflowX:'auto' }}>
-      <div className="card-title mb-2" style={{ fontSize:'0.86rem' }}>
+    <div className="card" style={{ marginTop: '10px', padding: 0, overflow: 'hidden' }}>
+      <div style={{ padding: '12px 18px', borderBottom: '1px solid var(--border-hairline)', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>
         {language === 'mr'
-          ? 'ग्रह दृष्टी तक्ता — आडवी ओळ: दृष्टी टाकणारा ग्रह, उभी ओळ: ज्या भावावर दृष्टी पडते'
+          ? 'ग्रह दृष्टी तक्ता — ओळ: दृष्टी टाकणारा ग्रह, स्तंभ: प्रभावित भाव'
           : 'Graha Drishti Matrix — Row casts, Column receives'}
       </div>
-      <table className="data-table" style={{ fontSize:'0.74rem' }}>
-        <thead>
-          <tr>
-            <th className="sticky-col-1">{language === 'mr' ? 'ग्रह' : 'Planet'}</th>
-            {Array.from({ length:12 }, (_,i) => <th key={i} className="font-mono" style={{ textAlign:'center', padding:'0.35rem' }}>{language === 'mr' ? `भा${i+1}` : `H${i+1}`}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {PLANETS.map(p => (
-            <tr key={p}>
-              <td className="sticky-col-1" style={{ color: PC[p], fontWeight:700, whiteSpace: 'nowrap' }}>
-                {PLANET_LABELS[p].symbol} {formatPlanet(p).substring(0,4)}
-              </td>
-              {Array.from({ length:12 }, (_,i) => {
-                const h = i+1;
-                const isOwn = planets[p].house === h;
-                const asp = aspectMap[p]?.[h];
-                return (
-                  <td key={h} style={{ textAlign:'center', padding:'0.3rem' }}>
-                    {isOwn ? <span style={{ color:PC[p], fontWeight: 700 }}>●</span>
-                    : asp   ? <span className={`aspect-cell ${asp.strength === 'Full' ? 'aspect-full' : 'aspect-partial'}`} style={{ margin: '0 auto' }}>●</span>
-                    : <span style={{ color: 'var(--border-strong)' }}>·</span>}
-                  </td>
-                );
-              })}
+      <div style={{ overflowX: 'auto' }}>
+        <table className="data-table" style={{ fontSize: '0.74rem' }}>
+          <thead>
+            <tr>
+              <th className="sticky-col-1">{language === 'mr' ? 'ग्रह' : 'Planet'}</th>
+              {Array.from({ length:12 }, (_,i) => (
+                <th key={i} className="font-mono" style={{ textAlign:'center', padding:'8px 6px' }}>
+                  {language === 'mr' ? `भा${i+1}` : `H${i+1}`}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {PLANETS.map(p => (
+              <tr key={p}>
+                <td className="sticky-col-1" style={{ color: PC[p], fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  {PLANET_LABELS[p].symbol} {formatPlanet(p).substring(0, 4)}
+                </td>
+                {Array.from({ length:12 }, (_,i) => {
+                  const h = i + 1;
+                  const isOwn = planets[p].house === h;
+                  const asp = aspectMap[p]?.[h];
+                  return (
+                    <td key={h} style={{ textAlign:'center', padding:'6px' }}>
+                      {isOwn ? <span style={{ color: PC[p], fontWeight: 700 }}>●</span>
+                      : asp   ? <span className={`aspect-cell ${asp.strength === 'Full' ? 'aspect-full' : 'aspect-partial'}`} style={{ margin: '0 auto' }}>●</span>
+                      : <span style={{ color: 'var(--border-strong)' }}>·</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

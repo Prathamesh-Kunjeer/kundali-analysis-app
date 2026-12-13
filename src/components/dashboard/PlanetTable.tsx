@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { KundaliChart, Planet, PlanetAnalysis } from '../../core/models';
+import type { KundaliChart, Planet } from '../../core/models';
 import { PLANET_LABELS } from '../../core/constants';
 import { usePlanetColors } from '../../utils/planetColors';
 import { useLanguage } from '../../context/LanguageContext';
@@ -11,8 +11,8 @@ interface Props { chart: KundaliChart; onSelectPlanet: (p: Planet) => void; }
 const ALL_PLANETS: Planet[] = ['Ascendant','Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 
 const DIGNITY_COLORS: Record<string, string> = {
-  Exalted: 'var(--brand-400)',
-  Moolatrikona: 'var(--brand-400)',
+  Exalted: 'var(--accent-fg)',
+  Moolatrikona: 'var(--accent-fg)',
   OwnSign: 'var(--semantic-supportive-fg)',
   Friend: 'var(--semantic-supportive-fg)',
   GreatFriend: 'var(--semantic-supportive-fg)',
@@ -36,17 +36,28 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
   });
 
   return (
-    <div className="card fade-in">
-      <div className="card-header" style={{ flexWrap: 'wrap' }}>
+    <div className="card fade-in" style={{ padding: 0, overflow: 'hidden' }}>
+      <div
+        className="card-header"
+        style={{
+          flexWrap: 'wrap',
+          padding: '14px 20px',
+          marginBottom: 0,
+        }}
+      >
         <span className="card-title">
-          <Table size={16} color="var(--brand-400)" />
+          <Table size={15} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
           <span>{isMr ? 'ग्रह स्थिती व सारणी' : 'Planetary Positions'}</span>
         </span>
         <div className="segmented-control" role="group" aria-label={isMr ? 'क्रमवारी' : 'Sort planets'}>
           {(['house','planet','strength'] as const).map(s => (
-            <button key={s} type="button" className={`segmented-btn ${sortBy === s ? 'active' : ''}`}
+            <button
+              key={s}
+              type="button"
+              className={`segmented-btn ${sortBy === s ? 'active' : ''}`}
               aria-pressed={sortBy === s}
-              onClick={() => setSortBy(s)}>
+              onClick={() => setSortBy(s)}
+            >
               {s === 'house'
                 ? (isMr ? 'भावानुसार' : 'By House')
                 : s === 'planet'
@@ -61,16 +72,16 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
         <table className="data-table">
           <thead>
             <tr>
-              <th>{isMr ? 'ग्रह' : 'Planet'}</th>
+              <th className="sticky-col-1" style={{ background: 'var(--surface-overlay)', paddingLeft: 20 }}>{isMr ? 'ग्रह' : 'Planet'}</th>
               <th>{isMr ? 'रास' : 'Sign'}</th>
               <th>{isMr ? 'भाव' : 'House'}</th>
-              <th>{isMr ? 'अंश' : 'Degree'}</th>
+              <th style={{ textAlign: 'right' }}>{isMr ? 'अंश' : 'Longitude'}</th>
               <th>{isMr ? 'नक्षत्र' : 'Nakshatra'}</th>
               <th style={{ textAlign: 'center' }}>{isMr ? 'चरण' : 'Pada'}</th>
               <th>{isMr ? 'अवस्था' : 'Dignity'}</th>
               <th>{isMr ? 'बळ' : 'Strength'}</th>
               <th>{isMr ? 'स्थिती' : 'Status'}</th>
-              <th>{isMr ? 'स्वरूप' : 'Role'}</th>
+              <th style={{ paddingRight: 20 }}>{isMr ? 'स्वरूप' : 'Role'}</th>
             </tr>
           </thead>
           <tbody>
@@ -92,35 +103,37 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
                     }
                   }}
                 >
-                  <td className="sticky-col-1">
+                  <td className="sticky-col-1" style={{ paddingLeft: 20 }}>
                     <div className="flex items-center gap-2">
-                      <PlanetGlyph planet={p as any} size={15} color={color} />
+                      <PlanetGlyph planet={p as any} size={14} color={color} />
                       <div>
-                        <div style={{ fontWeight: 600, color }}>
+                        <div style={{ fontWeight: 600, color, lineHeight: 1.25 }}>
                           {formatPlanet(p)}
                         </div>
-                        <div className="text-xs text-muted sanskrit">
+                        <div className="text-muted sanskrit" style={{ fontSize: '0.68rem', lineHeight: 1.2 }}>
                           {isMr ? PLANET_LABELS[p].english : PLANET_LABELS[p].sanskrit}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td><span style={{ fontWeight: 500 }}>{formatSign(pos.sign)}</span></td>
-                  <td className="font-mono" style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                  <td><span style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{formatSign(pos.sign)}</span></td>
+                  <td className="font-mono" style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                     {isMr ? `भाव ${pos.house}` : `H${pos.house}`}
                   </td>
-                  <td className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{pos.dmsString}</td>
+                  <td className="font-mono" style={{ fontSize: '0.77rem', color: 'var(--text-primary)', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    {pos.dmsString}
+                  </td>
                   <td>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 500 }}>{pos.nakshatra.name}</div>
-                    <div className="text-xs text-muted">
+                    <div style={{ fontSize: '0.8rem', fontWeight: 500, whiteSpace: 'nowrap' }}>{pos.nakshatra.name}</div>
+                    <div className="text-muted" style={{ fontSize: '0.69rem', whiteSpace: 'nowrap' }}>
                       {isMr ? 'स्वामी: ' : 'Lord: '}{formatPlanet(pos.nakshatra.lord)}
                     </div>
                   </td>
-                  <td className="font-mono" style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <td className="font-mono" style={{ textAlign: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     {pos.nakshatraPosition.pada}
                   </td>
                   <td>
-                    <span style={{ fontSize: '0.8rem', color: DIGNITY_COLORS[pos.dignity] || 'var(--text-primary)', fontWeight: 600 }}>
+                    <span style={{ fontSize: '0.78rem', color: DIGNITY_COLORS[pos.dignity] || 'var(--text-primary)', fontWeight: 600, whiteSpace: 'nowrap' }}>
                       {formatDignity(pos.dignity)}
                     </span>
                   </td>
@@ -157,7 +170,7 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
                       )}
                     </div>
                   </td>
-                  <td>
+                  <td style={{ paddingRight: 20 }}>
                     <FunctionalBadge nature={analysis.functionalNature} isMr={isMr} />
                   </td>
                 </tr>
@@ -167,27 +180,27 @@ export default function PlanetTable({ chart, onSelectPlanet }: Props) {
         </table>
       </div>
 
-      <p className="text-xs text-muted mt-3">
+      <div style={{ padding: '10px 20px', borderTop: '1px solid var(--border-hairline)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
         {isMr
           ? 'ग्रहाचे सखोल परीक्षण पाहण्यासाठी कोणत्याही ओळीवर क्लिक करा. वर्गोत्तम = D1 आणि D9 मध्ये एकाच राशीत असलेला ग्रह.'
-          : 'Click any row for a detailed planet analysis. Varg = Vargottama (same sign in D1 and D9).'}
-      </p>
+          : 'Select any row for deep planet analysis. Varg = Vargottama (identical sign in D1 and D9).'}
+      </div>
     </div>
   );
 }
 
 function StrengthIndicator({ score, level, isMr }: { score: number; level: string; isMr: boolean }) {
-  const color = level === 'Strong' ? 'var(--semantic-supportive-fg)' : level === 'Moderate' ? 'var(--brand-400)' : 'var(--semantic-challenging-fg)';
+  const color = level === 'Strong' ? 'var(--semantic-supportive-fg)' : level === 'Moderate' ? 'var(--accent-fg)' : 'var(--semantic-challenging-fg)';
   const label = isMr
     ? (level === 'Strong' ? 'बलवान' : level === 'Moderate' ? 'मध्यम' : 'कमजोर')
     : level;
   return (
-    <div style={{ minWidth: 90 }}>
-      <div className="flex justify-between" style={{ marginBottom: 2 }}>
-        <span style={{ fontSize: '0.74rem', color, fontWeight: 600 }}>{label}</span>
-        <span className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{score}</span>
+    <div style={{ minWidth: 86 }}>
+      <div className="flex justify-between" style={{ marginBottom: 3 }}>
+        <span style={{ fontSize: '0.73rem', color, fontWeight: 600 }}>{label}</span>
+        <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{score}</span>
       </div>
-      <div className="strength-bar">
+      <div className="strength-bar" style={{ height: 3, marginTop: 0 }}>
         <div className="strength-fill" style={{ width: `${score}%`, background: color }} />
       </div>
     </div>
@@ -208,7 +221,7 @@ function FunctionalBadge({ nature, isMr }: { nature: string; isMr: boolean }) {
     Neutral: isMr ? 'सम' : 'Neutral',
   };
   return (
-    <span className={`badge ${map[nature] || 'badge-subtle'}`} style={{ fontSize: '0.7rem' }}>
+    <span className={`badge ${map[nature] || 'badge-subtle'}`} style={{ fontSize: '0.68rem' }}>
       {labelMap[nature] || nature}
     </span>
   );
